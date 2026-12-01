@@ -59,7 +59,7 @@ bin/deploy           # Production deployment
 - **Assets**: Managed via Symfony Importmap (see `importmap.php`)
 
 ### Key Integration
-- Maxfield Python script runs in Docker container (configured via `APP_DOCKER_CONTAINER` env var)
+- Maxfield runs with the engine each user picks on the profile page (`UserSettings::$maxfieldEngine`): the built-in PHP implementation (default), the Python script (`MAXFIELDS_EXEC`) or a Docker container (the image ID is also a profile setting, `UserSettings::$dockerContainer`)
 - Results stored in `public/maxfields/`
 
 ## Code Quality Configuration
@@ -74,7 +74,6 @@ bin/deploy           # Production deployment
 
 Key variables in `.env`:
 - `DATABASE_URL` - PostgreSQL connection
-- `APP_DOCKER_CONTAINER` - Maxfield Docker container ID
 - `OAUTH_GOOGLE_*`, `OAUTH_GITHUB_*` - OAuth credentials
 - `GOOGLE_API_KEY` - For map services
 - `APP_DEFAULT_LAT/LON/ZOOM` - Default map position

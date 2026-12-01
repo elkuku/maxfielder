@@ -49,14 +49,12 @@ Both formats support an optional **Import Images** checkbox to download portal i
 
 ### Maxfield generator options
 
-The generator behaviour is controlled via `.env.local` variables:
+Each user picks the maxfield engine on their profile page: **Php** (the built-in implementation, `bin/console maxfield:plan`; the default), **Python** (the external `maxfield-plan` script) or **Docker** (the maxfield container; the user enters its image ID on the profile page too). The Python engine and the generator are configured via `.env.local` variables:
 
 | Variable | Default | Description |
 |---|---|---|
-| `APP_DOCKER_CONTAINER` | _(empty)_ | Docker image ID of the maxfield container (e.g. `db53e0717976`). When set, Docker is used to run the generator. |
-| `MAXFIELDS_EXEC` | `maxfield-plan` | Path/name of the maxfield executable (used when not running via Docker). |
+| `MAXFIELDS_EXEC` | `maxfield-plan` | Path/name of the maxfield executable, used by the Python engine. |
 | `MAXFIELD_VERSION` | `4` | Maxfield version. Values `< 4` use the legacy Python CLI flags (`-d`, `-f`, `-n`). Version `4+` uses `--outdir`, `--num_agents`, etc. |
-| `USE_PHP_MAXFIELD` | `false` | Set to `true` or `1` to use the built-in PHP maxfield implementation (`bin/console maxfield:plan`) instead of the external script or Docker container. |
 | `INTEL_URL` | _(empty)_ | Base URL for Ingress Intel links embedded in the portal list (e.g. `https://intel.ingress.com/intel`). |
 | `GOOGLE_API_KEY` / `GOOGLE_API_SECRET` | _(empty)_ | Google Maps API credentials. When provided, they are passed to the external maxfield command for map generation. |
 
@@ -68,14 +66,9 @@ Generator options available on the generate page:
 | Skip step plots | `--skip_step_plots` | Skip generating per-step plot images. |
 
 ### Maxfield docker container
-There is a maxfield docker container at https://hub.docker.com/r/nikp3h/maxfield to use it in this frontend create a
-`.env.local` file and set the `APP_DOCKER_CONTAINER` env var to the id of the cloned image.
-(Find it using `docker images`)
-
-e.g.
-```dotenv
-APP_DOCKER_CONTAINER=db53e0717976
-```
+There is a maxfield docker container at https://hub.docker.com/r/nikp3h/maxfield. To use it in this frontend, pull the
+image, find its ID with `docker images` (e.g. `db53e0717976`), then pick the **Docker** engine on your profile page and
+enter it as the **Docker Container ID**.
 ----
 
 Happy fielding `=;)`
