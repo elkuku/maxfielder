@@ -43,8 +43,8 @@ return [
     'leaflet-draw' => ['version' => '1.0.4'],
     'leaflet-draw/dist/leaflet.draw.min.css' => ['version' => '1.0.4', 'type' => 'css'],
     'leaflet-draw/dist/leaflet.draw.css' => ['version' => '1.0.4', 'type' => 'css'],
-    'mapbox-gl' => ['version' => '3.35.1'],
-    'mapbox-gl/dist/mapbox-gl.min.css' => ['version' => '3.35.1', 'type' => 'css'],
+    'mapbox-gl' => ['version' => '3.35.2'],
+    'mapbox-gl/dist/mapbox-gl.min.css' => ['version' => '3.35.2', 'type' => 'css'],
     'turf-linestring' => ['version' => '1.0.2'],
     'turf-circle' => ['version' => '3.0.12'],
     'turf-destination' => ['version' => '3.0.12'],
@@ -75,6 +75,6 @@ return [
     'point-in-polygon-hao' => ['version' => '1.2.4'],
     '@turf/invariant' => ['version' => '7.4.0'],
     'robust-predicates' => ['version' => '3.0.3'],
-    'mapbox-gl/dist/mapbox-gl.css' => ['version' => '3.35.1', 'type' => 'css'],
+    'mapbox-gl/dist/mapbox-gl.css' => ['version' => '3.35.2', 'type' => 'css'],
     '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css' => ['version' => '1.5.2', 'type' => 'css'],
 ];
