@@ -30,7 +30,7 @@ return [
     '@popperjs/core' => ['version' => '2.11.8'],
     'bootstrap/dist/css/bootstrap.min.css' => ['version' => '5.3.9', 'type' => 'css'],
     'stimulus-use' => ['version' => '0.53.1'],
-    'sweetalert2' => ['version' => '11.26.25'],
+    'sweetalert2' => ['version' => '11.26.26'],
     'leaflet' => ['version' => '1.9.4'],
     'leaflet/dist/leaflet.min.css' => ['version' => '1.9.4', 'type' => 'css'],
     'leaflet/dist/leaflet.css' => ['version' => '1.9.4', 'type' => 'css'],
