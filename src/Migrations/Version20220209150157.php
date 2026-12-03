@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace DoctrineMigrations;
+namespace App\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20240208161317 extends AbstractMigration
+final class Version20220209150157 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -20,13 +20,15 @@ final class Version20240208161317 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE waypoint ADD image VARCHAR(255) DEFAULT NULL');
+        $this->addSql('ALTER TABLE "system_user" ADD roles JSON');
+        $this->addSql('ALTER TABLE "system_user" DROP role');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE SCHEMA public');
-        $this->addSql('ALTER TABLE waypoint DROP image');
+        $this->addSql('ALTER TABLE "system_user" ADD role VARCHAR(50) NOT NULL');
+        $this->addSql('ALTER TABLE "system_user" DROP roles');
     }
 }

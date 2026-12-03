@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace DoctrineMigrations;
+namespace App\Migrations;
 
 use Doctrine\DBAL\Schema\Schema;
 use Doctrine\Migrations\AbstractMigration;
@@ -10,7 +10,7 @@ use Doctrine\Migrations\AbstractMigration;
 /**
  * Auto-generated Migration: Please modify to your needs!
  */
-final class Version20220209150157 extends AbstractMigration
+final class Version20220219150354 extends AbstractMigration
 {
     public function getDescription(): string
     {
@@ -20,15 +20,14 @@ final class Version20220209150157 extends AbstractMigration
     public function up(Schema $schema): void
     {
         // this up() migration is auto-generated, please modify it to your needs
-        $this->addSql('ALTER TABLE "system_user" ADD roles JSON');
-        $this->addSql('ALTER TABLE "system_user" DROP role');
+        $this->addSql('ALTER TABLE "system_user" ALTER git_hub_id DROP DEFAULT');
     }
 
     public function down(Schema $schema): void
     {
         // this down() migration is auto-generated, please modify it to your needs
         $this->addSql('CREATE SCHEMA public');
-        $this->addSql('ALTER TABLE "system_user" ADD role VARCHAR(50) NOT NULL');
-        $this->addSql('ALTER TABLE "system_user" DROP roles');
+        $this->addSql('ALTER TABLE "system_user" ALTER git_hub_id TYPE VARCHAR(255)');
+        $this->addSql('ALTER TABLE "system_user" ALTER git_hub_id DROP DEFAULT');
     }
 }
