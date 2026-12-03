@@ -3,8 +3,7 @@ import {Controller} from '@hotwired/stimulus'
 import 'leaflet'
 import'leaflet/dist/leaflet.css'
 
-import'leaflet.markercluster'
-import'leaflet.markercluster/dist/MarkerCluster.css'
+import {MarkerClusterGroup} from 'leaflet.markercluster'
 import'leaflet.markercluster/dist/MarkerCluster.Default.css'
 
 import'../styles/map/edit.css'
@@ -16,7 +15,7 @@ export default class extends Controller {
 
     connect() {
         this.map = new L.Map('map', {fullscreenControl: true})
-        this.markers = L.markerClusterGroup({disableClusteringAtZoom: 16})
+        this.markers = new MarkerClusterGroup({disableClusteringAtZoom: 16})
         this.initMap()
         this.loadMarkers()
 

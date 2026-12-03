@@ -4,8 +4,7 @@ import {Modal} from 'bootstrap'
 import 'leaflet'
 import 'leaflet/dist/leaflet.css'
 
-import'leaflet.markercluster'
-import'leaflet.markercluster/dist/MarkerCluster.css'
+import {MarkerClusterGroup} from 'leaflet.markercluster'
 import'leaflet.markercluster/dist/MarkerCluster.Default.css'
 
 import'leaflet-draw'
@@ -27,7 +26,7 @@ export default class extends Controller {
     }
 
     map = null
-    markers = L.markerClusterGroup({disableClusteringAtZoom: 16})
+    markers = new MarkerClusterGroup({disableClusteringAtZoom: 16})
     selectedMarkers = []
     selectionMode = ''
     redIcon = null
