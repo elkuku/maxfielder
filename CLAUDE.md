@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Maxfielder is a PHP frontend for the maxfield Python script, built with Symfony 8 and PHP 8.3+. It provides an interactive map interface for planning Ingress field operations.
+Maxfielder is a PHP frontend for the maxfield Python script, built with Symfony 8.2 and PHP 8.5+. It provides an interactive map interface for planning Ingress field operations.
 
 ## Common Commands
 
