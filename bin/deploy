@@ -67,6 +67,7 @@ if hasConsoleCommand doctrine:migrations; then
   # available again. Idempotent; not fatal (fresh database, nothing to rename).
   console doctrine:migrations:sync-metadata-storage || true
   if hasConsoleCommand dbal; then
+    console dbal:run-sql "DELETE FROM doctrine_migration_versions d USING doctrine_migration_versions a WHERE d.version LIKE 'DoctrineMigrations%' AND a.version = replace(d.version, 'DoctrineMigrations', 'App' || chr(92) || 'Migrations')" || true
     console dbal:run-sql "UPDATE doctrine_migration_versions SET version = replace(version, 'DoctrineMigrations', 'App' || chr(92) || 'Migrations')" || true
   fi
 
