@@ -60,6 +60,16 @@ if hasConsoleCommand asset-map; then
 fi
 
 if hasConsoleCommand doctrine:migrations; then
+  echo "**** Renaming recorded migration versions for App\\Migrations ..."
+  # doctrine-migrations-bundle recipe 3.7: migrations live in src/Migrations,
+  # namespace App\Migrations. Rows recorded as DoctrineMigrations\* must be
+  # renamed first, or every executed migration shows up as unavailable and
+  # available again. Idempotent; not fatal (fresh database, nothing to rename).
+  console doctrine:migrations:sync-metadata-storage || true
+  if hasConsoleCommand dbal:run-sql; then
+    console dbal:run-sql "UPDATE doctrine_migration_versions SET version = replace(version, 'DoctrineMigrations', 'App' || chr(92) || 'Migrations')" || true
+  fi
+
   echo "**** Executing db migrations ..."
   console doctrine:migrations:migrate -n --allow-no-migration || exit 1
 fi
