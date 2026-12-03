@@ -66,7 +66,7 @@ if hasConsoleCommand doctrine:migrations; then
   # renamed first, or every executed migration shows up as unavailable and
   # available again. Idempotent; not fatal (fresh database, nothing to rename).
   console doctrine:migrations:sync-metadata-storage || true
-  if hasConsoleCommand dbal:run-sql; then
+  if hasConsoleCommand dbal; then
     console dbal:run-sql "UPDATE doctrine_migration_versions SET version = replace(version, 'DoctrineMigrations', 'App' || chr(92) || 'Migrations')" || true
   fi
 
