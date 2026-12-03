@@ -144,7 +144,7 @@
             "echo 'Check for outdated PHP deps:'",
             "composer outdated",
             "echo 'Check for outdated Recipes:'",
-            "composer recipes:update"
+            "composer recipes --outdated"
         ]
     },
     "conflict": {
