@@ -38,8 +38,7 @@ bin/maintenance status
 
 If maintenance mode was turned on with `bin/maintenance`, `bin/deploy` leaves it on.
 `bin/deploy`, `bin/maintenance` and `bin/maintenance.php` come from [elkuku/symfony-utils](https://github.com/elkuku/symfony-utils);
-don't edit them here: project-specific deploy steps go into `bin/deploy.pre` or `bin/deploy.post`. After updating that
-package, get its new scripts with `composer recipes:install elkuku/symfony-utils --force --reset`.
+don't edit them here: project-specific deploy steps go into `bin/deploy.pre`, `bin/deploy.pre-migrate` or `bin/deploy.post`. `bin/deploy`, `bin/install`, `bin/start` and `bin/stop` run the scripts of that package from `vendor/`, so `composer update elkuku/symfony-utils` updates them (a new deploy script takes effect one deploy later). Only when a release changes the stubs or the maintenance scripts, get them with `composer recipes:install elkuku/symfony-utils --force --reset`.
 
 ### Import
 

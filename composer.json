@@ -17,7 +17,7 @@
         "elkuku/kuku-sf-system-tools-bundle": "^1.4",
         "elkuku/maxfield-bundle": "^0.1",
         "elkuku/maxfield-parser": "^0.1",
-        "elkuku/symfony-utils": "^0.8",
+        "elkuku/symfony-utils": "^0.9",
         "google/apiclient": "^2.13",
         "knpuniversity/oauth2-client-bundle": "^2.3",
         "league/oauth2-github": "^3.0",
