@@ -77,7 +77,6 @@ Each user picks the maxfield engine on their profile page: **Php** (the built-in
 | `MAXFIELDS_EXEC` | `maxfield-plan` | Path/name of the maxfield executable, used by the Python engine. |
 | `MAXFIELD_VERSION` | `4` | Maxfield version. Values `< 4` use the legacy Python CLI flags (`-d`, `-f`, `-n`). Version `4+` uses `--outdir`, `--num_agents`, etc. |
 | `INTEL_URL` | _(empty)_ | Base URL for Ingress Intel links embedded in the portal list (e.g. `https://intel.ingress.com/intel`). |
-| `GOOGLE_API_KEY` / `GOOGLE_API_SECRET` | _(empty)_ | Google Maps API credentials. When provided, they are passed to the external maxfield command for map generation. |
 
 Generator options available on the generate page:
 
@@ -86,10 +85,20 @@ Generator options available on the generate page:
 | Skip plots | `--skip_plots` | Skip generating static field plot images. |
 | Skip step plots | `--skip_step_plots` | Skip generating per-step plot images. |
 
+The Python and Docker engines draw the plots on an OpenStreetMap background (downloaded from the OSM tile server, no
+API key needed). The Google Maps API key options were removed from maxfield.
+
 ### Maxfield docker container
-There is a maxfield docker container at https://hub.docker.com/r/nikp3h/maxfield. To use it in this frontend, pull the
-image, find its ID with `docker images` (e.g. `db53e0717976`), then pick the **Docker** engine on your profile page and
-enter it as the **Docker Container ID**.
+Build the image from the maxfield fork, then pick the **Docker** engine on your profile page and enter the image name
+(here `maxfield`) as the **Docker Container ID**:
+
+```bash
+git clone https://github.com/elkuku/maxfield.git
+cd maxfield
+docker build -t maxfield .
+```
+
+The old Docker Hub image `nikp3h/maxfield` (Python 3.9, Google Maps flags) is no longer maintained.
 ----
 
 Happy fielding `=;)`

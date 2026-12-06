@@ -25,8 +25,6 @@ final class MaxFieldGeneratorTest extends TestCase
             $this->tempDir,
             '/usr/bin/maxfield',
             4,
-            '',
-            '',
             'https://intel.ingress.com/intel',
         );
     }

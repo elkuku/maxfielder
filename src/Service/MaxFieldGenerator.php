@@ -26,10 +26,6 @@ class MaxFieldGenerator
         private readonly string $maxfieldExec,
         #[Autowire(env: 'MAXFIELD_VERSION')]
         private readonly int $maxfieldVersion,
-        #[Autowire(env: 'GOOGLE_API_KEY')]
-        private readonly string $googleApiKey,
-        #[Autowire(env: 'GOOGLE_API_SECRET')]
-        private readonly string $googleApiSecret,
         #[Autowire(env: 'INTEL_URL')]
         private readonly string $intelUrl,
         #[Autowire(env: 'PHP_BINARY')]
@@ -163,13 +159,6 @@ class MaxFieldGenerator
                 '--num_field_iterations', '10',
                 '--max_route_solutions', '10',
             ];
-        }
-
-        if ('' !== $this->googleApiKey && '0' !== $this->googleApiKey) {
-            $command[] = '--google_api_key';
-            $command[] = $this->googleApiKey;
-            $command[] = '--google_api_secret';
-            $command[] = $this->googleApiSecret;
         }
 
         return $this->appendCommandOptions($command, $options);

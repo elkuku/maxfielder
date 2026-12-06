@@ -55,17 +55,12 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         return ['skip_plots' => false, 'skip_step_plots' => false];
     }
 
-    private function makeGenerator(
-        int $version = 4,
-        string $googleKey = '',
-        string $googleSecret = '',
-    ): MaxFieldGenerator {
+    private function makeGenerator(int $version = 4): MaxFieldGenerator
+    {
         return new MaxFieldGenerator(
             $this->tempDir,
             '/usr/bin/maxfield',
             $version,
-            $googleKey,
-            $googleSecret,
             'https://intel.ingress.com/intel',
         );
     }
@@ -108,22 +103,14 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertStringContainsString('--num_agents', $cmd[2]);
     }
 
-    public function testBuildCommandAppendsGoogleApiKey(): void
+    public function testBuildCommandNeverPassesGoogleFlags(): void
     {
-        $gen = $this->makeGenerator(googleKey: 'my-key', googleSecret: 'my-secret');
-        $cmd = $this->buildCommand($gen, '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions());
+        // maxfield dropped the Google Maps flags (it uses OpenStreetMap now)
+        foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {
+            $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions(), $engine, 'img');
 
-        $this->assertStringContainsString('google_api_key', $cmd[2]);
-        $this->assertStringContainsString('my-key', $cmd[2]);
-        $this->assertStringContainsString('my-secret', $cmd[2]);
-    }
-
-    public function testBuildCommandOmitsGoogleKeyWhenEmpty(): void
-    {
-        $gen = $this->makeGenerator(googleKey: '');
-        $cmd = $this->buildCommand($gen, '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions());
-
-        $this->assertStringNotContainsString('google_api_key', $cmd[2]);
+            $this->assertStringNotContainsString('google_api', $cmd[2]);
+        }
     }
 
     public function testBuildCommandAppendsSkipPlots(): void
