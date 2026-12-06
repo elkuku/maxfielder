@@ -11,6 +11,21 @@
 # or set them as environment variables. (Don't use COMPOSER for this: Composer reads that
 # variable as the name of the composer.json file.)
 #
+# A deploy without a .git folder, e.g. by the Plesk Git extension, can't tell which commit it
+# runs. Set DEPLOY_GIT_DIR in bin/deploy.env to the Git repository the code comes from, and the
+# script writes the commit of its HEAD to sha.txt:
+#   DEPLOY_GIT_DIR="$HOME/git/<project>.git"
+#
+# If public/index.php requires bin/maintenance.php, the site shows the maintenance page during
+# the deploy. It goes off at the end, but only if "bin/console about" works; if a step fails,
+# it stays on. If maintenance mode was turned on with bin/maintenance before, it stays on.
+#
+# Project-specific steps go into executable scripts (committed in the project, never touched
+# by the recipe), which run in the project folder with APP_ENV, PHP_BIN and COMPOSER_BIN set:
+#   bin/deploy.pre   before "composer install", e.g. to back up the database
+#   bin/deploy.post  after the migrations, e.g. to restart workers
+# If one of them fails, the deploy stops with an error.
+#
 # License: WTFPL
 # Author: Nikolai Plath
 #
@@ -31,6 +46,8 @@ export APP_DEBUG=0
 
 PHP_BIN="${PHP_BIN:-php}"
 COMPOSER_BIN="${COMPOSER_BIN:-$(command -v composer)}"
+# For the deploy.pre/deploy.post hooks.
+export PHP_BIN COMPOSER_BIN
 
 if [ -z "$COMPOSER_BIN" ]; then
   echo "❌ ERROR: Composer could not be found. Set COMPOSER_BIN to its path."
@@ -45,8 +62,55 @@ function hasConsoleCommand {
   console list "$1" &> /dev/null
 }
 
+# Runs the project's hook bin/deploy.<name>, if there is one.
+function runHook {
+  local hook="bin/deploy.$1"
+
+  [ -e "$hook" ] || return 0
+
+  if [ ! -x "$hook" ]; then
+    echo "❌ ERROR: $hook is not executable."
+    exit 1
+  fi
+
+  echo "**** Running $hook ..."
+  if ! "./$hook"; then
+    echo "❌ ERROR: $hook failed."
+    exit 1
+  fi
+}
+
 echo ">>>============================================================================="
 date
+
+if [ -n "$DEPLOY_GIT_DIR" ]; then
+  echo "**** Writing sha.txt ..."
+  if sha=$(git --git-dir="$DEPLOY_GIT_DIR" rev-parse HEAD 2>&1); then
+    echo "$sha" > sha.txt
+    echo "$sha"
+  else
+    # Not a reason to stop the deploy: only the version display is missing.
+    echo "⚠ WARNING: Could not read the commit from $DEPLOY_GIT_DIR: $sha"
+  fi
+fi
+
+# Maintenance mode, see bin/maintenance.php. The marker tells a lock file left behind by a failed
+# deploy from one written by bin/maintenance.
+MAINTENANCE_LOCK=var/maintenance.lock
+MAINTENANCE_MARKER="# Set by bin/deploy."
+maintenanceByDeploy=false
+if grep -q 'bin/maintenance.php' public/index.php 2> /dev/null; then
+  if [ -f "$MAINTENANCE_LOCK" ] && ! grep -qF "$MAINTENANCE_MARKER" "$MAINTENANCE_LOCK"; then
+    echo "**** Maintenance mode was turned on with bin/maintenance, it stays on."
+  else
+    echo "**** Turning maintenance mode on ..."
+    mkdir -p var || exit 1
+    echo "$MAINTENANCE_MARKER $(date -Iseconds)" > "$MAINTENANCE_LOCK" || exit 1
+    maintenanceByDeploy=true
+  fi
+fi
+
+runHook pre
 
 echo "**** Installing composer dependencies ..."
 "$PHP_BIN" "$COMPOSER_BIN" install --no-dev --optimize-autoloader || exit 1
@@ -60,19 +124,19 @@ if hasConsoleCommand asset-map; then
 fi
 
 if hasConsoleCommand doctrine:migrations; then
-  echo "**** Renaming recorded migration versions for App\\Migrations ..."
-  # doctrine-migrations-bundle recipe 3.7: migrations live in src/Migrations,
-  # namespace App\Migrations. Rows recorded as DoctrineMigrations\* must be
-  # renamed first, or every executed migration shows up as unavailable and
-  # available again. Idempotent; not fatal (fresh database, nothing to rename).
-  console doctrine:migrations:sync-metadata-storage || true
-  if hasConsoleCommand dbal; then
-    console dbal:run-sql "DELETE FROM doctrine_migration_versions d USING doctrine_migration_versions a WHERE d.version LIKE 'DoctrineMigrations%' AND a.version = replace(d.version, 'DoctrineMigrations', 'App' || chr(92) || 'Migrations')" || true
-    console dbal:run-sql "UPDATE doctrine_migration_versions SET version = replace(version, 'DoctrineMigrations', 'App' || chr(92) || 'Migrations')" || true
-  fi
-
   echo "**** Executing db migrations ..."
   console doctrine:migrations:migrate -n --allow-no-migration || exit 1
+fi
+
+runHook post
+
+if [ "$maintenanceByDeploy" = true ]; then
+  echo "**** Turning maintenance mode off ..."
+  if ! console about > /dev/null; then
+    echo "❌ ERROR: The application doesn't boot. Maintenance mode stays on."
+    exit 1
+  fi
+  rm -f "$MAINTENANCE_LOCK" || exit 1
 fi
 
 echo "<<<============================================================================="
