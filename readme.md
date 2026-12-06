@@ -1,9 +1,8 @@
 # Maxfielder
 
-Project page: [elkuku.github.io/maxfielder](https://elkuku.github.io/maxfielder/), with the [code coverage report](https://elkuku.github.io/maxfielder/coverage/) of the latest `master`.
-It is published by the GitHub Pages workflow after CI passes on `master`.
+Project page: [status](https://elkuku.github.io/maxfielder/)
 
-This is a PHP frontend for the [maxfield](https://github.com/tvwenger/maxfield) python script.
+This is a PHP frontend for the [maxfield](https://github.com/tvwenger/maxfield) Python script.
 
 Plan and Play.
 
