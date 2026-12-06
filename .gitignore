@@ -54,3 +54,6 @@ public/wp_images
 ###> phpstan/phpstan ###
 phpstan.neon
 ###< phpstan/phpstan ###
+
+# The deployed commit, written by bin/deploy
+/sha.txt
