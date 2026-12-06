@@ -277,6 +277,7 @@ class MaxFieldsController extends BaseController
         $maxfieldType->buildName = (string) $request->request->get('buildName');
         $maxfieldType->skipPlots = (bool) $request->request->get('skipPlots');
         $maxfieldType->skipStepPlots = (bool) $request->request->get('skipStepPlots');
+        $maxfieldType->skipMapBackground = (bool) $request->request->get('skipMapBackground');
         $maxfieldType->playersNum = (int) $request->request->get('playersNum');
 
         $wayPoints = $this->repository->findBy(['id' => $maxfieldType->getPoints()]);
@@ -286,6 +287,7 @@ class MaxFieldsController extends BaseController
         $options = [
             'skip_plots' => $maxfieldType->skipPlots,
             'skip_step_plots' => $maxfieldType->skipStepPlots,
+            'skip_map_background' => $maxfieldType->skipMapBackground,
         ];
 
         $projectName = $maxfieldType->getProjectName();
@@ -337,6 +339,7 @@ class MaxFieldsController extends BaseController
         $options = [
             'skip_plots' => false,
             'skip_step_plots' => false,
+            'skip_map_background' => false,
         ];
 
         $commandFile = $this->maxFieldGenerator->getImagePath($originalPath, 'command.txt');
@@ -345,6 +348,7 @@ class MaxFieldsController extends BaseController
             if (false !== $commandContent) {
                 $options['skip_plots'] = str_contains($commandContent, '--skip_plots');
                 $options['skip_step_plots'] = str_contains($commandContent, '--skip_step_plots');
+                $options['skip_map_background'] = str_contains($commandContent, '--skip_map_background');
             }
         }
 

@@ -23,6 +23,8 @@ final class MaxfieldCreateType
 
     public bool $skipStepPlots = false;
 
+    public bool $skipMapBackground = false;
+
     /**
      * @return array<int>
      */

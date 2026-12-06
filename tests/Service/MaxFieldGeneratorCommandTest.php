@@ -129,6 +129,40 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertStringContainsString('skip_step_plots', $cmd[2]);
     }
 
+    public function testBuildCommandAppendsSkipMapBackground(): void
+    {
+        $options = ['skip_plots' => false, 'skip_step_plots' => false, 'skip_map_background' => true];
+
+        foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {
+            $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $options, $engine, 'img');
+
+            $this->assertStringContainsString('--skip_map_background', $cmd[2]);
+        }
+    }
+
+    public function testBuildCommandOmitsSkipMapBackgroundByDefault(): void
+    {
+        $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions());
+
+        $this->assertStringNotContainsString('skip_map_background', $cmd[2]);
+    }
+
+    public function testBuildCommandOmitsSkipMapBackgroundForLegacyVersion(): void
+    {
+        $options = ['skip_plots' => false, 'skip_step_plots' => false, 'skip_map_background' => true];
+        $cmd = $this->buildCommand($this->makeGenerator(version: 3), '/tmp/project', '/tmp/project/portals.txt', 1, $options);
+
+        $this->assertStringNotContainsString('skip_map_background', $cmd[2]);
+    }
+
+    public function testBuildCommandPhpEngineIgnoresSkipMapBackground(): void
+    {
+        $options = ['skip_plots' => false, 'skip_step_plots' => false, 'skip_map_background' => true];
+        $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $options, MaxfieldEngineEnum::php);
+
+        $this->assertStringNotContainsString('map_background', $cmd[2]);
+    }
+
     public function testBuildCommandRedirectsOutputToLogFile(): void
     {
         $gen = $this->makeGenerator();

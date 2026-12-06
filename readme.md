@@ -84,6 +84,7 @@ Generator options available on the generate page:
 |---|---|---|
 | Skip plots | `--skip_plots` | Skip generating static field plot images. |
 | Skip step plots | `--skip_step_plots` | Skip generating per-step plot images. |
+| Skip map background | `--skip_map_background` | Python/Docker engines only: don't download the OpenStreetMap background for the plots (smaller files, no network access). |
 
 The Python and Docker engines draw the plots on an OpenStreetMap background (downloaded from the OSM tile server, no
 API key needed). The Google Maps API key options were removed from maxfield.

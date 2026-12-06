@@ -180,6 +180,11 @@ class MaxFieldGenerator
             $command[] = '--skip_step_plots';
         }
 
+        // The legacy (< 4) CLI has no map background at all
+        if (($options['skip_map_background'] ?? false) && $this->maxfieldVersion >= 4) {
+            $command[] = '--skip_map_background';
+        }
+
         $command[] = '--verbose';
 
         return $command;
