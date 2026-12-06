@@ -86,6 +86,8 @@ Generator options available on the generate page:
 | Skip step plots | `--skip_step_plots` | Skip generating per-step plot images. |
 | Skip map background | `--skip_map_background` | Python/Docker engines only: don't download the OpenStreetMap background for the plots (smaller files, no network access). |
 
+Each run writes `log.txt` and `pid.txt` (the PID of the maxfield process) into its folder under `public/maxfields/`. The status page shows **error** when the run's process is gone before it finished (for example killed by the out-of-memory killer), or, for older runs without `pid.txt`, when nothing changed in the folder for an hour.
+
 The Python and Docker engines draw the plots on an OpenStreetMap background (downloaded from the OSM tile server, no
 API key needed). The Google Maps API key options were removed from maxfield.
 

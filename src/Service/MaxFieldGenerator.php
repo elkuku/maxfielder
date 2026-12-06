@@ -87,8 +87,6 @@ class MaxFieldGenerator
         MaxfieldEngineEnum $engine = MaxfieldEngineEnum::php,
         string $dockerContainer = '',
     ): array {
-        $logFile = $projectRoot.'/log.txt';
-
         if (MaxfieldEngineEnum::php === $engine) {
             $command = [
                 $this->phpBinary, $this->projectDir.'/bin/console',
@@ -107,13 +105,32 @@ class MaxFieldGenerator
                 $command[] = '--skip-step-plots';
             }
 
-            return ['sh', '-c', implode(' ', array_map(escapeshellarg(...), $command)).' > '.escapeshellarg($logFile).' 2>&1'];
+            return $this->wrapCommand($command, $projectRoot);
         }
 
         $command = $this->buildExternalCommand($projectRoot, $fileName, $playersNum, $options, $engine, $dockerContainer);
 
-        // Wrap in shell to redirect output to log file and run in background
-        return ['sh', '-c', implode(' ', array_map(escapeshellarg(...), $command)).' > '.escapeshellarg($logFile).' 2>&1'];
+        return $this->wrapCommand($command, $projectRoot);
+    }
+
+    /**
+     * Wrap the command in a shell that records its PID in pid.txt and
+     * redirects all output to log.txt. The shell replaces itself with the
+     * command (exec), so the PID is the one of the maxfield process and
+     * the status page can tell when the run died without finishing.
+     *
+     * @param list<string> $command
+     *
+     * @return list<string>
+     */
+    private function wrapCommand(array $command, string $projectRoot): array
+    {
+        return [
+            'sh', '-c',
+            'echo $$ > '.escapeshellarg($projectRoot.'/pid.txt')
+            .'; exec '.implode(' ', array_map(escapeshellarg(...), $command))
+            .' > '.escapeshellarg($projectRoot.'/log.txt').' 2>&1',
+        ];
     }
 
     /**

@@ -11,6 +11,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\Process\Process;
 
 final class MaxFieldHelperTest extends TestCase
 {
@@ -327,6 +328,93 @@ final class MaxFieldHelperTest extends TestCase
         $maxField = $helper->getMaxField($item);
 
         $this->assertInstanceOf(MaxField::class, $maxField);
+    }
+
+    public function testIsRunAliveTrueWhileMaxfieldProcessRuns(): void
+    {
+        $this->requireProc();
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+        $dir = $this->makeRun('alive');
+
+        // A stand-in script whose command line contains "maxfield", like a real run
+        $script = $this->tempDir.'/fake-maxfield-plan';
+        file_put_contents($script, "#!/bin/sh\nsleep 30\n");
+        chmod($script, 0o755);
+        $process = new Process([$script]);
+        $process->start();
+        usleep(100_000);
+
+        try {
+            file_put_contents($dir.'/pid.txt', (string) $process->getPid());
+            $this->assertTrue($helper->isRunAlive('alive'));
+        } finally {
+            $process->stop(0);
+        }
+    }
+
+    public function testIsRunAliveFalseWhenProcessIsGone(): void
+    {
+        $this->requireProc();
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+        $dir = $this->makeRun('dead');
+
+        $process = new Process(['sh', '-c', 'exit 0 # maxfield-plan']);
+        $process->run();
+        file_put_contents($dir.'/pid.txt', (string) $process->getPid() ?: '999999');
+
+        $this->assertFalse($helper->isRunAlive('dead'));
+    }
+
+    public function testIsRunAliveFalseWhenPidBelongsToAnotherProgram(): void
+    {
+        $this->requireProc();
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+        $dir = $this->makeRun('reused');
+        file_put_contents($dir.'/pid.txt', (string) getmypid());
+
+        // Our own PHP process: alive, but not a maxfield run (PID reuse)
+        $this->assertFalse($helper->isRunAlive('reused'));
+    }
+
+    public function testIsRunAliveWithoutPidFileUsesLastChange(): void
+    {
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+        $dir = $this->makeRun('legacy');
+        mkdir($dir.'/frames');
+        file_put_contents($dir.'/frames/frame_00000.png', 'x');
+
+        $this->assertNull($helper->isRunAlive('legacy'));
+
+        $old = time() - 7200;
+        foreach ([$dir.'/log.txt', $dir.'/frames/frame_00000.png', $dir.'/frames', $dir] as $path) {
+            touch($path, $old);
+        }
+
+        $this->assertFalse($helper->isRunAlive('legacy'));
+        $this->assertNull($helper->isRunAlive('legacy', staleAfter: 10800));
+    }
+
+    public function testIsRunAliveNullForUnknownRun(): void
+    {
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+
+        $this->assertNull($helper->isRunAlive('nonexistent'));
+    }
+
+    private function makeRun(string $item): string
+    {
+        $dir = $this->tempDir.'/public/maxfields/'.$item;
+        mkdir($dir);
+        file_put_contents($dir.'/log.txt', 'Found 44 portals');
+
+        return $dir;
+    }
+
+    private function requireProc(): void
+    {
+        if (!is_dir('/proc/self')) {
+            $this->markTestSkipped('Needs /proc (Linux).');
+        }
     }
 
     private function removeDirectory(string $dir): void

@@ -10,6 +10,10 @@ use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 class MaxfieldStatus
 {
+    public const string DIED_MESSAGE = 'maxfield stopped before it finished: the process is gone, '
+        .'or nothing happened for over an hour. It was probably killed, for example because the '
+        .'server ran out of memory. Try again with "Skip step plots" or fewer portals.';
+
     private int $id;
 
     private string $name;
@@ -46,6 +50,9 @@ class MaxfieldStatus
             )
             ) {
                 $this->status = 'error';
+            } elseif (false === $this->maxFieldHelper->isRunAlive($this->path)) {
+                $this->status = 'error';
+                $this->log .= "\n\n".self::DIED_MESSAGE;
             } else {
                 $this->status = 'running';
             }

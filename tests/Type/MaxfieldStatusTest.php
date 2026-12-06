@@ -66,6 +66,41 @@ final class MaxfieldStatusTest extends TestCase
         $this->assertSame('running', $status->getStatus());
     }
 
+    public function testFromMaxfieldDiedProcessIsError(): void
+    {
+        $helper = $this->createStub(MaxFieldHelper::class);
+        $helper->method('getLog')->willReturn('Found 44 portals in portal file');
+        $helper->method('isRunAlive')->willReturn(false);
+        $helper->method('filesFinished')->willReturn(true);
+        $helper->method('framesDirCount')->willReturn('156');
+        $helper->method('getMovieSize')->willReturn('n/a');
+
+        $maxfield = $this->createMaxfield(5, 'Killed Field', 'killed-path');
+
+        $status = new MaxfieldStatus($helper)->fromMaxfield($maxfield);
+
+        $this->assertSame('error', $status->getStatus());
+        $this->assertStringContainsString('Found 44 portals', $status->getLog());
+        $this->assertStringContainsString(MaxfieldStatus::DIED_MESSAGE, $status->getLog());
+    }
+
+    public function testFromMaxfieldAliveProcessIsRunning(): void
+    {
+        $helper = $this->createStub(MaxFieldHelper::class);
+        $helper->method('getLog')->willReturn('Found 44 portals in portal file');
+        $helper->method('isRunAlive')->willReturn(true);
+        $helper->method('filesFinished')->willReturn(false);
+        $helper->method('framesDirCount')->willReturn('12');
+        $helper->method('getMovieSize')->willReturn('n/a');
+
+        $maxfield = $this->createMaxfield(6, 'Live Field', 'live-path');
+
+        $status = new MaxfieldStatus($helper)->fromMaxfield($maxfield);
+
+        $this->assertSame('running', $status->getStatus());
+        $this->assertStringNotContainsString(MaxfieldStatus::DIED_MESSAGE, $status->getLog());
+    }
+
     public function testFromMaxfieldMissingLog(): void
     {
         $helper = $this->createStub(MaxFieldHelper::class);

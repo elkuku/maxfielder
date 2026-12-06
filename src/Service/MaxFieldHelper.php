@@ -11,6 +11,7 @@ use Elkuku\MaxfieldParser\Type\MaxField;
 use FilesystemIterator;
 use InvalidArgumentException;
 use RuntimeException;
+use SplFileInfo;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 use UnexpectedValueException;
@@ -79,6 +80,78 @@ readonly class MaxFieldHelper
         }
 
         return str_replace($this->rootDir, '...', $contents);
+    }
+
+    /**
+     * Whether the maxfield process of a run is still alive.
+     *
+     * Returns false when the process recorded in pid.txt is gone, or - for
+     * runs without a pid.txt - when nothing in the run folder changed for
+     * $staleAfter seconds. Returns null when it can't tell (assume running).
+     */
+    public function isRunAlive(string $item, int $staleAfter = 3600): ?bool
+    {
+        $dir = $this->rootDir.'/'.$item;
+
+        if (is_file($dir.'/pid.txt') && is_dir('/proc')) {
+            return $this->isMaxfieldPidAlive($dir.'/pid.txt');
+        }
+
+        $lastChange = $this->getLastChange($dir);
+
+        if (null === $lastChange || time() - $lastChange <= $staleAfter) {
+            return null;
+        }
+
+        return false;
+    }
+
+    private function isMaxfieldPidAlive(string $pidFile): ?bool
+    {
+        $pid = (int) trim((string) file_get_contents($pidFile));
+
+        if ($pid <= 0) {
+            return null;
+        }
+
+        $cmdlineFile = '/proc/'.$pid.'/cmdline';
+        $cmdline = is_readable($cmdlineFile) ? file_get_contents($cmdlineFile) : false;
+
+        // Check the command too, in case the PID was reused by another program
+        return false !== $cmdline && str_contains($cmdline, 'maxfield');
+    }
+
+    /**
+     * Newest modification time of the run folder, its files and its frames.
+     */
+    private function getLastChange(string $dir): ?int
+    {
+        if (!is_dir($dir)) {
+            return null;
+        }
+
+        return max(
+            (int) filemtime($dir),
+            $this->newestFileTime($dir),
+            $this->newestFileTime($dir.'/frames'),
+        );
+    }
+
+    private function newestFileTime(string $dir): int
+    {
+        if (!is_dir($dir)) {
+            return 0;
+        }
+
+        $newest = 0;
+
+        foreach (new FilesystemIterator($dir) as $file) {
+            if ($file instanceof SplFileInfo) {
+                $newest = max($newest, (int) $file->getMTime());
+            }
+        }
+
+        return $newest;
     }
 
     public function filesFinished(string $item): bool
