@@ -1861,18 +1861,6 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         collect_components?: bool|Param, // Collect components instances // Default: true
  *     },
  * }
- * @psalm-type KukuSfSystemToolsConfig = array{
- *     expose_sf_version?: bool|Param, // Default: false
- *     expose_php_version?: bool|Param, // Default: false
- *     expose_db_version?: bool|Param, // Adds db_platform and db_version to /system/info/. Needs Doctrine DBAL. // Default: false
- *     expose_last_deploy?: bool|Param, // Adds last_deploy (time and status of the newest run in admin.deploy_log) to /system/info/. // Default: false
- *     admin?: bool|array{ // The About and deploy log pages. They need symfony/twig-bundle and symfony/security-bundle.
- *         enabled?: bool|Param, // Resolved at compile time // Default: false
- *         role?: scalar|Param|null, // The role a user needs to see the pages. // Default: "ROLE_ADMIN"
- *         base_template?: scalar|Param|null, // The template the pages extend. It needs a "title" and a "body" block. // Default: "base.html.twig"
- *         deploy_log?: scalar|Param|null, // The log file bin/deploy writes to. // Default: "%kernel.project_dir%/var/log/deploy.log"
- *     },
- * }
  * @psalm-type ZenstruckFoundryConfig = array{
  *     auto_refresh_proxies?: bool|Param|null, // Deprecated: Since 2.0 auto_refresh_proxies defaults to true and this configuration has no effect. // Whether to auto-refresh proxies by default (https://symfony.com/bundles/ZenstruckFoundryBundle/current/index.html#auto-refresh) // Default: null
  *     enable_auto_refresh_with_lazy_objects?: bool|Param|null, // Enable auto-refresh using PHP 8.4 lazy objects (cannot be enabled if PHP < 8.4). // Default: null
@@ -1917,6 +1905,18 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         default_namespace?: scalar|Param|null, // Default namespace where stories will be created by maker. // Default: "Story"
  *     },
  * }
+ * @psalm-type ElkukuSymfonyUtilsConfig = array{
+ *     expose_sf_version?: bool|Param, // Default: false
+ *     expose_php_version?: bool|Param, // Default: false
+ *     expose_db_version?: bool|Param, // Adds db_platform and db_version to /system/info/. Needs Doctrine DBAL. // Default: false
+ *     expose_last_deploy?: bool|Param, // Adds last_deploy (time and status of the newest run in admin.deploy_log) to /system/info/. // Default: false
+ *     admin?: bool|array{ // The About and deploy log pages. They need symfony/twig-bundle and symfony/security-bundle.
+ *         enabled?: bool|Param, // Resolved at compile time // Default: false
+ *         role?: scalar|Param|null, // The role a user needs to see the pages. // Default: "ROLE_ADMIN"
+ *         base_template?: scalar|Param|null, // The template the pages extend. It needs a "title" and a "body" block. // Default: "base.html.twig"
+ *         deploy_log?: scalar|Param|null, // The log file bin/deploy writes to. // Default: "%kernel.project_dir%/var/log/deploy.log"
+ *     },
+ * }
  * @psalm-type ConfigType = array{
  *     imports?: ImportsConfig,
  *     parameters?: ParametersConfig,
@@ -1947,7 +1947,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *     liip_imagine?: LiipImagineConfig,
  *     stimulus?: StimulusConfig,
  *     twig_component?: TwigComponentConfig,
- *     kuku_sf_system_tools?: KukuSfSystemToolsConfig,
+ *     elkuku_symfony_utils?: ElkukuSymfonyUtilsConfig,
  *     "when@dev"?: array{
  *         imports?: ImportsConfig,
  *         parameters?: ParametersConfig,
@@ -1981,8 +1981,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         liip_imagine?: LiipImagineConfig,
  *         stimulus?: StimulusConfig,
  *         twig_component?: TwigComponentConfig,
- *         kuku_sf_system_tools?: KukuSfSystemToolsConfig,
  *         zenstruck_foundry?: ZenstruckFoundryConfig,
+ *         elkuku_symfony_utils?: ElkukuSymfonyUtilsConfig,
  *     },
  *     "when@prod"?: array{
  *         imports?: ImportsConfig,
@@ -2014,7 +2014,7 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         liip_imagine?: LiipImagineConfig,
  *         stimulus?: StimulusConfig,
  *         twig_component?: TwigComponentConfig,
- *         kuku_sf_system_tools?: KukuSfSystemToolsConfig,
+ *         elkuku_symfony_utils?: ElkukuSymfonyUtilsConfig,
  *     },
  *     "when@test"?: array{
  *         imports?: ImportsConfig,
@@ -2048,8 +2048,8 @@ use Symfony\Component\Config\Loader\ParamConfigurator as Param;
  *         liip_imagine?: LiipImagineConfig,
  *         stimulus?: StimulusConfig,
  *         twig_component?: TwigComponentConfig,
- *         kuku_sf_system_tools?: KukuSfSystemToolsConfig,
  *         zenstruck_foundry?: ZenstruckFoundryConfig,
+ *         elkuku_symfony_utils?: ElkukuSymfonyUtilsConfig,
  *     },
  *     ...<string, ExtensionType|array{ // extra keys must follow the when@%env% pattern or match an extension alias
  *         imports?: ImportsConfig,
