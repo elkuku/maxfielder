@@ -20,26 +20,6 @@ bin/start
 bin/stop
 ```
 
-### Deployment
-
-Push to the `elkuku.dev` git remote (Plesk); `bin/deploy` runs on the server after each pull. It turns maintenance
-mode on, runs `composer install`, the asset compiler and the migrations, and turns maintenance mode off again, but only
-if `bin/console about` succeeds. If a step fails, the site stays in maintenance mode; fix the problem and deploy again.
-
-While maintenance mode is on, `public/index.php` answers every request with the static page
-`templates/maintenance.html` (English, Spanish and German at once) and status 503, except requests from the
-IP addresses or CIDR ranges given to `on`, e.g. your own, to check the site. Turn it on or off by hand, or show its status:
-
-```shell
-bin/maintenance on [IP|CIDR ...]
-bin/maintenance off
-bin/maintenance status
-```
-
-If maintenance mode was turned on with `bin/maintenance`, `bin/deploy` leaves it on.
-`bin/deploy`, `bin/maintenance` and `bin/maintenance.php` come from [elkuku/symfony-utils](https://github.com/elkuku/symfony-utils);
-don't edit them here: project-specific deploy steps go into `bin/deploy.pre`, `bin/deploy.pre-migrate` or `bin/deploy.post`. `bin/deploy`, `bin/install`, `bin/start` and `bin/stop` run the scripts of that package from `vendor/`, so `composer update elkuku/symfony-utils` updates them (a new deploy script takes effect one deploy later). Only when a release changes the stubs or the maintenance scripts, get them with `composer recipes:install elkuku/symfony-utils --force --reset`.
-
 ### Import
 
 Two import formats are supported. Paste the JSON data into the corresponding field on the import page.
@@ -101,7 +81,6 @@ cd maxfield
 docker build -t maxfield .
 ```
 
-The old Docker Hub image `nikp3h/maxfield` (Python 3.9, Google Maps flags) is no longer maintained.
 ----
 
 Happy fielding `=;)`
