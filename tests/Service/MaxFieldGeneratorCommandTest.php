@@ -249,7 +249,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         file_put_contents($dir.'/command.txt', "sh -c '/usr/bin/maxfield' '/x/portals.txt' '--num_agents' '2' '--walk_less' '--verbose'");
         $options = $gen->readOptions('old-plan');
 
-        $this->assertNotNull($options);
+        $this->assertInstanceOf(MaxfieldOptions::class, $options);
         $this->assertSame(2, $options->playersNum);
         $this->assertSame(MaxfieldEngineEnum::python, $options->engine);
         $this->assertTrue($options->walkLess);
