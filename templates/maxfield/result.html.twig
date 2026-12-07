@@ -357,6 +357,9 @@
                         <h5>Options used</h5>
                         <table class="table table-sm table-bordered">
                             <tbody>
+                                {% if savedOptions.rerunOf %}
+                                    <tr><td>Re-run of</td><td><a href="{{ path('max_fields_result', {'path': savedOptions.rerunOf}) }}">{{ savedOptions.rerunOf }}</a></td></tr>
+                                {% endif %}
                                 <tr><td>Engine</td><td>{{ savedOptions.engine.name }}{% if savedOptions.engine.value == 'docker' and savedOptions.dockerContainer %} ({{ savedOptions.dockerContainer }}){% endif %}</td></tr>
                                 <tr><td>Agents</td><td>{{ savedOptions.playersNum }}</td></tr>
                                 <tr><td>Field plans tried</td><td>{{ savedOptions.fieldIterations }}</td></tr>
@@ -505,7 +508,7 @@
                         <div class="row mb-2">
                             <label for="rerun_engine" class="col-sm-5 col-form-label">Engine</label>
                             <div class="col-sm-7">
-                                <select class="form-select" id="rerun_engine" name="engine">
+                                <select class="form-select" id="rerun_engine" name="engine" onchange="rerunEngineChanged(this)">
                                     {% for engine in engines %}
                                         <option value="{{ engine.value }}"{% if engine == runOptions.engine %} selected{% endif %}>{{ engine.name }}</option>
                                     {% endfor %}
@@ -522,7 +525,7 @@
                             </div>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rerun_walk_less" name="walkLess"{% if runOptions.walkLess %} checked{% endif %}>
+                            <input class="form-check-input" type="checkbox" id="rerun_walk_less" name="walkLess" data-python-only{% if runOptions.engine.value == 'php' %} disabled{% elseif runOptions.walkLess %} checked{% endif %}>
                             <label class="form-check-label" for="rerun_walk_less">
                                 Walk less <small class="text-muted">(Python/Docker; some portals need more keys, slower)</small>
                             </label>
@@ -536,7 +539,7 @@
                             <label class="form-check-label" for="rerun_skip_step_plots">Skip step plots</label>
                         </div>
                         <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rerun_skip_map_background" name="skipMapBackground"{% if runOptions.skipMapBackground %} checked{% endif %}>
+                            <input class="form-check-input" type="checkbox" id="rerun_skip_map_background" name="skipMapBackground" data-python-only{% if runOptions.engine.value == 'php' %} disabled{% elseif runOptions.skipMapBackground %} checked{% endif %}>
                             <label class="form-check-label" for="rerun_skip_map_background">
                                 Skip map background <small class="text-muted">(Python/Docker)</small>
                             </label>
@@ -587,6 +590,16 @@
     </script>
 
     <script>
+    // Walk less and skip map background only work with the Python and Docker engines
+    function rerunEngineChanged(select) {
+        document.querySelectorAll('#variantModal [data-python-only]').forEach(function (input) {
+            input.disabled = select.value === 'php';
+            if (input.disabled) {
+                input.checked = false;
+            }
+        });
+    }
+
     // Close variant modal after form submit
     document.querySelector('#variantModal form')?.addEventListener('submit', function() {
         const modalEl = document.getElementById('variantModal');

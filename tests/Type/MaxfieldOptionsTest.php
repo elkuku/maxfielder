@@ -21,6 +21,7 @@ final class MaxfieldOptionsTest extends TestCase
             walkLess: true,
             fieldIterations: 300,
             dockerContainer: 'maxfield:4',
+            rerunOf: 'abc-plan',
         );
 
         $this->assertEquals($options, MaxfieldOptions::fromArray($options->toArray()));

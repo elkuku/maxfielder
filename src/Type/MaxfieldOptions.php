@@ -35,6 +35,8 @@ final readonly class MaxfieldOptions
         public bool $walkLess = false,
         public int $fieldIterations = self::DEFAULT_FIELD_ITERATIONS,
         public string $dockerContainer = '',
+        // Path of the plan this one is a re-run of
+        public ?string $rerunOf = null,
     ) {
     }
 
@@ -48,6 +50,7 @@ final readonly class MaxfieldOptions
      *     walk_less: bool,
      *     field_iterations: int,
      *     docker_container: string,
+     *     rerun_of: string|null,
      * }
      */
     public function toArray(): array
@@ -61,6 +64,7 @@ final readonly class MaxfieldOptions
             'walk_less' => $this->walkLess,
             'field_iterations' => $this->fieldIterations,
             'docker_container' => $this->dockerContainer,
+            'rerun_of' => $this->rerunOf,
         ];
     }
 
@@ -75,6 +79,7 @@ final readonly class MaxfieldOptions
         $int = static fn (string $key, int $default): int => is_int($data[$key] ?? null) ? $data[$key] : $default;
         $engine = is_string($data['engine'] ?? null) ? MaxfieldEngineEnum::tryFrom($data['engine']) : null;
         $docker = $data['docker_container'] ?? '';
+        $rerunOf = $data['rerun_of'] ?? null;
 
         return new self(
             playersNum: self::clamp($int('players_num', 1), 1, self::MAX_AGENTS),
@@ -89,7 +94,17 @@ final readonly class MaxfieldOptions
                 self::MAX_FIELD_ITERATIONS,
             ),
             dockerContainer: is_string($docker) ? $docker : '',
+            rerunOf: is_string($rerunOf) && '' !== $rerunOf ? $rerunOf : null,
         );
+    }
+
+    /**
+     * Walk less and skip map background are options of the Python
+     * maxfield only (also used by the Docker engine).
+     */
+    public static function engineHasPythonOptions(MaxfieldEngineEnum $engine): bool
+    {
+        return MaxfieldEngineEnum::php !== $engine;
     }
 
     /**

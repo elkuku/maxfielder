@@ -4,9 +4,11 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
+use App\Entity\Maxfield;
 use App\Enum\UserRole;
 use App\Factory\MaxfieldFactory;
 use App\Factory\UserFactory;
+use App\Repository\MaxfieldRepository;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
 use Symfony\Component\HttpFoundation\Request;
@@ -109,6 +111,41 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $this->assertTrue($saved['walk_less']);
         $this->assertFalse($saved['skip_plots']);
         $this->assertSame(self::TEST_PATH, $saved['rerun_of']);
+    }
+
+    public function testRerunOfARerunCountsUpTheNameAndShowsWhereItCameFrom(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH, 'name' => 'Test -v3']);
+        $client->loginUser($user);
+
+        $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            'playersNum' => '1',
+            'engine' => 'php',
+            'walkLess' => 'on',
+            'skipMapBackground' => 'on',
+        ]);
+
+        self::assertResponseIsSuccessful();
+
+        /** @var MaxfieldRepository $repository */
+        $repository = self::getContainer()->get(MaxfieldRepository::class);
+        $rerun = $repository->findOneBy(['path' => self::TEST_PATH.'-v1']);
+        $this->assertInstanceOf(Maxfield::class, $rerun);
+        $this->assertSame('Test -v1', $rerun->getName());
+
+        // Walk less and skip map background are Python-only options
+        $saved = json_decode((string) file_get_contents($this->fixtureDir.'-v1/options.json'), true);
+        $this->assertIsArray($saved);
+        $this->assertFalse($saved['walk_less']);
+        $this->assertFalse($saved['skip_map_background']);
+
+        new Filesystem()->mirror($this->fixtureDir, $this->fixtureDir.'-v1', options: ['override' => false]);
+        $client->request(Request::METHOD_GET, '/maxfield/show/'.self::TEST_PATH.'-v1');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Re-run of');
     }
 
     public function testRerunRejectsTooManyFieldPlans(): void

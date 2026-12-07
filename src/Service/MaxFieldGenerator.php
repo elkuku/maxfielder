@@ -97,9 +97,8 @@ class MaxFieldGenerator
     {
         $fileSystem = new Filesystem();
 
-        $data = $options->toArray() + [
+        $data = ['rerun_of' => $rerunOf] + $options->toArray() + [
             'created' => date(DATE_ATOM),
-            'rerun_of' => $rerunOf,
         ];
         $fileSystem->dumpFile(
             $projectRoot.'/'.MaxfieldOptions::FILE_NAME,

@@ -299,14 +299,15 @@ class MaxFieldsController extends BaseController
         $waypointMap = $this->maxFieldGenerator->getWaypointsMap($wayPoints);
 
         $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+        $pythonOptions = MaxfieldOptions::engineHasPythonOptions($userSettings->maxfieldEngine);
 
         $options = new MaxfieldOptions(
             playersNum: $maxfieldType->getPlayersNum(),
             engine: $userSettings->maxfieldEngine,
             skipPlots: $maxfieldType->skipPlots,
             skipStepPlots: $maxfieldType->skipStepPlots,
-            skipMapBackground: $maxfieldType->skipMapBackground,
-            walkLess: $maxfieldType->walkLess,
+            skipMapBackground: $pythonOptions && $maxfieldType->skipMapBackground,
+            walkLess: $pythonOptions && $maxfieldType->walkLess,
             dockerContainer: $userSettings->dockerContainer,
         );
 
@@ -360,14 +361,15 @@ class MaxFieldsController extends BaseController
 
         $engine = MaxfieldEngineEnum::tryFrom((string) $request->request->get('engine'))
             ?? $userSettings->maxfieldEngine;
+        $pythonOptions = MaxfieldOptions::engineHasPythonOptions($engine);
 
         $options = new MaxfieldOptions(
             playersNum: $playersNum,
             engine: $engine,
             skipPlots: $request->request->getBoolean('skipPlots'),
             skipStepPlots: $request->request->getBoolean('skipStepPlots'),
-            skipMapBackground: $request->request->getBoolean('skipMapBackground'),
-            walkLess: $request->request->getBoolean('walkLess'),
+            skipMapBackground: $pythonOptions && $request->request->getBoolean('skipMapBackground'),
+            walkLess: $pythonOptions && $request->request->getBoolean('walkLess'),
             fieldIterations: $fieldIterations,
             dockerContainer: '' !== $userSettings->dockerContainer
                 ? $userSettings->dockerContainer
@@ -377,12 +379,13 @@ class MaxFieldsController extends BaseController
         try {
             $newProjectName = $this->maxFieldGenerator->generateVariant($originalPath, $options);
 
-            // Extract the -vN suffix (e.g., "-v2", "-v3")
+            // "Name -vN" with the N of the new folder, also when re-running a re-run
             preg_match('/-v\d+$/', $newProjectName, $matches);
             $vSuffix = $matches[0] ?? '-v1';
+            $baseName = preg_replace('/ -v\d+$/', '', (string) $maxfield->getName()) ?? '';
 
             $newMaxfield = new Maxfield()
-                ->setName($maxfield->getName().' '.$vSuffix)
+                ->setName($baseName.' '.$vSuffix)
                 ->setPath($newProjectName)
                 ->setOwner($this->getUser());
 
