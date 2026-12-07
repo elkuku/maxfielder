@@ -147,6 +147,7 @@ final class IngressHelperTest extends TestCase
         $this->assertSame('guid1', $keys[0]->guid);
         $this->assertSame('Portal A', $keys[0]->name);
         $this->assertSame(4, $keys[0]->count);
+        $this->assertSame(1, $keys[0]->atHand);
         $this->assertSame('ABC123 ×2, DEF456 ×1', $keys[0]->capsules);
         $this->assertSame('guid3', $keys[1]->guid);
         $this->assertSame(1, $keys[1]->count);
@@ -195,8 +196,10 @@ final class IngressHelperTest extends TestCase
         $this->assertSame('guid1', $keys[0]->guid);
         $this->assertSame('Loco Max', $keys[0]->name);
         $this->assertSame(139, $keys[0]->count);
+        $this->assertSame(9, $keys[0]->atHand);
         $this->assertSame('Red capsule ×100, C0FFEE12 ×30', $keys[0]->capsules);
         $this->assertSame(4, $keys[1]->count);
+        $this->assertNull($keys[1]->atHand);
         $this->assertSame('', $keys[1]->capsules);
     }
 

@@ -420,9 +420,7 @@ export default class extends Controller {
             for (let i = 0; i < this.userData.keys.length; i++) {
                 if (this.userData.keys[i].guid === this.waypointIdMap[cnt].guid) {
                     hasKeys = this.userData.keys[i].count
-                    if (this.userData.keys[i].capsules) {
-                        capsules = '<br><br>' + t('Capsules') + ': ' + this.userData.keys[i].capsules
-                    }
+                    capsules = this._formatKeyDetails(this.userData.keys[i])
                     if (hasKeys >= numKeys) {
                         css += ' farm-done'
                     }
@@ -798,6 +796,21 @@ export default class extends Controller {
         }
 
         event.target.value = ''
+    }
+
+    /**
+     * "At hand: 4 · Capsules: Red ×30, C0FFEE12 ×10" for the portal popup.
+     */
+    _formatKeyDetails(key) {
+        const parts = []
+        if (key.atHand !== null && key.atHand !== undefined) {
+            parts.push(t('At hand') + ': ' + key.atHand)
+        }
+        if (key.capsules) {
+            parts.push(t('Capsules') + ': ' + key.capsules)
+        }
+
+        return parts.length ? '<br><br>' + parts.join('<br>') : ''
     }
 
     _showKeysError(message) {

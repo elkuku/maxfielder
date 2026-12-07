@@ -154,7 +154,7 @@ readonly class IngressHelper
     }
 
     /**
-     * @param array<mixed> $info "total" and, in the detailed exports, "capsules"
+     * @param array<mixed> $info "total" and, in the detailed exports, "atHand" and "capsules"
      */
     private function createKeyInfo(string $guid, mixed $title, array $info): AgentKeyInfo
     {
@@ -163,6 +163,7 @@ readonly class IngressHelper
         $key->name = is_string($title) ? $this->wayPointHelper->cleanName($title) : '';
         $key->link = '';
         $key->count = is_numeric($info['total']) ? (int) $info['total'] : 0;
+        $key->atHand = is_numeric($info['atHand'] ?? null) ? (int) $info['atHand'] : null;
         $key->capsules = $this->formatCapsules($info['capsules'] ?? null);
 
         return $key;
