@@ -1,50 +1,114 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - Login{% endblock %}
+{% block title %}{{ parent() }} - Sign in{% endblock %}
+
 {% block javascripts %}
     {{ parent() }}
     <script src="https://accounts.google.com/gsi/client" async defer></script>
 {% endblock %}
 
 {% block body %}
-    <div class="row">
-        <div class="col">
-            <h2>Login</h2>
+    <div class="login-page mx-auto my-5">
+        <div class="card shadow-sm">
+            <div class="card-body p-4 p-sm-5">
+                <div class="text-center mb-4">
+                    {# A little maxfield: nested fields, split green (left) and blue (right). #}
+                    <svg class="login-logo" viewBox="0 0 64 64" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="login-logo-split" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="64" y2="0">
+                                <stop offset="0.5" stop-color="#03dc03"/>
+                                <stop offset="0.5" stop-color="#0088ff"/>
+                            </linearGradient>
+                        </defs>
+                        <g fill="url(#login-logo-split)" fill-opacity=".18">
+                            <polygon points="32,5 5,57 59,57"/>
+                            <polygon points="32,5 30,44 59,57"/>
+                            <polygon points="32,5 36,32 30,44"/>
+                            <polygon points="36,32 30,44 59,57"/>
+                        </g>
+                        <g fill="none" stroke="url(#login-logo-split)" stroke-width="1.75" stroke-linejoin="round">
+                            <polygon points="32,5 5,57 59,57"/>
+                            <path d="M30 44 32 5M30 44 5 57M30 44 59 57M36 32 32 5M36 32 30 44M36 32 59 57"/>
+                        </g>
+                        <g fill="url(#login-logo-split)">
+                            <circle cx="32" cy="5" r="3"/>
+                            <circle cx="5" cy="57" r="3"/>
+                            <circle cx="59" cy="57" r="3"/>
+                            <circle cx="30" cy="44" r="2.5"/>
+                            <circle cx="36" cy="32" r="2.5"/>
+                        </g>
+                    </svg>
+                    <h1 class="h3 mt-3 mb-1">Sign in</h1>
+                    <p class="text-body-secondary mb-0">Sign in to plan your Maxfields.</p>
+                </div>
 
-            <div id="g_id_onload"
-                 data-client_id="{{ oauthGoogleId }}"
-                 data-login_uri="{{ url('connect_google_verify') }}"
-                 data-auto_prompt="false">
-            </div>
-            <div class="g_id_signin"
-                 data-type="standard"
-                 data-size="large"
-                 data-theme="outline"
-                 data-text="sign_in_with"
-                 data-shape="rectangular"
-                 data-logo_alignment="left">
-            </div>
-        </div>
-        <div class="col">
-            {% if 'dev' == app.environment %}
-                <h2>Dev</h2>
-                <form class="form-inline" role="form" method="post" action="{{ path('login') }}">
-                    {% if error %}
-                        <div class="alert alert-danger">
-                            {{ error.message }}
+                <div class="d-grid gap-2">
+                    {# Sign in with Google (Google Identity Services), rendered by Google. #}
+                    <div id="g_id_onload"
+                         data-client_id="{{ oauthGoogleId }}"
+                         data-login_uri="{{ url('connect_google_verify') }}"
+                         data-auto_prompt="false">
+                    </div>
+                    <div class="g_id_signin d-flex justify-content-center"
+                         data-type="standard"
+                         data-size="large"
+                         data-theme="outline"
+                         data-text="signin_with"
+                         data-shape="rectangular"
+                         data-logo_alignment="left"
+                         data-width="320"
+                         data-locale="{{ app.request.locale }}">
+                    </div>
+                    <script>
+                        // Google draws its button once, in one theme. Pick the theme that matches the page,
+                        // and draw the button again when the page theme changes.
+                        (() => {
+                            const button = document.querySelector('.g_id_signin');
+                            const root = document.documentElement;
+                            const buttonTheme = () => 'dark' === root.getAttribute('data-bs-theme') ? 'filled_black' : 'outline';
+
+                            button.dataset.theme = buttonTheme();
+
+                            new MutationObserver(() => {
+                                const theme = buttonTheme();
+                                if (theme === button.dataset.theme) {
+                                    return;
+                                }
+                                button.dataset.theme = theme;
+                                // Not loaded yet: Google reads the new data-theme when it draws the button.
+                                if (!window.google?.accounts?.id) {
+                                    return;
+                                }
+                                const {type, size, text, shape, logo_alignment, width, locale} = button.dataset;
+                                button.replaceChildren();
+                                google.accounts.id.renderButton(button, {type, size, theme, text, shape, logo_alignment, width, locale});
+                            }).observe(root, {attributes: true, attributeFilter: ['data-bs-theme']});
+                        })();
+                    </script>
+                </div>
+
+                {% if 'dev' == app.environment %}
+                    <div class="login-divider my-4"><span>Development only</span></div>
+
+                    <form method="post" action="{{ path('login') }}">
+                        {% if error %}
+                            <div class="alert alert-danger" role="alert">
+                                {{ error.messageKey|trans(error.messageData, 'security') }}
+                            </div>
+                        {% endif %}
+                        <div class="input-group">
+                            <div class="form-floating">
+                                <input class="form-control" id="identifier" name="identifier" placeholder="Identifier"
+                                       value="{{ last_username }}" autocomplete="username" required autofocus>
+                                <label for="identifier">Identifier</label>
+                            </div>
+                            <button type="submit" class="btn btn-primary px-4">Sign in</button>
                         </div>
-                    {% endif %}
-                    <div class="form-floating">
-                        <input class="form-control" id="identifier" name="identifier" placeholder="Identifier"
-                               value="{{ last_username }}" required autofocus>
-                        <label for="identifier">Identifier</label>
-                    </div>
-                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('login') }}">
-                    <div class="form-group">
-                        <button type="submit" class="btn btn-primary">Login</button>
-                    </div>
-                </form>
-            {% endif %}
+                        <div class="form-text">Signs in as any existing user, without a password.</div>
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('login') }}">
+                    </form>
+                {% endif %}
+            </div>
         </div>
     </div>
 {% endblock %}

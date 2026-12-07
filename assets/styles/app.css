@@ -92,3 +92,37 @@ span.msgMove {
     width: 100%;
     top: 44px;
 }
+
+/* Login page */
+.login-page {
+    max-width: 26rem;
+}
+
+.login-logo {
+    width: 64px;
+    height: 64px;
+}
+
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+/*
+ * Google's button is an iframe with a light color scheme. In dark mode the page
+ * uses "color-scheme: dark", and Chrome paints an opaque white background behind
+ * iframes whose color scheme differs. Matching it keeps the background transparent.
+ */
+.g_id_signin iframe {
+    color-scheme: light;
+}

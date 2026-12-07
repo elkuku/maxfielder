@@ -21,7 +21,11 @@ class DefaultController extends BaseController
     {
         $user = $this->getUser();
 
-        $favourites = $user ? $user->getFavourites() : [];
+        if (!$user) {
+            return $this->redirectToRoute('login');
+        }
+
+        $favourites = $user->getFavourites();
         $searchTerm = $request->query->get('q');
         $maxfields = $this->maxfieldRepository->search($searchTerm);
         $template = 'index';

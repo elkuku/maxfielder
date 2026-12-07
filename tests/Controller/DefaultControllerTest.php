@@ -17,12 +17,22 @@ final class DefaultControllerTest extends WebTestCase
     use ResetDatabase;
     use Factories;
 
-    public function testIndexRendersForAnonymousUser(): void
+    public function testIndexRedirectsAnonymousUserToLogin(): void
     {
         $client = self::createClient();
         $client->request(Request::METHOD_GET, '/');
 
+        self::assertResponseRedirects('/login');
+    }
+
+    public function testLoginPageRenders(): void
+    {
+        $client = self::createClient();
+        $client->request(Request::METHOD_GET, '/login');
+
         self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('.login-page h1', 'Sign in');
+        self::assertSelectorExists('.g_id_signin');
     }
 
     public function testIndexRendersForAuthenticatedUser(): void

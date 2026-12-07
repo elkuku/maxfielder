@@ -35,9 +35,6 @@ final class ControllerAccessTest extends ControllerBaseTest
     #[Override]
     protected array $exceptions
         = [
-            'default' => [
-                'statusCodes' => ['GET' => 200],
-            ],
             'login' => [
                 'statusCodes' => ['GET' => 200],
             ],
