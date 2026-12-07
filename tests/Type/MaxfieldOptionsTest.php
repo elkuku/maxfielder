@@ -76,7 +76,7 @@ final class MaxfieldOptionsTest extends TestCase
 
     public function testFromLegacyPythonCommand(): void
     {
-        $options = MaxfieldOptions::fromCommand("python /opt/maxfield.py /x/portals.txt -d /x -f output.pkl -n 5");
+        $options = MaxfieldOptions::fromCommand('python /opt/maxfield.py /x/portals.txt -d /x -f output.pkl -n 5');
 
         $this->assertSame(MaxfieldEngineEnum::python, $options->engine);
         $this->assertSame(5, $options->playersNum);

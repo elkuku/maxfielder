@@ -360,39 +360,7 @@ class MaxFieldGenerator
         MaxfieldOptions $options,
         bool $shufflePortals = true,
     ): string {
-        $originalRoot = $this->rootDir.'/'.$originalProjectName;
-
-        // Read original portals.txt
-        $portalsFile = $originalRoot.'/portals.txt';
-        if (!file_exists($portalsFile)) {
-            throw new RuntimeException('Original portals.txt not found: '.$portalsFile);
-        }
-
-        $portalsContent = file_get_contents($portalsFile);
-        if (false === $portalsContent) {
-            throw new RuntimeException('Cannot read original portals.txt');
-        }
-
-        // Read original portals_id_map.csv
-        $mapFile = $originalRoot.'/portals_id_map.csv';
-        if (!file_exists($mapFile)) {
-            throw new RuntimeException('Original portals_id_map.csv not found: '.$mapFile);
-        }
-
-        $mapContent = file_get_contents($mapFile);
-        if (false === $mapContent) {
-            throw new RuntimeException('Cannot read original portals_id_map.csv');
-        }
-
-        // Parse portals into array
-        $portals = explode("\n", trim($portalsContent));
-
-        // Parse map into array of CSV lines (each line is an array)
-        $mapLines = explode("\n", trim($mapContent));
-        $mapData = [];
-        foreach ($mapLines as $line) {
-            $mapData[] = str_getcsv($line, ',', '"', '\\');
-        }
+        [$portals, $mapData] = $this->readPortals($this->rootDir.'/'.$originalProjectName);
 
         // Keep each portal next to its map line when shuffling
         $indices = range(0, count($portals) - 1);
@@ -431,6 +399,33 @@ class MaxFieldGenerator
         $this->run($newRoot, $options, $originalProjectName);
 
         return $newProjectName;
+    }
+
+    /**
+     * The lines of portals.txt and the rows of portals_id_map.csv of a plan.
+     *
+     * @return array{list<string>, list<array<int, string|null>>}
+     */
+    private function readPortals(string $root): array
+    {
+        $portalsFile = $root.'/portals.txt';
+        $portalsContent = file_exists($portalsFile) ? file_get_contents($portalsFile) : false;
+        if (false === $portalsContent) {
+            throw new RuntimeException('Cannot read original portals.txt: '.$portalsFile);
+        }
+
+        $mapFile = $root.'/portals_id_map.csv';
+        $mapContent = file_exists($mapFile) ? file_get_contents($mapFile) : false;
+        if (false === $mapContent) {
+            throw new RuntimeException('Cannot read original portals_id_map.csv: '.$mapFile);
+        }
+
+        $mapData = [];
+        foreach (explode("\n", trim($mapContent)) as $line) {
+            $mapData[] = str_getcsv($line, ',', '"', '\\');
+        }
+
+        return [explode("\n", trim($portalsContent)), $mapData];
     }
 
     /**

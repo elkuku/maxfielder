@@ -233,13 +233,18 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertEquals($options, $gen->readOptions('saved-options'));
     }
 
-    public function testReadOptionsFallsBackToTheCommandAndThenToNull(): void
+    public function testReadOptionsIsNullWithoutOptionsOrCommand(): void
+    {
+        mkdir($this->tempDir.'/public/maxfields/empty-plan');
+
+        $this->assertNull($this->makeGenerator()->readOptions('empty-plan'));
+    }
+
+    public function testReadOptionsFallsBackToTheCommand(): void
     {
         $gen = $this->makeGenerator();
         $dir = $this->tempDir.'/public/maxfields/old-plan';
         mkdir($dir);
-
-        $this->assertNull($gen->readOptions('old-plan'));
 
         file_put_contents($dir.'/command.txt', "sh -c '/usr/bin/maxfield' '/x/portals.txt' '--num_agents' '2' '--walk_less' '--verbose'");
         $options = $gen->readOptions('old-plan');
@@ -297,7 +302,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
 
         foreach ($lines as $i => $line) {
             $row = str_getcsv($csv[$i], ',', '"', '\\');
-            $this->assertStringStartsWith((string) $row[3].';', $line);
+            $this->assertStringStartsWith($row[3].';', $line);
         }
     }
 

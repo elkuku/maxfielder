@@ -79,10 +79,10 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         self::assertSelectorTextContains('body', 'Options used');
-        self::assertSame('3', $crawler->filter('#rerun_players_num')->attr('value'));
-        self::assertSame('250', $crawler->filter('#rerun_field_iterations')->attr('value'));
-        self::assertSame('python', $crawler->filter('#rerun_engine option[selected]')->attr('value'));
-        self::assertCount(1, $crawler->filter('#rerun_walk_less[checked]'));
+        $this->assertSame('3', $crawler->filter('#rerun_players_num')->attr('value'));
+        $this->assertSame('250', $crawler->filter('#rerun_field_iterations')->attr('value'));
+        $this->assertSame('python', $crawler->filter('#rerun_engine option[selected]')->attr('value'));
+        $this->assertCount(1, $crawler->filter('#rerun_walk_less[checked]'));
     }
 
     public function testRerunCreatesAVariantWithTheGivenOptions(): void
@@ -102,13 +102,13 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
 
         $saved = json_decode((string) file_get_contents($this->fixtureDir.'-v1/options.json'), true);
-        self::assertIsArray($saved);
-        self::assertSame(2, $saved['players_num']);
-        self::assertSame('python', $saved['engine']);
-        self::assertSame(50, $saved['field_iterations']);
-        self::assertTrue($saved['walk_less']);
-        self::assertFalse($saved['skip_plots']);
-        self::assertSame(self::TEST_PATH, $saved['rerun_of']);
+        $this->assertIsArray($saved);
+        $this->assertSame(2, $saved['players_num']);
+        $this->assertSame('python', $saved['engine']);
+        $this->assertSame(50, $saved['field_iterations']);
+        $this->assertTrue($saved['walk_less']);
+        $this->assertFalse($saved['skip_plots']);
+        $this->assertSame(self::TEST_PATH, $saved['rerun_of']);
     }
 
     public function testRerunRejectsTooManyFieldPlans(): void
@@ -124,7 +124,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         ]);
 
         self::assertResponseRedirects('/maxfield/show/'.self::TEST_PATH);
-        self::assertDirectoryDoesNotExist($this->fixtureDir.'-v1');
+        $this->assertDirectoryDoesNotExist($this->fixtureDir.'-v1');
     }
 
     public function testPlayRendersForAgent(): void
