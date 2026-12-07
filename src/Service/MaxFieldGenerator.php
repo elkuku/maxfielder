@@ -17,6 +17,12 @@ use Symfony\Component\Process\Process;
  */
 class MaxFieldGenerator
 {
+    /**
+     * Random field plans maxfield 4 tries before keeping the one with the
+     * shortest walk. 10 left plans with far longer walks than needed.
+     */
+    private const int FIELD_ITERATIONS = 100;
+
     protected string $rootDir = '';
 
     public function __construct(
@@ -163,7 +169,7 @@ class MaxFieldGenerator
                 '--num_agents', (string) $playersNum,
                 '--output_csv',
                 '--num_cpus', '0',
-                '--num_field_iterations', '10',
+                '--num_field_iterations', (string) self::FIELD_ITERATIONS,
                 '--max_route_solutions', '10',
             ];
         } elseif ($this->maxfieldVersion < 4) {
@@ -180,7 +186,7 @@ class MaxFieldGenerator
                 '--num_agents', (string) $playersNum,
                 '--output_csv',
                 '--num_cpus', '0',
-                '--num_field_iterations', '10',
+                '--num_field_iterations', (string) self::FIELD_ITERATIONS,
                 '--max_route_solutions', '10',
             ];
         }
@@ -210,6 +216,12 @@ class MaxFieldGenerator
             $command[] = '--plot_dpi';
             $command[] = '80';
             $command[] = '--frame_per_link';
+        }
+
+        // Optimize harder for a short walk (more keys at some portals).
+        // Needs maxfield from the fork (Dec 2026 or newer).
+        if (($options['walk_less'] ?? false) && $this->maxfieldVersion >= 4) {
+            $command[] = '--walk_less';
         }
 
         // The legacy (< 4) CLI has no map background at all

@@ -64,6 +64,9 @@ Generator options available on the generate page:
 | Skip plots | `--skip_plots` | Skip generating static field plot images. |
 | Skip step plots | `--skip_step_plots` | Skip generating per-step plot images. |
 | Skip map background | `--skip_map_background` | Python/Docker engines only: don't download the OpenStreetMap background for the plots (smaller files, no network access). |
+| Walk less | `--walk_less` | Python/Docker engines only: optimize harder for a short walk, accepting more keys at some portals. Takes about twice as long. Needs maxfield from the elkuku fork (Dec 2026 or newer); older Docker images reject the flag. |
+
+The Python and Docker engines try 100 random field plans (`--num_field_iterations 100`) and keep the one with the shortest walk.
 
 Each run writes `log.txt` and `pid.txt` (the PID of the maxfield process) into its folder under `public/maxfields/`. The status page shows **error** when the run's process is gone before it finished (for example killed by the out-of-memory killer), or, for older runs without `pid.txt`, when nothing changed in the folder for an hour.
 

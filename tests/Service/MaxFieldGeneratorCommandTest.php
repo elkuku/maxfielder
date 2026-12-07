@@ -164,6 +164,44 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertStringNotContainsString('map_background', $cmd[2]);
     }
 
+    public function testBuildCommandAppendsWalkLess(): void
+    {
+        $options = ['skip_plots' => false, 'skip_step_plots' => false, 'walk_less' => true];
+
+        foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {
+            $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $options, $engine, 'img');
+
+            $this->assertStringContainsString("'--walk_less'", $cmd[2]);
+        }
+    }
+
+    public function testBuildCommandOmitsWalkLessByDefault(): void
+    {
+        $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions());
+
+        $this->assertStringNotContainsString('walk_less', $cmd[2]);
+    }
+
+    public function testBuildCommandOmitsWalkLessForLegacyVersionAndPhpEngine(): void
+    {
+        $options = ['skip_plots' => false, 'skip_step_plots' => false, 'walk_less' => true];
+
+        $legacy = $this->buildCommand($this->makeGenerator(version: 3), '/tmp/project', '/tmp/project/portals.txt', 1, $options);
+        $this->assertStringNotContainsString('walk_less', $legacy[2]);
+
+        $php = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $options, MaxfieldEngineEnum::php);
+        $this->assertStringNotContainsString('walk_less', $php[2]);
+    }
+
+    public function testBuildCommandTriesHundredFieldPlans(): void
+    {
+        foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {
+            $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions(), $engine, 'img');
+
+            $this->assertStringContainsString("'--num_field_iterations' '100'", $cmd[2]);
+        }
+    }
+
     public function testBuildCommandAsksForSmallPlotsAndOneFramePerLink(): void
     {
         foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {

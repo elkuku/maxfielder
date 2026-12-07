@@ -25,6 +25,8 @@ final class MaxfieldCreateType
 
     public bool $skipMapBackground = false;
 
+    public bool $walkLess = false;
+
     /**
      * @return array<int>
      */
