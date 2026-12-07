@@ -6,7 +6,6 @@ namespace App\Settings;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 
 class UserSettings
@@ -22,8 +21,6 @@ class UserSettings
     public MapBoxStylesEnum $defaultStyle = MapBoxStylesEnum::Standard;
 
     public MapBoxProfilesEnum $defaultProfile = MapBoxProfilesEnum::Driving;
-
-    public MapProvidersEnum $mapProvider = MapProvidersEnum::leaflet;
 
     public ?string $mapboxApiKey = '';
 

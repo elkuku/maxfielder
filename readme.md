@@ -47,6 +47,17 @@ Expected format:
 
 Both formats support an optional **Import Images** checkbox to download portal images, and a **Force Update** checkbox to overwrite existing waypoints with matching coordinates.
 
+### Maps
+
+All maps use [Mapbox GL](https://docs.mapbox.com/mapbox-gl-js/). Each user can enter their own Mapbox access token on the profile page; users without one get the shared token from `MAPBOX_DEFAULT_TOKEN` (set it in `.env.local`). The home page, the maps and the profile page ask these users to add their own free token, so the shared quota is not used up.
+
+The plan previews on the home page and in the search are SVG images drawn from each plan's portals and links (`preview-light.svg`, `preview-dark.svg`). New plans get them when their run is seen as finished. Create them for existing plans with:
+
+```bash
+symfony console app:maxfield:previews          # only plans without previews
+symfony console app:maxfield:previews --force  # all plans
+```
+
 ### Maxfield generator options
 
 Each user picks the maxfield engine on their profile page: **Php** (the built-in implementation, `bin/console maxfield:plan`; the default), **Python** (the external `maxfield-plan` script) or **Docker** (the maxfield container; the user enters its image ID on the profile page too). The Python engine and the generator are configured via `.env.local` variables:
@@ -86,5 +97,3 @@ docker build -t maxfield .
 ----
 
 Happy fielding `=;)`
-
-https://leaflet-extras.github.io/leaflet-providers/preview/

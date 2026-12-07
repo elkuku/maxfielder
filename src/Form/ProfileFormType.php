@@ -6,7 +6,6 @@ namespace App\Form;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Settings\UserSettings;
 use Symfony\Component\Form\AbstractType;
@@ -56,7 +55,17 @@ class ProfileFormType extends AbstractType
                 ]
             )
             ->add('zoom')
-            ->add('mapboxApiKey')
+            ->add(
+                'mapboxApiKey',
+                null,
+                [
+                    'label' => 'Your Mapbox access token',
+                    'required' => false,
+                    'attr' => ['placeholder' => 'pk.…'],
+                    'help' => 'Free at mapbox.com: sign up, then copy the "Default public token" from your account page. '
+                        .'Without one, the maps use a shared key that everyone shares.',
+                ]
+            )
             ->add(
                 'defaultStyle',
                 EnumType::class,
@@ -70,14 +79,6 @@ class ProfileFormType extends AbstractType
                 EnumType::class,
                 [
                     'class' => MapBoxProfilesEnum::class,
-                ]
-            )
-            ->add(
-                'mapProvider',
-                EnumType::class,
-                [
-                    'class' => MapProvidersEnum::class,
-                    'choice_label' => fn (MapProvidersEnum $element): string => ucfirst($element->name),
                 ]
             )
             ->add(

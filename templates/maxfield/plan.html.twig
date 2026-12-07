@@ -3,36 +3,39 @@
 {% block title %}{{ parent() }} - Plan{% endblock %}
 
 {% block body %}
-
-    <div id="map" {{ stimulus_controller('maxfield-plan', {
-        lat:  defaultLat,
-        lon:  defaultLon,
-        zoom:  defaultZoom,
-    }) }}>
+    <div
+        id="map"
+        {{ stimulus_controller('maxfield-plan', {
+            lat:  lat,
+            lon:  lon,
+            zoom:  zoom,
+            token: mapboxToken(),
+        }) }}
+    >
 
         <div id="selection-count" {{ stimulus_target('maxfield-plan', 'counter') }}>0</div>
 
         <div id="controls-container">
             <div id="selection-buttons" class="btn-group">
-                <button id="selectToggle" title="Toggle select mode" class="btn btn-outline-success btn-sm"
-                        {{ stimulus_action('maxfield-plan', 'toggleSelectMode') }}
+                <button id="selectToggle" title="Toggle select mode" class="btn btn-success btn-sm"
+                    {{ stimulus_action('maxfield-plan', 'toggleSelectMode') }}
                 >
                     <span class="bi-plus-lg"></span>
                 </button>
                 <button id="selectRect" title="Select Rectangle" class="btn btn-outline-secondary btn-sm"
-                        {{ stimulus_action('maxfield-plan', 'drawRect') }}
+                    {{ stimulus_action('maxfield-plan', 'drawRect') }}
                 >
                     <span class="bi-square"></span>
                 </button>
                 <button id="selectPoly" title="Select Polygon" class="btn btn-outline-secondary btn-sm"
-                        {{ stimulus_action('maxfield-plan', 'drawPoly') }}
+                    {{ stimulus_action('maxfield-plan', 'drawPoly') }}
                 >
                     <span class="bi-triangle"></span>
                 </button>
             </div>
             <br>
-            <button class="btn btn-outline-primary btn-sm"
-                    {{ stimulus_action('maxfield-plan', 'showModal') }}
+            <button class="btn btn-outline-primary btn-sm mt-2"
+                {{ stimulus_action('maxfield-plan', 'showModal') }}
             >
                 MaxField
             </button>
@@ -40,7 +43,7 @@
 
         <!-- Modal -->
         <div class="modal fade" id="maxfieldModal" tabindex="-1" role="dialog"
-                {{ stimulus_target('maxfield-plan', 'modal') }}
+            {{ stimulus_target('maxfield-plan', 'modal') }}
         >
             <div class="modal-dialog" role="document">
                 <div class="modal-content">
@@ -121,3 +124,4 @@
     </div>
 
 {% endblock %}
+

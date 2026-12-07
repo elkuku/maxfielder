@@ -35,6 +35,7 @@
 <noscript><h1 class="alert alert-danger">Please activate Javascript</h1></noscript>
 
 {% include ('_flash-messages.html.twig') %}
+{% include '_mapbox_key_notice.html.twig' with {floating: true} %}
 
 {% block body %}{% endblock %}
 

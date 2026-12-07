@@ -6,7 +6,6 @@ namespace App\Tests\Settings;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Settings\UserSettings;
 use PHPUnit\Framework\TestCase;
 
@@ -29,7 +28,6 @@ final class UserSettingsTest extends TestCase
 
         $this->assertSame(MapBoxStylesEnum::Standard, $settings->defaultStyle);
         $this->assertSame(MapBoxProfilesEnum::Driving, $settings->defaultProfile);
-        $this->assertSame(MapProvidersEnum::leaflet, $settings->mapProvider);
     }
 
     public function testPropertyAssignment(): void
@@ -41,7 +39,6 @@ final class UserSettingsTest extends TestCase
         $settings->zoom = 15;
         $settings->defaultStyle = MapBoxStylesEnum::Dark;
         $settings->defaultProfile = MapBoxProfilesEnum::Walking;
-        $settings->mapProvider = MapProvidersEnum::mapbox;
         $settings->mapboxApiKey = 'pk.test123';
 
         $this->assertSame('Agent007', $settings->agentName);
@@ -50,7 +47,6 @@ final class UserSettingsTest extends TestCase
         $this->assertSame(15, $settings->zoom);
         $this->assertSame(MapBoxStylesEnum::Dark, $settings->defaultStyle);
         $this->assertSame(MapBoxProfilesEnum::Walking, $settings->defaultProfile);
-        $this->assertSame(MapProvidersEnum::mapbox, $settings->mapProvider);
         $this->assertSame('pk.test123', $settings->mapboxApiKey);
     }
 }

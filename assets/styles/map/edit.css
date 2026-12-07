@@ -12,6 +12,6 @@ body {
     margin-bottom: -40px;
 }
 
-.marker-cluster span {
-    color: black;
+.mapboxgl-popup-content {
+    color: #212529;
 }

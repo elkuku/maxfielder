@@ -6,7 +6,6 @@ namespace App\Entity;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Enum\UserRole;
 use App\Repository\UserRepository;
@@ -159,9 +158,6 @@ class User implements UserInterface, Stringable
         $settings->defaultProfile = '' !== $this->getParam('defaultProfile') && '0' !== $this->getParam('defaultProfile')
             ? (MapBoxProfilesEnum::tryFrom($this->getParam('defaultProfile')) ?? MapBoxProfilesEnum::Driving)
             : MapBoxProfilesEnum::Driving;
-        $settings->mapProvider = '' !== $this->getParam('mapProvider') && '0' !== $this->getParam('mapProvider')
-            ? (MapProvidersEnum::tryFrom($this->getParam('mapProvider')) ?? MapProvidersEnum::leaflet)
-            : MapProvidersEnum::leaflet;
         $settings->maxfieldEngine = '' !== $this->getParam('maxfieldEngine')
             ? (MaxfieldEngineEnum::tryFrom($this->getParam('maxfieldEngine')) ?? MaxfieldEngineEnum::php)
             : MaxfieldEngineEnum::php;

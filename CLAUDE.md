@@ -54,7 +54,7 @@ bin/deploy           # Production deployment
 ### Frontend
 - **Templates**: Twig in `templates/`, base layouts: `base.html.twig`, `base-map.html.twig`
 - **JavaScript**: Stimulus controllers in `assets/controllers/`
-- **Maps**: Leaflet 1.9 + Mapbox GL for interactive mapping
+- **Maps**: Mapbox GL for all maps; the token is the user's own (profile) or the shared `MAPBOX_DEFAULT_TOKEN` (`App\Service\MapboxToken`, Twig `mapboxToken()`)
 - **CSS**: Bootstrap 5.3 + custom styles in `assets/styles/`
 - **Assets**: Managed via Symfony Importmap (see `importmap.php`)
 
@@ -78,3 +78,4 @@ Key variables in `.env`:
 - `OAUTH_GOOGLE_*`, `OAUTH_GITHUB_*` - OAuth credentials
 - `GOOGLE_API_KEY` - For map services
 - `APP_DEFAULT_LAT/LON/ZOOM` - Default map position
+- `MAPBOX_DEFAULT_TOKEN` - Shared Mapbox token for users without their own

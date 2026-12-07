@@ -97,17 +97,6 @@ final class MaxFieldsControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    public function testPlan2RendersForAgent(): void
-    {
-        $client = self::createClient();
-        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
-        $client->loginUser($user);
-
-        $client->request(Request::METHOD_GET, '/maxfield/plan2');
-
-        self::assertResponseIsSuccessful();
-    }
-
     public function testEditRequiresOwnership(): void
     {
         $client = self::createClient();
@@ -287,12 +276,12 @@ final class MaxFieldsControllerTest extends WebTestCase
         $this->assertSame('5', $data['current_point']);
     }
 
-    public function testPlayRendersMapboxTemplateForMapboxUser(): void
+    public function testPlayUsesTheUsersOwnMapboxToken(): void
     {
         $client = self::createClient();
         $user = UserFactory::createOne([
             'role' => UserRole::AGENT,
-            'params' => ['mapProvider' => 'mapbox', 'mapboxApiKey' => 'pk.test123'],
+            'params' => ['mapboxApiKey' => 'pk.own-token'],
         ]);
         $maxfield = MaxfieldFactory::createOne(['owner' => $user]);
         $client->loginUser($user);
@@ -300,6 +289,22 @@ final class MaxFieldsControllerTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/maxfield/play/'.$maxfield->getPath());
 
         self::assertResponseIsSuccessful();
+        $this->assertStringContainsString('pk.own-token', (string) $client->getResponse()->getContent());
+        self::assertSelectorNotExists('.mapbox-key-notice');
+    }
+
+    public function testPlayUsesTheSharedMapboxTokenAndAsksForAnOwnOne(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user]);
+        $client->loginUser($user);
+
+        $client->request(Request::METHOD_GET, '/maxfield/play/'.$maxfield->getPath());
+
+        self::assertResponseIsSuccessful();
+        $this->assertStringContainsString('pk.shared-test-token', (string) $client->getResponse()->getContent());
+        self::assertSelectorTextContains('.mapbox-key-notice', 'shared Mapbox key');
     }
 
     public function testRerunFormRendersForAgent(): void

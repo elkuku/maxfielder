@@ -82,7 +82,6 @@ final class UserControllerTest extends WebTestCase
                 'mapboxApiKey' => '',
                 'defaultStyle' => 'mapbox/standard',
                 'defaultProfile' => 'mapbox/driving',
-                'mapProvider' => 'leaflet',
                 'maxfieldEngine' => 'php',
                 'dockerContainer' => '',
             ],

@@ -1,10 +1,7 @@
 import {Controller} from '@hotwired/stimulus'
+import mapboxgl from 'mapbox-gl'
 
-import 'leaflet'
-import 'leaflet/dist/leaflet.css'
-
-import 'leaflet-fullscreen'
-import 'leaflet-fullscreen/dist/leaflet.fullscreen.css'
+import 'mapbox-gl/dist/mapbox-gl.css'
 
 import '../styles/profile.css'
 
@@ -14,11 +11,11 @@ export default class extends Controller {
         lat: Number,
         lon: Number,
         zoom: Number,
-        mapProvider: String,
         maxfieldEngine: String,
+        token: String,
     }
 
-    static targets = ['lat', 'lon', 'zoom', 'mapOptions', 'dockerOptions', 'agentName', 'agentNameLabel']
+    static targets = ['lat', 'lon', 'zoom', 'position', 'dockerOptions', 'agentName', 'agentNameLabel']
 
     map = null
 
@@ -35,20 +32,26 @@ export default class extends Controller {
             zoom = 3
         }
 
-        this.map = new L.Map('map', {fullscreenControl: true})
-        this.map.setView(new L.LatLng(lat, lon), zoom)
+        mapboxgl.accessToken = this.tokenValue
 
-        const osmUrl = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png'
-        const osmAttrib = 'Map data (C) <a href="https://openstreetmap.org">OpenStreetMap</a> contributors'
-        const osm = new L.TileLayer(osmUrl, {attribution: osmAttrib})
+        this.map = new mapboxgl.Map({
+            container: 'map',
+            style: 'mapbox://styles/mapbox/streets-v12',
+            center: [lon, lat],
+            zoom: zoom,
+        })
 
-        this.map.addLayer(osm)
+        // The page CSS can arrive after the map measured its container: follow its size.
+        new ResizeObserver(() => this.map.resize()).observe(this.map.getContainer())
 
-        this.map.on('dragend', () => this.updateFields())
-        this.map.on('zoomend', () => this.updateFields())
+        this.map.addControl(new mapboxgl.NavigationControl(), 'top-left')
+        this.map.addControl(new mapboxgl.FullscreenControl(), 'top-left')
 
-        // Initialize map options visibility on page load
-        this._updateMapOptions(this.mapProviderValue)
+        this.map.on('move', () => this.showPosition())
+        this.map.on('moveend', () => this.updateFields())
+        this.showPosition()
+
+        // Initialize the docker options visibility on page load
         this._updateDockerOptions(this.maxfieldEngineValue)
         
         // Add form submit handler for validation
@@ -63,7 +66,13 @@ export default class extends Controller {
 
         this.latTarget.value = center.lat.toFixed(7)
         this.lonTarget.value = center.lng.toFixed(7)
-        this.zoomTarget.value = this.map.getZoom()
+        this.zoomTarget.value = Math.round(this.map.getZoom())
+    }
+
+    showPosition() {
+        const center = this.map.getCenter()
+
+        this.positionTarget.textContent = `Center: ${center.lat.toFixed(6)}, ${center.lng.toFixed(6)} · Zoom: ${Math.round(this.map.getZoom())}`
     }
 
     validateAgentName() {
@@ -98,10 +107,6 @@ export default class extends Controller {
         }
     }
 
-    checkMapOptions(event) {
-        this._updateMapOptions(event.target.value)
-    }
-
     checkEngineOptions(event) {
         this._updateDockerOptions(event.target.value)
     }
@@ -116,13 +121,5 @@ export default class extends Controller {
 
     _updateDockerOptions(engine) {
         this.dockerOptionsTarget.style.display = engine === 'docker' ? 'block' : 'none'
-    }
-
-    _updateMapOptions(provider) {
-        if ('mapbox' === provider) {
-            this.mapOptionsTarget.style.display = 'block'
-        } else {
-            this.mapOptionsTarget.style.display = 'none'
-        }
     }
 }

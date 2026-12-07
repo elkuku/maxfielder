@@ -5,12 +5,95 @@
 {% endblock %}
 
 {% block body %}
-    <div id="map"
-            {{ stimulus_controller('maxfield-play', {
-                path: maxfield.path,
-                jsonData: jsonData,
-                waypointIdMap :waypointIdMap
-            }) }}>
+    <div {{ stimulus_controller('maxfield-play', {
+        path: maxfield.path,
+        mapboxGlToken: mapboxToken(),
+        defaultStyle: defaultStyle.value,
+        userId: app.user.id,
+        urls:{
+            'get_data': path('maxfield_get_data', {path:maxfield.path}),
+            'get_user_data': path('maxfield_get_user_data', {path:maxfield.path}),
+            'submit_user_data': path('maxfield_submit_user_data', {path:maxfield.path}),
+            'clear_user_data': path('maxfield_clear_user_data', {path:maxfield.path}),
+        }
+    }) }}>
+
+        <span id="messageBox" class="alert"
+                {{ stimulus_target('maxfield-play', 'messageBox') }}
+        ></span>
+
+        <span id="farm-counter"
+        {{ stimulus_target('maxfield-play', 'farmCounter') }}
+        ></span>
+
+        <div id="zoomBox" class="mapboxgl-ctrl">
+            <button class="circle-button button-toggle" data-action="maxfield-play#toggleCenter">
+                <i class="bi-crosshair"></i>
+            </button>
+            <button class="circle-button" data-action="maxfield-play#zoomAll"><i class="bi-asterisk"></i></button>
+            <button class="circle-button" data-action="maxfield-play#zoomIn"><i class="bi-plus"></i></button>
+            <button class="circle-button" data-action="maxfield-play#zoomOut"><i class="bi-dash"></i></button>
+            <button class="circle-button" data-action="maxfield-play#rotate"><i class="bi-arrow-clockwise"></i>
+            </button>
+        </div>
+
+        <div id="optionsBox" class="mapboxgl-ctrl">
+            <button
+                    class="optionsBoxTrigger"
+                    data-action="mouseenter->maxfield-play#optionsBoxShow"
+                    data-maxfield-play-target="optionsBoxTrigger"
+            ><i class="bi-list"></i></button>
+            <div id="optionsBoxContent"
+                 data-action="mouseleave->maxfield-play#optionsBoxHide"
+                 data-maxfield-play-target="optionsBox"
+            >
+                <div class="btn-group d-flex">
+                    <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked
+                           data-action="maxfield-play#setMode"
+                           data-maxfield-play-mode-param="farm"
+                           data-maxfield-play-target="btnModeFarm"
+                    >
+                    <label class="btn btn-outline-success" for="btnradio1">Farm</label>
+
+                    <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off"
+                           data-action="maxfield-play#setMode"
+                           data-maxfield-play-mode-param="link"
+                           data-maxfield-play-target="btnModeLink"
+                    >
+                    <label class="btn btn-outline-success" for="btnradio2">Link</label>
+                </div>
+
+                <div class="btn-group" data-maxfield-play-target="farmOptions">
+                    <button class="btn btn-info"
+                            data-maxfield-play-target="btnUploadKeys"
+                            data-action="maxfield-play#showModal"
+                    ><i class="bi bi-cloud-upload"></i> Keys
+                    </button>
+                    <input type="checkbox" class="btn-check" id="chk-show-done" autocomplete="off"
+                           data-action="maxfield-play#toggleShowDone" checked>
+                    <label class="btn btn-outline-info" for="chk-show-done"><i class="bi bi-eye"></i> Done</label>
+
+                    <button class="btn btn-danger" data-action="maxfield-play#clearUserData"><i class="bi bi-trash"></i></button>
+                </div>
+                <hr>
+                <label for="selStyle">Style</label>
+                <select id="selStyle" class="form-select" data-action="maxfield-play#setStyle">
+                    {% for key, value in mapboxStylesOptions %}
+                        <option value="{{ key }}" {{ value == defaultStyle.name ? 'selected':'' }}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+                <label for="selProfile">Profile</label>
+                <select id="selProfile" class="form-select" data-action="maxfield-play#setProfile"
+                        data-maxfield-play-target="selProfile"
+                >
+                    {% for key, value in mapboxProfilesOptions %}
+                        <option value="{{ key }}" {{ value == defaultProfile.name ? 'selected':'' }}>{{ value }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+
+        <div id="map"></div>
 
         <!-- Modal -->
         <div class="modal fade" id="exampleModal" tabindex="-1">
@@ -23,13 +106,14 @@
                     <form method="post">
                         <div class="modal-body">
                             <label for="keys" class="form-label">Keys</label>
-                            <textarea {{ stimulus_target('maxfield-play', 'keys') }} name="keys" id="keys" cols="30" rows="5" class="form-control" required></textarea>
+                            <textarea {{ stimulus_target('maxfield-play', 'keys') }}
+                                    name="keys" id="keys" cols="30" rows="5" class="form-control" required></textarea>
                             <div {{ stimulus_target('maxfield-play', 'errorMessage') }}></div>
                         </div>
                         <div class="modal-footer">
                             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                            <button type="button" class="btn btn-primary" data-action="maxfield-play#uploadKeys">Save
-                                changes
+                            <button type="button" class="btn btn-primary" data-action="maxfield-play#uploadKeys">
+                                Upload
                             </button>
                         </div>
                     </form>

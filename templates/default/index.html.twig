@@ -4,6 +4,7 @@
 
 {% block body %}
     {% if is_granted('ROLE_AGENT') %}
+        {{ include('_mapbox_key_notice.html.twig') }}
         <div {{ stimulus_controller('reload-content', {
             url: path('default', { partial: 'favourites' }),
             url2: path('default', { partial: 'contentList' }),

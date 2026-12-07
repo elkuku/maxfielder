@@ -1,0 +1,14 @@
+{#
+    Asks users who have no Mapbox key of their own to add one.
+    Pass floating: true to show it over a full screen map.
+#}
+{% if app.user and mapboxUsesSharedKey() %}
+    <div class="alert alert-info alert-dismissible small {{ floating|default(false) ? 'mapbox-key-notice shadow' : '' }}"
+         role="alert">
+        <i class="bi bi-key"></i>
+        The maps use a <strong>shared Mapbox key</strong> with a limited free quota for everyone.
+        Please <a href="https://account.mapbox.com/auth/signup/" target="_blank" rel="noopener">create your own free key</a>
+        and add it to <a href="{{ path('app_profile') }}">your profile</a>.
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+    </div>
+{% endif %}

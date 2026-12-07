@@ -159,3 +159,14 @@ span.msgMove {
     height: 50px;
     object-fit: cover;
 }
+
+/* Mapbox key notice over full screen maps */
+.alert.mapbox-key-notice {
+    position: fixed;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: min(36rem, calc(100% - 2rem));
+    margin: 0;
+}

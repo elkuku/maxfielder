@@ -7,7 +7,6 @@ namespace App\Controller;
 use App\Entity\Maxfield;
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Form\MaxfieldFormType;
 use App\Repository\WaypointRepository;
@@ -153,31 +152,16 @@ class MaxFieldsController extends BaseController
     #[Route('maxfield/play/{path:maxfield}', name: 'maxfield_play', methods: ['GET'])]
     public function play(Maxfield $maxfield): Response
     {
-        $user = $this->getUser();
-        $userSettings = $user?->getUserParams();
-        $path = $maxfield->getPath() ?? '';
-
-        if ($userSettings && MapProvidersEnum::mapbox === $userSettings->mapProvider) {
-            return $this->render(
-                'maxfield/play2.html.twig',
-                [
-                    'maxfield' => $maxfield,
-                    'mapboxGlToken' => $userSettings->mapboxApiKey,
-                    'mapboxStylesOptions' => MapBoxStylesEnum::forSelect(),
-                    'mapboxProfilesOptions' => MapBoxProfilesEnum::forSelect(),
-                    'defaultStyle' => $userSettings->defaultStyle,
-                    'defaultProfile' => $userSettings->defaultProfile,
-                ]
-            );
-        }
+        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
 
         return $this->render(
             'maxfield/play.html.twig',
             [
                 'maxfield' => $maxfield,
-                'jsonData' => new JsonHelper()
-                    ->getJson($this->maxFieldHelper->getParser($path)),
-                'waypointIdMap' => $this->maxFieldHelper->getWaypointsIdMap($path),
+                'mapboxStylesOptions' => MapBoxStylesEnum::forSelect(),
+                'mapboxProfilesOptions' => MapBoxProfilesEnum::forSelect(),
+                'defaultStyle' => $userSettings->defaultStyle,
+                'defaultProfile' => $userSettings->defaultProfile,
             ]
         );
     }
@@ -510,38 +494,12 @@ class MaxFieldsController extends BaseController
         #[Autowire('%env(APP_DEFAULT_ZOOM)%')]
         float $defaultZoom,
     ): Response {
-        $lat = $this->getUser()?->getParam('lat') ?: $defaultLat;
-        $lon = $this->getUser()?->getParam('lon') ?: $defaultLon;
-        $zoom = $this->getUser()?->getParam('zoom') ?: $defaultZoom;
+        $user = $this->getUser();
 
         return $this->render('maxfield/plan.html.twig', [
-            'defaultLat' => $lat,
-            'defaultLon' => $lon,
-            'defaultZoom' => $zoom,
-        ]);
-    }
-
-    #[Route(path: 'maxfield/plan2', name: 'app_maxfields_plan2', methods: ['GET'])]
-    public function plan2(
-        #[Autowire('%env(APP_DEFAULT_LAT)%')]
-        float $defaultLat,
-        #[Autowire('%env(APP_DEFAULT_LON)%')]
-        float $defaultLon,
-        #[Autowire('%env(APP_DEFAULT_ZOOM)%')]
-        float $defaultZoom,
-    ): Response {
-        $user = $this->getUser();
-        $userSettings = $user?->getUserParams();
-
-        $lat = $user?->getParam('lat') ?: $defaultLat;
-        $lon = $user?->getParam('lon') ?: $defaultLon;
-        $zoom = $user?->getParam('zoom') ?: $defaultZoom;
-
-        return $this->render('maxfield/plan2.html.twig', [
-            'lat' => $lat,
-            'lon' => $lon,
-            'zoom' => $zoom,
-            'token' => $userSettings->mapboxApiKey ?? '',
+            'lat' => $user?->getParam('lat') ?: $defaultLat,
+            'lon' => $user?->getParam('lon') ?: $defaultLon,
+            'zoom' => $user?->getParam('zoom') ?: $defaultZoom,
         ]);
     }
 

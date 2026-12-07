@@ -5,5 +5,9 @@
 {% endblock %}
 
 {% block body %}
-    <div id="map" {{ stimulus_controller('map-edit') }}></div>
+    <div id="map" {{ stimulus_controller('map-edit', {
+        token: mapboxToken(),
+        waypointsUrl: path('map-waypoints'),
+        infoUrl: path('waypoints-info', {id: '__ID__'}),
+    }) }}></div>
 {% endblock %}
