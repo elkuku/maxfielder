@@ -6,6 +6,7 @@ namespace App\Tests\Settings;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
+use App\Enum\MaxfieldEngineEnum;
 use App\Settings\UserSettings;
 use PHPUnit\Framework\TestCase;
 
@@ -28,6 +29,7 @@ final class UserSettingsTest extends TestCase
 
         $this->assertSame(MapBoxStylesEnum::Standard, $settings->defaultStyle);
         $this->assertSame(MapBoxProfilesEnum::Driving, $settings->defaultProfile);
+        $this->assertSame(MaxfieldEngineEnum::docker, $settings->maxfieldEngine);
     }
 
     public function testPropertyAssignment(): void

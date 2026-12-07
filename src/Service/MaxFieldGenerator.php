@@ -31,6 +31,8 @@ class MaxFieldGenerator
         private readonly string $intelUrl,
         #[Autowire(env: 'PHP_BINARY')]
         private readonly string $phpBinary = PHP_BINARY,
+        #[Autowire(env: 'MAXFIELD_DOCKER_IMAGE')]
+        private readonly string $defaultDockerImage = 'maxfield',
     ) {
         $this->rootDir = $projectDir.'/public/maxfields';
     }
@@ -96,6 +98,11 @@ class MaxFieldGenerator
     private function run(string $projectRoot, MaxfieldOptions $options, ?string $rerunOf = null): void
     {
         $fileSystem = new Filesystem();
+
+        if (MaxfieldEngineEnum::docker === $options->engine && '' === $options->dockerContainer) {
+            // The user did not pick an image on the profile page.
+            $options = $options->withDockerContainer($this->defaultDockerImage);
+        }
 
         $data = ['rerun_of' => $rerunOf] + $options->toArray() + [
             'created' => date(DATE_ATOM),

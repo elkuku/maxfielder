@@ -159,8 +159,8 @@ class User implements UserInterface, Stringable
             ? (MapBoxProfilesEnum::tryFrom($this->getParam('defaultProfile')) ?? MapBoxProfilesEnum::Driving)
             : MapBoxProfilesEnum::Driving;
         $settings->maxfieldEngine = '' !== $this->getParam('maxfieldEngine')
-            ? (MaxfieldEngineEnum::tryFrom($this->getParam('maxfieldEngine')) ?? MaxfieldEngineEnum::php)
-            : MaxfieldEngineEnum::php;
+            ? (MaxfieldEngineEnum::tryFrom($this->getParam('maxfieldEngine')) ?? MaxfieldEngineEnum::docker)
+            : MaxfieldEngineEnum::docker;
         $settings->dockerContainer = $this->getParam('dockerContainer');
 
         return $settings;

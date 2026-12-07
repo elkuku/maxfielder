@@ -96,6 +96,7 @@ class ProfileFormType extends AbstractType
                     'required' => false,
                     'empty_data' => '',
                     'label' => 'Docker Container ID',
+                    'help' => 'Leave empty to use the default maxfield image.',
                 ]
             );
     }

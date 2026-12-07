@@ -60,12 +60,13 @@ symfony console app:maxfield:previews --force  # all plans
 
 ### Maxfield generator options
 
-Each user picks the maxfield engine on their profile page: **Php** (the built-in implementation, `bin/console maxfield:plan`; the default), **Python** (the external `maxfield-plan` script) or **Docker** (the maxfield container; the user enters its image ID on the profile page too). The Python engine and the generator are configured via `.env.local` variables:
+Each user picks the maxfield engine on their profile page: **Docker** (the maxfield container; the default), **Php** (the built-in implementation, `bin/console maxfield:plan`) or **Python** (the external `maxfield-plan` script). Users can enter their own Docker image on the profile page; without one the image from `MAXFIELD_DOCKER_IMAGE` is used. The engines and the generator are configured via `.env.local` variables:
 
 | Variable | Default | Description |
 |---|---|---|
 | `MAXFIELDS_EXEC` | `maxfield-plan` | Path/name of the maxfield executable, used by the Python engine. |
 | `MAXFIELD_VERSION` | `4` | Maxfield version. Values `< 4` use the legacy Python CLI flags (`-d`, `-f`, `-n`). Version `4+` uses `--outdir`, `--num_agents`, etc. |
+| `MAXFIELD_DOCKER_IMAGE` | `maxfield` | Docker image of the Docker engine for users who did not enter one on their profile page. |
 | `INTEL_URL` | _(empty)_ | Base URL for Ingress Intel links embedded in the portal list (e.g. `https://intel.ingress.com/intel`). |
 
 Generator options available on the generate page:

@@ -40,6 +40,11 @@ final readonly class MaxfieldOptions
     ) {
     }
 
+    public function withDockerContainer(string $dockerContainer): self
+    {
+        return clone($this, ['dockerContainer' => $dockerContainer]);
+    }
+
     /**
      * @return array{
      *     players_num: int,

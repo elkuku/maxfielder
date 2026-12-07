@@ -24,7 +24,7 @@ class UserSettings
 
     public ?string $mapboxApiKey = '';
 
-    public MaxfieldEngineEnum $maxfieldEngine = MaxfieldEngineEnum::php;
+    public MaxfieldEngineEnum $maxfieldEngine = MaxfieldEngineEnum::docker;
 
     public string $dockerContainer = '';
 }

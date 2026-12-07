@@ -45,6 +45,19 @@ final class MaxfieldOptionsTest extends TestCase
         $this->assertSame('', $options->dockerContainer);
     }
 
+    public function testWithDockerContainerKeepsTheOtherOptions(): void
+    {
+        $options = new MaxfieldOptions(playersNum: 3, engine: MaxfieldEngineEnum::docker, walkLess: true);
+
+        $copy = $options->withDockerContainer('maxfield');
+
+        $this->assertSame('maxfield', $copy->dockerContainer);
+        $this->assertSame('', $options->dockerContainer);
+        $this->assertSame(3, $copy->playersNum);
+        $this->assertSame(MaxfieldEngineEnum::docker, $copy->engine);
+        $this->assertTrue($copy->walkLess);
+    }
+
     public function testFromPhpEngineCommand(): void
     {
         $options = MaxfieldOptions::fromCommand(
