@@ -4,146 +4,93 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use App\Entity\Waypoint;
-use App\Form\ImportFormType;
 use App\Parser\WayPointParser;
-use App\Repository\WaypointRepository;
-use App\Service\WayPointHelper;
-use Doctrine\ORM\EntityManagerInterface;
-use Exception;
+use App\Service\WaypointImporter;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
+use UnexpectedValueException;
 
+/**
+ * The page reads the pasted list in the browser and sends it here in small batches,
+ * so it can show the result of every portal while the import runs.
+ */
 #[IsGranted('ROLE_ADMIN')]
 class ImportController extends AbstractController
 {
+    private const string CSRF_ID = 'import';
+
     public function __construct(
-        private readonly WaypointRepository $waypointRepo,
         private readonly WayPointParser $wayPointParser,
-        private readonly WayPointHelper $wayPointHelper,
-        private readonly EntityManagerInterface $entityManager,
+        private readonly WaypointImporter $waypointImporter,
     ) {
     }
 
-    #[Route(path: '/import', name: 'import', methods: ['GET', 'POST'])]
-    public function index(
-        Request $request,
-    ): Response {
-        $form = $this->createForm(ImportFormType::class);
-        $form->handleRequest($request);
-        if ($form->isSubmitted() && $form->isValid()) {
-            try {
-                /** @var array<string> $data */
-                $data = $form->getData();
-                $waypoints = $this->wayPointParser->parse($data);
-                $count = $this->storeWayPoints(
-                    $waypoints,
-                    $this->waypointRepo,
-                    $this->wayPointHelper,
-                    $this->entityManager,
-                    isset($data['forceUpdate']) && (bool) $data['forceUpdate'],
-                );
-                if (0 !== $count) {
-                    $this->addFlash('success', $count.' Waypoint(s) imported!');
-                } else {
-                    $this->addFlash('warning', 'No Waypoints imported!');
-                }
-
-                return $this->redirectToRoute('default');
-            } catch (Exception $exception) {
-                $this->addFlash('danger', $exception->getMessage());
-            }
-        }
-
-        return $this->render(
-            'import/index.html.twig',
-            [
-                'form' => $form,
-            ]
-        );
-    }
-
-    /**
-     * @param array<Waypoint> $wayPoints
-     */
-    private function storeWayPoints(
-        array $wayPoints,
-        WaypointRepository $repository,
-        WayPointHelper $wayPointHelper,
-        EntityManagerInterface $entityManager,
-        bool $forceUpdate = false,
-    ): int {
-        $currentWayPoints = $repository->findAll();
-        $cnt = 0;
-
-        foreach ($wayPoints as $wayPoint) {
-            $existing = $this->findExistingWaypoint($wayPoint, $currentWayPoints);
-
-            if ($existing instanceof Waypoint) {
-                if ($this->updateExistingWaypoint($existing, $wayPoint, $wayPointHelper, $entityManager, $forceUpdate)) {
-                    ++$cnt;
-                }
-
-                continue;
-            }
-
-            $wayPoint->setName($wayPointHelper->cleanName((string) $wayPoint->getName()));
-            $entityManager->persist($wayPoint);
-            ++$cnt;
-        }
-
-        $entityManager->flush();
-
-        return $cnt;
-    }
-
-    /**
-     * @param Waypoint[] $existingWayPoints
-     */
-    private function findExistingWaypoint(Waypoint $newWayPoint, array $existingWayPoints): ?Waypoint
+    #[Route(path: '/import', name: 'import', methods: ['GET'])]
+    public function index(): Response
     {
-        foreach ($existingWayPoints as $currentWayPoint) {
-            if ($newWayPoint->getLat() === $currentWayPoint->getLat()
-                && $newWayPoint->getLon() === $currentWayPoint->getLon()
-            ) {
-                return $currentWayPoint;
-            }
-        }
-
-        return null;
+        return $this->render('import/index.html.twig', [
+            'csrfId' => self::CSRF_ID,
+        ]);
     }
 
-    private function updateExistingWaypoint(
-        Waypoint $existing,
-        Waypoint $newWayPoint,
-        WayPointHelper $wayPointHelper,
-        EntityManagerInterface $entityManager,
-        bool $forceUpdate
-    ): bool {
-        if ($existing->getGuid() === $newWayPoint->getGuid()) {
-            if ($forceUpdate) {
-                $existing
-                    ->setName($wayPointHelper->cleanName((string) $newWayPoint->getName()))
-                    ->setLat($newWayPoint->getLat() ?? 0.0)
-                    ->setLon($newWayPoint->getLon() ?? 0.0)
-                    ->setImage($newWayPoint->getImage());
+    /**
+     * Tells the format of the pasted list from its first portals.
+     */
+    #[Route(path: '/import/analyze', name: 'import_analyze', methods: ['POST'])]
+    public function analyze(Request $request): JsonResponse
+    {
+        try {
+            $items = $this->getItems($request);
 
-                $entityManager->persist($existing);
+            return $this->json(['format' => $this->wayPointParser->detect($items)->getLabel()]);
+        } catch (UnexpectedValueException $unexpectedValueException) {
+            return $this->json(['error' => $unexpectedValueException->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+        }
+    }
 
-                return true;
-            }
-
-            return false;
+    #[Route(path: '/import/batch', name: 'import_batch', methods: ['POST'])]
+    public function batch(Request $request): JsonResponse
+    {
+        try {
+            $items = $this->getItems($request);
+            $parser = $this->wayPointParser->detect($items);
+        } catch (UnexpectedValueException $unexpectedValueException) {
+            return $this->json(['error' => $unexpectedValueException->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
-        if (!$existing->getGuid() && $newWayPoint->getGuid()) {
-            $existing->setGuid($newWayPoint->getGuid());
-            $entityManager->persist($existing);
+        $payload = $request->toArray();
+
+        return $this->json([
+            'format' => $parser->getLabel(),
+            'results' => $this->waypointImporter->import(
+                $parser,
+                $items,
+                is_int($payload['offset'] ?? null) ? $payload['offset'] : 0,
+                true === ($payload['importImages'] ?? false),
+                true === ($payload['forceUpdate'] ?? false),
+            ),
+        ]);
+    }
+
+    /**
+     * @return list<mixed>
+     */
+    private function getItems(Request $request): array
+    {
+        if (!$this->isCsrfTokenValid(self::CSRF_ID, (string) $request->headers->get('X-CSRF-Token'))) {
+            throw new UnexpectedValueException('The page has expired. Reload it and try again.');
         }
 
-        return false;
+        $items = $request->toArray()['items'] ?? null;
+
+        if (!is_array($items) || !array_is_list($items) || [] === $items) {
+            throw new UnexpectedValueException('No portals sent.');
+        }
+
+        return $items;
     }
 }

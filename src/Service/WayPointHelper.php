@@ -114,8 +114,16 @@ class WayPointHelper
         curl_setopt($ch, CURLOPT_TIMEOUT, 30);
         curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, 10);
 
-        curl_exec($ch);
+        $success = curl_exec($ch);
+        $error = curl_error($ch);
+        $statusCode = curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
         fclose($fp);
+
+        if (false === $success || $statusCode >= 400) {
+            unlink($imagePath);
+
+            throw new UnexpectedValueException(false === $success ? 'Download failed: '.$error : 'Download failed: HTTP '.$statusCode);
+        }
     }
 
     public function getRootDir(): string

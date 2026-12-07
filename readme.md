@@ -21,7 +21,7 @@ bin/stop
 
 ### Import
 
-Two import formats are supported. Paste the JSON data into the corresponding field on the import page.
+Two import formats are supported.
 
 **KExport** (IITC export by elkuku)
 
@@ -45,7 +45,7 @@ Expected format:
 [{"guid":"...","title":"Portal Name","coordinates":{"lat":0.0,"lng":0.0},"image":"..."}]
 ```
 
-Both formats support an optional **Import Images** checkbox to download portal images, and a **Force Update** checkbox to overwrite existing waypoints with matching coordinates.
+Paste either format into the one text field on the import page (or drop the `.json` file on it); the format is detected automatically. **Download portal images** also fetches the portal images, and **Update existing portals** overwrites stored portals with matching coordinates. The page sends the list in batches and shows the progress and the result of every portal (new, updated, GUID added, unchanged, skipped, invalid, and the image result).
 
 ### Maps
 

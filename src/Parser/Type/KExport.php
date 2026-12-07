@@ -7,43 +7,23 @@ namespace App\Parser\Type;
 use App\Entity\Waypoint;
 use App\Parser\AbstractParser;
 
+/**
+ * IITC KExport: {"guid", "title", "lat", "lng", "image"}.
+ */
 class KExport extends AbstractParser
 {
-    protected function getType(): string
+    public function getLabel(): string
     {
-        return 'kexport';
+        return 'KExport';
     }
 
-    /**
-     * @param array<string> $data
-     *
-     * @return Waypoint[]
-     */
-    public function parse(array $data): array
+    public function supports(array $item): bool
     {
-        /** @var array<array{guid?: string, title?: string, lat: float, lng: float, image?: string}> $items */
-        $items = $this->decodeJson($data, 'Invalid KExport JSON data');
+        return array_key_exists('lat', $item) && array_key_exists('lng', $item);
+    }
 
-        $waypoints = [];
-
-        foreach ($items as $item) {
-            $guid = $item['guid'] ?? '';
-            $title = $item['title'] ?? '';
-
-            if (!$guid || !$title) {
-                continue;
-            }
-
-            $waypoints[] = $this->createImportedWayPoint(
-                $data,
-                $guid,
-                $item['lat'],
-                $item['lng'],
-                $title,
-                $item['image'] ?? ''
-            );
-        }
-
-        return $waypoints;
+    public function createWayPoint(array $item): ?Waypoint
+    {
+        return $this->buildWayPoint($item, $item['lat'] ?? null, $item['lng'] ?? null);
     }
 }

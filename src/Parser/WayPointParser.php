@@ -4,44 +4,42 @@ declare(strict_types=1);
 
 namespace App\Parser;
 
-use App\Entity\Waypoint;
-use App\Service\WayPointHelper;
-use DirectoryIterator;
+use App\Parser\Type\KExport;
+use App\Parser\Type\MultiExportJson;
 use UnexpectedValueException;
 
+/**
+ * Finds the export format of a pasted portal list.
+ */
 class WayPointParser
 {
-    public bool $processImages = false;
+    /**
+     * @var list<AbstractParser>
+     */
+    private readonly array $parsers;
 
-    public function __construct(private readonly WayPointHelper $wayPointHelper)
+    public function __construct()
     {
+        $this->parsers = [new MultiExportJson(), new KExport()];
     }
 
     /**
-     * @param array<string> $data
-     *
-     * @return Waypoint[]
+     * @param array<mixed> $items
      */
-    public function parse(array $data): array
+    public function detect(array $items): AbstractParser
     {
-        foreach (new DirectoryIterator(__DIR__.'/Type') as $item) {
-            if ($item->isDot()) {
+        foreach ($items as $item) {
+            if (!is_array($item)) {
                 continue;
             }
 
-            $className = '\\'.__NAMESPACE__.'\\Type\\'
-                .basename($item->getFilename(), '.php');
-
-            /**
-             * @var AbstractParser $parser
-             */
-            $parser = new $className($this->wayPointHelper);
-
-            if ($parser->supports($data)) {
-                return $parser->parse($data);
+            foreach ($this->parsers as $parser) {
+                if ($parser->supports($item)) {
+                    return $parser;
+                }
             }
         }
 
-        throw new UnexpectedValueException('No suitable parser found :(');
+        throw new UnexpectedValueException('Unknown format. Paste a KExport or Multi Export (JSON) list.');
     }
 }

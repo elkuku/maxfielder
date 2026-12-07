@@ -3,75 +3,114 @@
 {% block title %}{{ parent() }} - Import{% endblock %}
 
 {% block body %}
-    <h1>Import</h1>
+    <div class="import-page" {{ stimulus_controller('import', {
+        analyzeUrl: path('import_analyze'),
+        batchUrl: path('import_batch'),
+        csrfToken: csrf_token(csrfId),
+    }) }}>
+        <h1 class="h3 mb-1"><i class="bi bi-cloud-arrow-up"></i> Import portals</h1>
+        <p class="text-body-secondary">
+            Paste a portal list exported from IITC, or drop the <code>.json</code> file on the field.
+            <strong>KExport</strong> and <strong>Multi Export (JSON)</strong> are recognized automatically.
+            A portal at the location of a stored one is not added twice.
+        </p>
 
-    {{ form_start(form) }}
+        <div class="card shadow-sm" data-import-target="formCard">
+            <div class="card-body">
+                <label for="import-input" class="form-label fw-semibold">Portal list</label>
+                <textarea id="import-input" class="form-control font-monospace import-input" rows="10" spellcheck="false"
+                          placeholder='[{"guid": "…", "title": "…", "lat": -1.26, "lng": -79.09, "image": "https://…"}]'
+                          data-import-target="input"
+                          data-action="input->import#analyze dragover->import#dragOver dragleave->import#dragLeave drop->import#drop"></textarea>
+                <div class="import-analysis small mt-2 text-body-secondary" data-import-target="analysis">
+                    <i class="bi bi-clipboard"></i> Paste JSON or drop a file to start.
+                </div>
 
-    {{ form_errors(form) }}
+                <div class="row g-3 mt-1">
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="import-images" data-import-target="importImages">
+                            <label class="form-check-label" for="import-images">Download portal images</label>
+                            <div class="form-text">Slower: the import then sends 5 portals at a time.</div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-check form-switch">
+                            <input class="form-check-input" type="checkbox" role="switch" id="import-force" data-import-target="forceUpdate">
+                            <label class="form-check-label" for="import-force">Update existing portals</label>
+                            <div class="form-text">Overwrite the name and image of portals that are already stored.</div>
+                        </div>
+                    </div>
+                </div>
 
-    <h5>Import method</h5>
-
-    <ul class="nav nav-tabs" id="myTab" role="tablist">
-        <li class="nav-item">
-            <a class="nav-link active" id="home-tab" data-bs-toggle="tab" data-bs-target="#kexport" href="#" role="tab">
-                KExport
-            </a>
-        </li>
-        <li class="nav-item">
-            <a class="nav-link" id="profile-tab" data-bs-toggle="tab" data-bs-target="#multiexport" href="#" role="tab">
-                Multiexport
-            </a>
-        </li>
-{#        <li class="nav-item">#}
-{#            <a class="nav-link" id="contact-tab" data-toggle="tab" href="#contact" role="tab">#}
-{#                CSV#}
-{#            </a>#}
-{#        </li>#}
-{#        <li class="nav-item">#}
-{#            <a class="nav-link" id="idmcsv-tab" data-toggle="tab" href="#idmcsv" role="tab">#}
-{#                IDM CSV#}
-{#            </a>#}
-{#        </li>#}
-{#        <li class="nav-item">#}
-{#            <a class="nav-link" id="json-tab" data-toggle="tab" href="#json" role="tab">#}
-{#                JSON#}
-{#            </a>#}
-{#        </li>#}
-{#        <li class="nav-item">#}
-{#            <a class="nav-link" id="offle-json-tab" data-toggle="tab" href="#offle-json" role="tab">#}
-{#                Offle JSON#}
-{#            </a>#}
-{#        </li>#}
-{#        <li class="nav-item">#}
-{#            <a class="nav-link" id="multiexportcsv-tab" data-toggle="tab" href="#multiexportcsv" role="tab">#}
-{#                multiexportcsv#}
-{#            </a>#}
-{#        </li>#}
-    </ul>
-    <div class="tab-content" id="myTabContent">
-        <div class="tab-pane fade show active" id="kexport" role="tabpanel">
-            {{ form_row(form.kexport) }}
+                <div class="d-flex gap-2 mt-3">
+                    <button type="button" class="btn btn-primary" disabled data-import-target="startButton" data-action="import#start">
+                        <i class="bi bi-cloud-arrow-up"></i> Import
+                    </button>
+                    <button type="button" class="btn btn-outline-secondary" data-action="import#clear">
+                        <i class="bi bi-x-lg"></i> Clear
+                    </button>
+                </div>
+            </div>
         </div>
-        <div class="tab-pane fade" id="multiexport" role="tabpanel">
-            {{ form_row(form.multiexportjson) }}
+
+        <div class="card shadow-sm mt-3 d-none" data-import-target="progressCard">
+            <div class="card-header d-flex align-items-center gap-2 flex-wrap">
+                <span class="fw-semibold me-auto" data-import-target="title">Importing…</span>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-import-target="cancelButton" data-action="import#cancel">
+                    <i class="bi bi-stop-circle"></i> Stop
+                </button>
+                <button type="button" class="btn btn-sm btn-primary d-none" data-import-target="resumeButton" data-action="import#resume">
+                    <i class="bi bi-play-circle"></i> Continue
+                </button>
+                <a href="{{ path('map-edit') }}" class="btn btn-sm btn-outline-primary d-none" data-import-target="doneButton">
+                    <i class="bi bi-map"></i> Show on map
+                </a>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-import-target="againButton" data-action="import#again">
+                    <i class="bi bi-arrow-repeat"></i> Import more
+                </button>
+            </div>
+            <div class="card-body">
+                <div class="progress import-progress" role="progressbar" data-import-target="progress">
+                    <div class="progress-bar progress-bar-striped progress-bar-animated" data-import-target="bar" style="width: 0%">0%</div>
+                </div>
+
+                <div class="import-stats mt-3">
+                    <div><span class="text-body-secondary">Portals</span><strong data-import-target="processed">0 / 0</strong></div>
+                    <div><span class="text-body-secondary">Batch</span><strong data-import-target="batch">–</strong></div>
+                    <div><span class="text-body-secondary">Elapsed</span><strong data-import-target="elapsed">0 s</strong></div>
+                    <div><span class="text-body-secondary">Speed</span><strong data-import-target="rate">–</strong></div>
+                    <div><span class="text-body-secondary">Remaining</span><strong data-import-target="eta">–</strong></div>
+                    <div><span class="text-body-secondary">Format</span><strong data-import-target="format">–</strong></div>
+                </div>
+
+                <div class="alert alert-danger mt-3 mb-0 d-none" data-import-target="error"></div>
+
+                <div class="d-flex flex-wrap gap-2 mt-3" data-import-target="counters"></div>
+                <div class="d-flex flex-wrap gap-2 mt-2" data-import-target="imageCounters"></div>
+
+                <div class="d-flex align-items-center mt-3 mb-1">
+                    <span class="small text-body-secondary me-auto" data-import-target="logInfo">Log</span>
+                    <div class="form-check form-switch small mb-0">
+                        <input class="form-check-input" type="checkbox" role="switch" id="import-follow" checked data-import-target="follow">
+                        <label class="form-check-label" for="import-follow">Follow</label>
+                    </div>
+                </div>
+                <div class="import-log border rounded" data-import-target="logBox">
+                    <table class="table table-sm table-hover align-middle mb-0">
+                        <thead class="sticky-top">
+                        <tr>
+                            <th class="text-end">#</th>
+                            <th>Portal</th>
+                            <th>Result</th>
+                            <th>Image</th>
+                            <th>Details</th>
+                        </tr>
+                        </thead>
+                        <tbody data-import-target="log"></tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-{#        <div class="tab-pane fade" id="contact" role="tabpanel">#}
-{#            {{ form_row(form.csvRaw) }}#}
-{#        </div>#}
-{#        <div class="tab-pane fade" id="idmcsv" role="tabpanel">#}
-{#            {{ form_row(form.idmcsvRaw) }}#}
-{#        </div>#}
-{#        <div class="tab-pane fade" id="json" role="tabpanel">#}
-{#            {{ form_row(form.JsonRaw) }}#}
-{#        </div>#}
-{#        <div class="tab-pane fade" id="offle-json" role="tabpanel">#}
-{#            {{ form_row(form.OffleJson) }}#}
-{#        </div>#}
-{#        <div class="tab-pane fade" id="multiexportcsv" role="tabpanel">#}
-{#            {{ form_row(form.multiexportcsv) }}#}
-{#        </div>#}
     </div>
-    <button type="submit" class="btn btn-primary">Import</button>
-
-    {{ form_end(form) }}
 {% endblock %}

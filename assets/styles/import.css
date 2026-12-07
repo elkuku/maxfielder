@@ -1,0 +1,88 @@
+.import-page {
+    max-width: 1100px;
+    margin-inline: auto;
+}
+
+.import-input {
+    font-size: .8rem;
+    min-height: 12rem;
+    transition: border-color .15s, box-shadow .15s, background-color .15s;
+}
+
+.import-input.import-dragover {
+    border-color: var(--bs-primary);
+    border-style: dashed;
+    background-color: var(--bs-primary-bg-subtle);
+}
+
+.import-progress {
+    height: 1.5rem;
+}
+
+.import-progress .progress-bar {
+    font-weight: 600;
+    transition: width .3s ease;
+}
+
+.import-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: .5rem;
+}
+
+.import-stats > div {
+    display: flex;
+    flex-direction: column;
+    padding: .4rem .6rem;
+    border: 1px solid var(--bs-border-color);
+    border-radius: var(--bs-border-radius);
+    background: var(--bs-tertiary-bg);
+}
+
+.import-stats span {
+    font-size: .75rem;
+}
+
+.import-stats strong {
+    font-variant-numeric: tabular-nums;
+}
+
+.import-counter {
+    font-variant-numeric: tabular-nums;
+}
+
+.import-counter.active {
+    box-shadow: 0 0 0 .2rem var(--bs-focus-ring-color);
+}
+
+.import-log {
+    max-height: 26rem;
+    overflow-y: auto;
+    font-size: .85rem;
+}
+
+.import-log thead th {
+    background: var(--bs-body-bg);
+}
+
+.import-log td:first-child {
+    color: var(--bs-secondary-color);
+    font-variant-numeric: tabular-nums;
+    text-align: end;
+    width: 4rem;
+}
+
+.import-log .import-guid {
+    font-size: .7rem;
+    color: var(--bs-secondary-color);
+}
+
+.import-log tr.import-new > td {
+    animation: import-flash 1s ease-out;
+}
+
+@keyframes import-flash {
+    from {
+        background-color: var(--bs-primary-bg-subtle);
+    }
+}

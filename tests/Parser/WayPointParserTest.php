@@ -4,41 +4,27 @@ declare(strict_types=1);
 
 namespace App\Tests\Parser;
 
+use App\Parser\Type\KExport;
+use App\Parser\Type\MultiExportJson;
 use App\Parser\WayPointParser;
-use App\Service\WayPointHelper;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 final class WayPointParserTest extends TestCase
 {
-    public function testParseWithKExportData(): void
+    public function testDetectsTheFormat(): void
     {
-        $parser = new WayPointParser($this->createStub(WayPointHelper::class));
+        $parser = new WayPointParser();
 
-        $items = [
-            [
-                'guid' => 'abc-123',
-                'title' => 'Portal Alpha',
-                'lat' => 48.123,
-                'lng' => 11.456,
-                'image' => '',
-            ],
-        ];
-
-        $waypoints = $parser->parse(['kexport' => (string) json_encode($items)]);
-
-        $this->assertCount(1, $waypoints);
-        $this->assertSame('abc-123', $waypoints[0]->getGuid());
-        $this->assertSame('Portal Alpha', $waypoints[0]->getName());
+        $this->assertInstanceOf(KExport::class, $parser->detect([['lat' => 1, 'lng' => 2]]));
+        $this->assertInstanceOf(MultiExportJson::class, $parser->detect(['nonsense', ['coordinates' => ['lat' => 1, 'lng' => 2]]]));
     }
 
-    public function testParseThrowsForUnsupportedData(): void
+    public function testDetectThrowsForUnknownData(): void
     {
-        $parser = new WayPointParser($this->createStub(WayPointHelper::class));
-
         $this->expectException(UnexpectedValueException::class);
-        $this->expectExceptionMessageIsOrContains('No suitable parser found');
+        $this->expectExceptionMessageIsOrContains('Unknown format');
 
-        $parser->parse(['unsupported_format' => 'data']);
+        new WayPointParser()->detect([['foo' => 'bar']]);
     }
 }

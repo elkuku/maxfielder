@@ -5,95 +5,68 @@ declare(strict_types=1);
 namespace App\Parser;
 
 use App\Entity\Waypoint;
-use App\Service\WayPointHelper;
-use JsonException;
-use UnexpectedValueException;
 
+/**
+ * Reads the portals of one export format. The import works on single portals, so the
+ * format can be detected from one item and a long list can be imported in batches.
+ */
 abstract class AbstractParser
 {
-    public bool $processImages = false;
+    /**
+     * Short label shown to the user, e.g. "KExport".
+     */
+    abstract public function getLabel(): string;
 
-    public function __construct(protected WayPointHelper $wayPointHelper)
+    /**
+     * Whether one portal of the pasted list has this format's shape.
+     *
+     * @param array<mixed> $item
+     */
+    abstract public function supports(array $item): bool;
+
+    /**
+     * @param array<mixed> $item
+     *
+     * @return Waypoint|null null when the portal has no GUID, title or location
+     */
+    abstract public function createWayPoint(array $item): ?Waypoint;
+
+    /**
+     * @param array<mixed> $item
+     */
+    protected function getString(array $item, string $key): string
     {
+        $value = $item[$key] ?? '';
+
+        return is_string($value) ? trim($value) : '';
     }
 
-    abstract protected function getType(): string;
-
-    /**
-     * @param array<string> $data
-     *
-     * @return Waypoint[]
-     */
-    abstract public function parse(array $data): array;
-
-    /**
-     * @param array<string> $data
-     */
-    public function supports(array $data): bool
+    protected function toFloat(mixed $value): ?float
     {
-        $type = $this->gettype();
+        return is_int($value) || is_float($value) || (is_string($value) && is_numeric($value))
+            ? (float) $value
+            : null;
+    }
 
-        if ('' === $type || '0' === $type) {
-            throw new UnexpectedValueException('Type is not set in class '.self::class);
+    /**
+     * @param array<mixed> $item
+     */
+    protected function buildWayPoint(array $item, mixed $lat, mixed $lon): ?Waypoint
+    {
+        $guid = $this->getString($item, 'guid');
+        $title = $this->getString($item, 'title');
+        $lat = $this->toFloat($lat);
+        $lon = $this->toFloat($lon);
+
+        if ('' === $guid || '' === $title || null === $lat || null === $lon) {
+            return null;
         }
 
-        return $this->check($type, $data);
-    }
-
-    /**
-     * @param array<string> $data
-     */
-    protected function check(string $key, array $data): bool
-    {
-        return array_key_exists($key, $data) && $data[$key];
-    }
-
-    /**
-     * Decodes the JSON payload stored under this parser's type key.
-     *
-     * @param array<string> $data
-     */
-    protected function decodeJson(array $data, string $errorMessage): mixed
-    {
-        try {
-            return json_decode($data[$this->getType()], true, 512, JSON_THROW_ON_ERROR);
-        } catch (JsonException) {
-            throw new UnexpectedValueException($errorMessage);
-        }
-    }
-
-    /**
-     * Creates a waypoint and imports its image first when the request asks for it.
-     *
-     * @param array<string> $data
-     */
-    protected function createImportedWayPoint(
-        array $data,
-        string $guid,
-        float $lat,
-        float $lon,
-        string $name,
-        string $image,
-    ): Waypoint {
-        if (isset($data['importImages']) && $data['importImages']) {
-            $this->wayPointHelper->checkImage($guid, $image);
-        }
-
-        return $this->createWayPoint($guid, $lat, $lon, $name, $image);
-    }
-
-    protected function createWayPoint(
-        string $guid,
-        float $lat,
-        float $lon,
-        string $name,
-        string $image,
-    ): Waypoint {
         return new Waypoint()
             ->setGuid($guid)
-            ->setName($name)
+            ->setName($title)
             ->setLat($lat)
             ->setLon($lon)
-            ->setImage($image);
+            ->setImage($this->getString($item, 'image'));
     }
 }

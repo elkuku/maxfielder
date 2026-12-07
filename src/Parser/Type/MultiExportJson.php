@@ -4,40 +4,28 @@ declare(strict_types=1);
 
 namespace App\Parser\Type;
 
+use App\Entity\Waypoint;
 use App\Parser\AbstractParser;
 
+/**
+ * IITC Multi Export (JSON): {"guid", "title", "coordinates": {"lat", "lng"}, "image"}.
+ */
 class MultiExportJson extends AbstractParser
 {
-    protected function getType(): string
+    public function getLabel(): string
     {
-        return 'multiexportjson';
+        return 'Multi Export (JSON)';
     }
 
-    public function parse(array $data): array
+    public function supports(array $item): bool
     {
-        /** @var array<array{guid?: string, title?: string, coordinates: array{lat: float, lng: float}, image?: string}> $items */
-        $items = $this->decodeJson($data, 'Invalid multiexport JSON data');
+        return isset($item['coordinates']) && is_array($item['coordinates']);
+    }
 
-        $waypoints = [];
+    public function createWayPoint(array $item): ?Waypoint
+    {
+        $coordinates = is_array($item['coordinates'] ?? null) ? $item['coordinates'] : [];
 
-        foreach ($items as $item) {
-            $guid = $item['guid'] ?? '';
-            $title = $item['title'] ?? '';
-
-            if (!$guid || !$title) {
-                continue;
-            }
-
-            $waypoints[] = $this->createImportedWayPoint(
-                $data,
-                $guid,
-                $item['coordinates']['lat'],
-                $item['coordinates']['lng'],
-                $title,
-                $item['image'] ?? ''
-            );
-        }
-
-        return $waypoints;
+        return $this->buildWayPoint($item, $coordinates['lat'] ?? null, $coordinates['lng'] ?? null);
     }
 }
