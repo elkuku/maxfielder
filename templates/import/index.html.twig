@@ -2,6 +2,8 @@
 
 {% block title %}{{ parent() }} - {{ 'Import'|trans }}{% endblock %}
 
+{% import '_/iitc_plugins.html.twig' as iitc %}
+
 {% block body %}
     <div class="import-page" {{ stimulus_controller('import', {
         analyzeUrl: path('import_analyze'),
@@ -10,7 +12,7 @@
     }) }}>
         <h1 class="h3 mb-1"><i class="bi bi-cloud-arrow-up"></i> {{ 'Import portals'|trans }}</h1>
         <p class="text-body-secondary">
-            {{ 'Paste a portal list exported from IITC, or drop the <code>.json</code> file on the field. <strong>KExport</strong> and <strong>Multi Export (JSON)</strong> are recognized automatically. A portal at the location of a stored one is not added twice.'|trans|raw }}
+            {{ 'Paste a portal list exported from IITC, or drop the <code>.json</code> file on the field. {kexport} and {multiExport} (JSON) are recognized automatically. A portal at the location of a stored one is not added twice.'|trans({kexport: iitc.kexport(), multiExport: iitc.multiExport()})|raw }}
         </p>
 
         <div class="card shadow-sm" data-import-target="formCard">

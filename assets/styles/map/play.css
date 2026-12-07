@@ -144,7 +144,11 @@ span#farm-counter {
     display: block;
     padding-left: 10px;
 }
-/* app.css hides buttons in modal bodies; the key upload needs its Paste button. */
+/* app.css hides buttons and links in modal bodies; the key upload needs its Paste button and plugin links. */
 #exampleModal .modal-body button {
     display: inline-block;
+}
+
+#exampleModal .modal-body a {
+    display: inline;
 }

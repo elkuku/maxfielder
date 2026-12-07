@@ -4,6 +4,8 @@
     {{ maxfield.name }}
 {% endblock %}
 
+{% import '_/iitc_plugins.html.twig' as iitc %}
+
 {% block body %}
     <div {{ stimulus_controller('maxfield-play', {
         path: maxfield.path,
@@ -105,10 +107,10 @@
                     </div>
                     <form method="post">
                         <div class="modal-body">
-                            <p class="small mb-2">{{ 'Copy or download the key export of the IITC plugin KInventory, or copy the JSON of KExport, and load it here.'|trans }}</p>
+                            <p class="small mb-2">{{ 'Copy or download the key export of the IITC plugin {kinventory}, or copy the JSON of {kexport}, and load it here.'|trans({kinventory: iitc.kinventory(), kexport: iitc.kexport()})|raw }}</p>
                             <ul class="small mb-3 ps-3">
-                                <li>{{ 'KInventory, Export tab: tick "Keys", choose "All keys" (or "Only keys inside polygon(s)") and "Detailed (atHand + capsules)" to see your capsules. Inventory and agent name are not needed.'|trans }}</li>
-                                <li>{{ 'KExport: portals "View" or "Polygon(s)" around this plan, field "Key Details" (or "Keys"), format JSON.'|trans }}</li>
+                                <li>{{ '{kinventory}, Export tab: tick "Keys", choose "All keys" (or "Only keys inside polygon(s)") and "Detailed (atHand + capsules)" to see your capsules. Inventory and agent name are not needed.'|trans({kinventory: iitc.kinventory()})|raw }}</li>
+                                <li>{{ '{kexport}: portals "View" or "Polygon(s)" around this plan, field "Key Details" (or "Keys"), format JSON.'|trans({kexport: iitc.kexport()})|raw }}</li>
                             </ul>
                             <label for="keys-file" class="form-label">{{ 'Export file'|trans }}</label>
                             <input type="file" id="keys-file" class="form-control mb-2" accept=".json,application/json,.txt,.tsv"
