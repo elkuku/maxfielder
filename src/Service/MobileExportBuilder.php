@@ -30,7 +30,8 @@ class MobileExportBuilder
     }
 
     /**
-     * Loads the frame_N.gif files of a directory as data URIs, sorted by file name.
+     * Loads the frame_N.gif (PHP engine) or frame_N.png (Python maxfield) files of a directory as data URIs, sorted
+     * by file name.
      *
      * @return array<string, string>
      */
@@ -38,12 +39,12 @@ class MobileExportBuilder
     {
         $frames = [];
 
-        foreach (glob($framesDir.'/frame_*.gif') ?: [] as $fullPath) {
+        foreach (glob($framesDir.'/frame_*.{gif,png}', GLOB_BRACE) ?: [] as $fullPath) {
             $file = basename($fullPath);
             $contents = file_get_contents($fullPath);
 
-            if (false !== $contents && preg_match('/^frame_\d+\.gif$/', $file)) {
-                $frames[$file] = 'data:image/gif;base64,'.base64_encode($contents);
+            if (false !== $contents && preg_match('/^frame_\d+\.(gif|png)$/', $file, $match)) {
+                $frames[$file] = 'data:image/'.$match[1].';base64,'.base64_encode($contents);
             }
         }
 

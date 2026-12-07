@@ -204,6 +204,14 @@ class MaxFieldGenerator
             $command[] = '--skip_step_plots';
         }
 
+        // 608x640 px plots like the PHP engine (instead of 2280x2400), and one
+        // frame per link so the frame viewer matches the steps
+        if ($this->maxfieldVersion >= 4) {
+            $command[] = '--plot_dpi';
+            $command[] = '80';
+            $command[] = '--frame_per_link';
+        }
+
         // The legacy (< 4) CLI has no map background at all
         if (($options['skip_map_background'] ?? false) && $this->maxfieldVersion >= 4) {
             $command[] = '--skip_map_background';

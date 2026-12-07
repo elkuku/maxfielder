@@ -9,6 +9,7 @@ export default class extends Controller {
         maxFrames: Number,
         frameNum: Number,
         steps: Array,
+        frameExt: {type: String, default: 'gif'},
     }
 
     static targets = ['frameNum', 'framesImage', 'frameLinkInfo', 'btnShowForeign', 'tab', 'tabBtn']
@@ -90,7 +91,7 @@ export default class extends Controller {
         const num = s.substring(s.length - 5)
         let msg = ''
 
-        this.framesImageTarget.src = '/maxfields/' + this.itemValue + '/frames/frame_' + num + '.gif'
+        this.framesImageTarget.src = '/maxfields/' + this.itemValue + '/frames/frame_' + num + '.' + this.frameExtValue
         this.frameNumTarget.innerText = (this.frameNumValue + 1) + ' / ' + (this.maxFramesValue + 1)
 
         if (0 === this.frameNumValue) {

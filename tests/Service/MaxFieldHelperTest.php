@@ -7,6 +7,7 @@ namespace App\Tests\Service;
 use App\Service\MaxFieldHelper;
 use Elkuku\MaxfieldParser\MaxfieldParser;
 use Elkuku\MaxfieldParser\Type\MaxField;
+use Elkuku\MaxfieldParser\Type\Step;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Exception\FileNotFoundException;
@@ -417,6 +418,55 @@ final class MaxFieldHelperTest extends TestCase
 
         $this->assertSame(2, $helper->countGifFrames('gif'));
         $this->assertGreaterThanOrEqual(90, $helper->getElapsedSeconds('gif'));
+    }
+
+    public function testGetFrameExtension(): void
+    {
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+
+        // PHP engine: GIF frames (also the default without frames)
+        $phpRun = $this->makeRun('php-run');
+        mkdir($phpRun.'/frames');
+        touch($phpRun.'/frames/frame_00000.gif');
+
+        // Python maxfield: PNG frames
+        $pythonRun = $this->makeRun('python-run');
+        mkdir($pythonRun.'/frames');
+        touch($pythonRun.'/frames/frame_00000.png');
+
+        $this->assertSame(
+            ['gif', 'gif', 'png'],
+            [$helper->getFrameExtension('nonexistent'), $helper->getFrameExtension('php-run'), $helper->getFrameExtension('python-run')],
+        );
+    }
+
+    public function testGetFrameStepsDropsMovesForPythonFrames(): void
+    {
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+
+        $phpRun = $this->makeRun('php-run');
+        mkdir($phpRun.'/frames');
+        touch($phpRun.'/frames/frame_00000.gif');
+
+        $pythonRun = $this->makeRun('python-run');
+        mkdir($pythonRun.'/frames');
+        touch($pythonRun.'/frames/frame_00000.png');
+
+        $info = new MaxField();
+        $info->steps = [
+            new Step(action: Step::TYPE_LINK, linkNum: 1),
+            new Step(action: Step::TYPE_MOVE),
+            new Step(action: Step::TYPE_LINK, linkNum: 2),
+        ];
+
+        // PHP engine: a frame for every link and move
+        $this->assertCount(3, $helper->getFrameSteps('php-run', $info));
+
+        // Python maxfield: one frame per link
+        $this->assertSame(
+            [1, 2],
+            array_map(static fn (Step $step): int => $step->linkNum, $helper->getFrameSteps('python-run', $info)),
+        );
     }
 
     private function makeRun(string $item): string

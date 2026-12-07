@@ -127,7 +127,9 @@ class MaxFieldsController extends BaseController
             [
                 'maxfield' => $maxfield,
                 'info' => $info,
+                'steps' => $this->maxFieldHelper->getFrameSteps($path, $info),
                 'waypointIdMap' => $waypointIdMap,
+                'frameExt' => $this->maxFieldHelper->getFrameExtension($path),
             ]
         );
     }
@@ -582,6 +584,7 @@ class MaxFieldsController extends BaseController
         $html = $this->renderView('maxfield/export.html.twig', [
             'maxfield' => $maxfield,
             'info' => $info,
+            'steps' => $this->maxFieldHelper->getFrameSteps($path, $info),
             'waypointIdMap' => $this->maxFieldHelper->getWaypointsIdMap($path),
             'frames' => $exportBuilder->loadFrames($projectDir.'/public/maxfields/'.$path.'/frames'),
             'agentNames' => $exportBuilder->buildAgentNames(

@@ -8,6 +8,7 @@ use App\Type\WaypointMap;
 use DirectoryIterator;
 use Elkuku\MaxfieldParser\MaxfieldParser;
 use Elkuku\MaxfieldParser\Type\MaxField;
+use Elkuku\MaxfieldParser\Type\Step;
 use FilesystemIterator;
 use InvalidArgumentException;
 use RuntimeException;
@@ -171,6 +172,34 @@ readonly class MaxFieldHelper
     public function countGifFrames(string $item): int
     {
         return count(glob($this->rootDir.'/'.$item.'/gif_*/frame_*.gif') ?: []);
+    }
+
+    /**
+     * Image type of the step-by-step frames: the PHP engine writes
+     * frame_*.gif, Python maxfield frame_*.png.
+     */
+    public function getFrameExtension(string $item): string
+    {
+        return is_file($this->rootDir.sprintf('/%s/frames/frame_00000.png', $item)) ? 'png' : 'gif';
+    }
+
+    /**
+     * The steps that match the frames 1..n: the PHP engine draws a frame
+     * for every link and every move between portals, Python maxfield
+     * (--frame_per_link) only one per link.
+     *
+     * @return list<Step>
+     */
+    public function getFrameSteps(string $item, MaxField $info): array
+    {
+        if ('png' !== $this->getFrameExtension($item)) {
+            return array_values($info->steps);
+        }
+
+        return array_values(array_filter(
+            $info->steps,
+            static fn (Step $step): bool => Step::TYPE_LINK === $step->action,
+        ));
     }
 
     public function filesFinished(string $item): bool

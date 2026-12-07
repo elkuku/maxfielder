@@ -164,6 +164,18 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertStringNotContainsString('map_background', $cmd[2]);
     }
 
+    public function testBuildCommandAsksForSmallPlotsAndOneFramePerLink(): void
+    {
+        foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {
+            $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions(), $engine, 'img');
+
+            $this->assertStringContainsString("'--plot_dpi' '80' '--frame_per_link'", $cmd[2]);
+        }
+
+        $legacy = $this->buildCommand($this->makeGenerator(version: 3), '/tmp/project', '/tmp/project/portals.txt', 1, $this->defaultOptions());
+        $this->assertStringNotContainsString('plot_dpi', $legacy[2]);
+    }
+
     public function testBuildCommandRedirectsOutputToLogFile(): void
     {
         $gen = $this->makeGenerator();

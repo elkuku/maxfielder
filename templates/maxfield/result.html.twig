@@ -5,9 +5,10 @@
 {% block body %}
     <div
             {{ stimulus_controller('maxfield-view', {
-                maxFrames: info.steps|length,
+                maxFrames: steps|length,
                 item: maxfield.path,
-                steps: info.steps|json_encode,
+                steps: steps|json_encode,
+                frameExt: frameExt,
             }) }}
     >
         <div class="sticky-top bg-dark pt-3 pb-2 " style="top: 56px; z-index: 1025;">
@@ -140,7 +141,7 @@
                     <button class="btn btn-outline-secondary btn-sm" onclick="fmNext()">▶</button>
                     <button class="btn btn-outline-secondary btn-sm" onclick="fmEnd()">⏭</button>
                         <span id="fmFrameNum" style="color: #4ade80; font-weight: bold; line-height: 31px;">#</span>
-                        <span id="fmTotalFrames" style="color: #9ca3af; font-size: 12px; line-height: 31px;">/ {{ info.steps|length + 1 }}</span>
+                        <span id="fmTotalFrames" style="color: #9ca3af; font-size: 12px; line-height: 31px;">/ {{ steps|length + 1 }}</span>
                 </div>
                 <div style="padding: 10px;">
                     <img id="fmFrameImg" src="" alt="Frame" style="max-width:100%; height: auto; border-radius: 8px; min-height: 200px; max-height: 50vh;">
@@ -149,7 +150,7 @@
                                 <span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">Frame</span>
                                 <span id="fmFrameNum2" style="color: #4ade80; font-weight: bold;">#</span>
                                 <span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">/</span>
-                                <span id="fmTotalFrames2" style="color: #9ca3af; font-size: 12px;">{{ info.steps|length + 1 }}</span>
+                                <span id="fmTotalFrames2" style="color: #9ca3af; font-size: 12px;">{{ steps|length + 1 }}</span>
                                 <span id="fmActionType" style="background: #4ade80; color: #1a1a1a; padding: 1px 4px; border-radius: 3px; margin-left: 8px;">LINK</span>
                                 <span id="fmDoneBadge" style="display: none; background: #4ade80; color: #1a1a1a; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: 8px;">✓ DONE</span>
                         </div>
@@ -163,12 +164,12 @@
             
             <script>
             (function() {
-                const steps = {{ info.steps|json_encode|raw }};
+                const steps = {{ steps|json_encode|raw }};
                 const path = '{{ maxfield.path }}';
                 const agentNames = {{ info.agentsInfo|map(a => 'Agent ' ~ a.agentNumber)|json_encode|raw }};
                 
                 let currentFrame = 0;
-                const totalFrames = {{ info.steps|length + 1 }};
+                const totalFrames = {{ steps|length + 1 }};
                 
                 function getAgentName(agentNum) {
                     try {
@@ -184,7 +185,7 @@
                 function updateUI() {
                     const s = '000000000' + currentFrame;
                     const num = s.substring(s.length - 5);
-                    document.getElementById('fmFrameImg').src = '/maxfields/' + path + '/frames/frame_' + num + '.gif';
+                    document.getElementById('fmFrameImg').src = '/maxfields/' + path + '/frames/frame_' + num + '.{{ frameExt }}';
                     document.getElementById('fmFrameNum').textContent = (currentFrame + 1);
                     document.getElementById('fmFrameNum2').textContent = (currentFrame + 1);
                     document.getElementById('fmTotalFrames').textContent = ' / ' + totalFrames;

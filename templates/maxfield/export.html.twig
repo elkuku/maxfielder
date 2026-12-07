@@ -78,7 +78,7 @@
                 <img id="currentFrame" class="frame-image" src="" alt="Frame">
                 
                 <div class="step-info">
-                    <div class="row frame-row"><span class="label">Frame</span><span class="value frame-num" id="frameNum">1</span><span class="label">/</span><span id="totalFrames">{{ info.steps|length + 1 }}</span><span class="value type-link" id="actionType">LINK</span><span id="doneBadge" class="done-badge">✓ DONE</span></div>
+                    <div class="row frame-row"><span class="label">Frame</span><span class="value frame-num" id="frameNum">1</span><span class="label">/</span><span id="totalFrames">{{ steps|length + 1 }}</span><span class="value type-link" id="actionType">LINK</span><span id="doneBadge" class="done-badge">✓ DONE</span></div>
                     <div class="row"><span class="label">Link #:</span><span class="value" id="linkNum">1</span></div>
                     <div class="row"><span class="label">Agent:</span><span class="value agent-name" id="agentName">Samuel</span></div>
                     <div class="row block"><span class="label">From:</span><span class="value" id="fromPortal">Mural Skater (17)</span></div>
@@ -137,7 +137,7 @@
         const frames = {{ frames|json_encode|raw }};
         const frameNames = Object.keys(frames);
         const totalFrames = frameNames.length;
-        const steps = {{ info.steps|json_encode|raw }};
+        const steps = {{ steps|json_encode|raw }};
         const agentNames = {{ agentNames|json_encode|raw }};
         
         let currentFrame = 0;
