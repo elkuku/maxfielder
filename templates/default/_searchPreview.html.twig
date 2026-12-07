@@ -9,7 +9,7 @@
                 {{ maxfield.name }}
             </a>
         {% else %}
-            <div class="list-group-item">No results found!</div>
+            <div class="list-group-item">{{ 'No results found!'|trans }}</div>
         {% endfor %}
     {% endif %}
 </div>

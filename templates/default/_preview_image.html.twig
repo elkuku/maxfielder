@@ -5,8 +5,8 @@
 #}
 {% set previews = previewImages(maxfield) %}
 {% if previews %}
-    <img src="{{ asset(previews.light) }}" alt="Preview of {{ maxfield.name }}" class="{{ class }} preview-light" loading="lazy">
-    <img src="{{ asset(previews.dark) }}" alt="Preview of {{ maxfield.name }}" class="{{ class }} preview-dark" loading="lazy">
+    <img src="{{ asset(previews.light) }}" alt="{{ 'Preview of {name}'|trans({name: maxfield.name}) }}" class="{{ class }} preview-light" loading="lazy">
+    <img src="{{ asset(previews.dark) }}" alt="{{ 'Preview of {name}'|trans({name: maxfield.name}) }}" class="{{ class }} preview-dark" loading="lazy">
 {% else %}
-    <img src="{{ previewImage(maxfield) | imagine_filter(filter) }}" alt="Preview of {{ maxfield.name }}" class="{{ class }}" loading="lazy">
+    <img src="{{ previewImage(maxfield) | imagine_filter(filter) }}" alt="{{ 'Preview of {name}'|trans({name: maxfield.name}) }}" class="{{ class }}" loading="lazy">
 {% endif %}

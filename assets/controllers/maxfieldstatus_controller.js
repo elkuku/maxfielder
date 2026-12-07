@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -25,7 +26,7 @@ export default class extends Controller {
 
         const status = JSON.parse(responseText)
 
-        this.statusTarget.innerText = status.status;
+        this.statusTarget.innerText = t({running: 'Running', error: 'Error', finished: 'Finished'}[status.status] ?? status.status);
         switch (status.status) {
             case 'running':
                 this.statusTarget.classList.add('bg-warning')
@@ -108,7 +109,7 @@ export default class extends Controller {
         this.stepRowTarget.classList.remove('d-none')
 
         const hasTotal = null !== status.progressTotal && status.progressTotal > 0
-        let step = status.step || 'Starting...'
+        let step = status.step || t('Starting...')
 
         if (hasTotal) {
             step += ` ${status.progressDone}/${status.progressTotal}`
@@ -121,7 +122,7 @@ export default class extends Controller {
         }
 
         this.stepTarget.innerText = step
-        this.elapsedTarget.innerText = null === status.elapsedSeconds ? '' : `running for ${this.formatSeconds(status.elapsedSeconds)}`
+        this.elapsedTarget.innerText = null === status.elapsedSeconds ? '' : t('running for {time}', {time: this.formatSeconds(status.elapsedSeconds)})
     }
 
     formatSeconds(seconds) {

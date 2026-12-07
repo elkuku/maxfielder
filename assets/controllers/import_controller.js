@@ -1,5 +1,7 @@
 import {Controller} from '@hotwired/stimulus'
 
+import {t, locale} from '../lib/i18n.js'
+
 import '../styles/import.css'
 
 const STATUSES = {
@@ -63,12 +65,12 @@ export default class extends Controller {
         this.startButtonTarget.disabled = true
 
         if (!this.inputTarget.value.trim()) {
-            this.showAnalysis('secondary', 'clipboard', 'Paste JSON or drop a file to start.')
+            this.showAnalysis('secondary', 'clipboard', t('Paste JSON or drop a file to start.'))
 
             return
         }
 
-        this.showAnalysis('secondary', 'hourglass-split', 'Checking…')
+        this.showAnalysis('secondary', 'hourglass-split', t('Checking…'))
         this.analyzeTimer = setTimeout(() => this.runAnalysis(), 300)
     }
 
@@ -80,13 +82,13 @@ export default class extends Controller {
         try {
             data = JSON.parse(text)
         } catch (error) {
-            this.showAnalysis('danger', 'x-circle', `This is not valid JSON: ${error.message}`)
+            this.showAnalysis('danger', 'x-circle', this.escape(t('This is not valid JSON: {error}', {error: error.message})))
 
             return
         }
 
         if (!Array.isArray(data)) {
-            this.showAnalysis('danger', 'x-circle', 'Expected a JSON list of portals: [ {…}, {…} ].')
+            this.showAnalysis('danger', 'x-circle', t('Expected a JSON list of portals: [ {…}, {…} ].'))
 
             return
         }
@@ -94,7 +96,7 @@ export default class extends Controller {
         const items = data.filter((item) => item && typeof item === 'object' && !Array.isArray(item))
 
         if (!items.length) {
-            this.showAnalysis('danger', 'x-circle', 'The list contains no portals.')
+            this.showAnalysis('danger', 'x-circle', t('The list contains no portals.'))
 
             return
         }
@@ -107,7 +109,7 @@ export default class extends Controller {
         }
 
         if (!response.ok) {
-            this.showAnalysis('danger', 'x-circle', response.data.error ?? 'The list could not be checked.')
+            this.showAnalysis('danger', 'x-circle', this.escape(response.data.error ?? t('The list could not be checked.')))
 
             return
         }
@@ -120,9 +122,12 @@ export default class extends Controller {
         this.showAnalysis(
             'success',
             'check-circle',
-            `<strong>${this.number(items.length)}</strong> portals · format <strong>${this.escape(response.data.format)}</strong>`
+            t('{count} portals · format {format}', {
+                count: `<strong>${this.number(items.length)}</strong>`,
+                format: `<strong>${this.escape(response.data.format)}</strong>`,
+            })
             + ` · ${this.bytes(size)}`
-            + (ignored ? ` · ${this.number(ignored)} entries that are no portal will be ignored` : '')
+            + (ignored ? ' · ' + t('{count} entries that are no portal will be ignored', {count: this.number(ignored)}) : '')
         )
         this.startButtonTarget.disabled = false
     }
@@ -153,7 +158,7 @@ export default class extends Controller {
         event.preventDefault()
         this.dragLeave()
         this.inputTarget.value = await file.text()
-        this.showAnalysis('secondary', 'file-earmark', `Loaded ${this.escape(file.name)} (${this.bytes(file.size)}).`)
+        this.showAnalysis('secondary', 'file-earmark', t('Loaded {file} ({size}).', {file: this.escape(file.name), size: this.bytes(file.size)}))
         this.analyze()
     }
 
@@ -200,20 +205,24 @@ export default class extends Controller {
 
         while (this.offset < this.items.length && !this.stopRequested) {
             const batch = this.items.slice(this.offset, this.offset + this.batchSize)
-            this.batchTarget.textContent = `${this.number(this.batchNumber + 1)} / ${this.number(this.batchCount)} (${batch.length} portals)`
-            this.titleTarget.textContent = `Importing portals ${this.number(this.offset + 1)}–${this.number(this.offset + batch.length)} of ${this.number(this.items.length)}…`
+            this.batchTarget.textContent = t('{number} / {total} ({count} portals)', {number: this.number(this.batchNumber + 1), total: this.number(this.batchCount), count: batch.length})
+            this.titleTarget.textContent = t('Importing portals {from}–{to} of {total}…', {from: this.number(this.offset + 1), to: this.number(this.offset + batch.length), total: this.number(this.items.length)})
 
             let response
 
             try {
                 response = await this.post(this.batchUrlValue, {...this.options, items: batch, offset: this.offset})
             } catch (error) {
-                response = {ok: false, data: {error: `Network error: ${error.message}`}}
+                response = {ok: false, data: {error: t('Network error: {error}', {error: error.message})}}
             }
 
             if (!response.ok) {
-                this.fail(`Batch ${this.batchNumber + 1} (portals ${this.offset + 1}–${this.offset + batch.length}) failed: `
-                    + (response.data.error ?? `HTTP ${response.status}`))
+                this.fail(t('Batch {number} (portals {from}–{to}) failed: {error}', {
+                    number: this.batchNumber + 1,
+                    from: this.offset + 1,
+                    to: this.offset + batch.length,
+                    error: response.data.error ?? `HTTP ${response.status}`,
+                }))
 
                 return
             }
@@ -232,7 +241,7 @@ export default class extends Controller {
     cancel() {
         this.stopRequested = true
         this.cancelButtonTarget.disabled = true
-        this.titleTarget.textContent = 'Stopping after this batch…'
+        this.titleTarget.textContent = t('Stopping after this batch…')
     }
 
     resume() {
@@ -279,11 +288,11 @@ export default class extends Controller {
         bar.classList.toggle('bg-warning', 'stopped' === state)
 
         if (done) {
-            this.titleTarget.innerHTML = `<i class="bi bi-check-circle text-success"></i> Import finished: ${this.summary()}`
+            this.titleTarget.innerHTML = `<i class="bi bi-check-circle text-success"></i> ${this.escape(t('Import finished: {summary}', {summary: this.summary()}))}`
         } else if ('stopped' === state) {
-            this.titleTarget.innerHTML = `<i class="bi bi-pause-circle text-warning"></i> Stopped after ${this.number(this.offset)} of ${this.number(this.items.length)} portals`
+            this.titleTarget.innerHTML = `<i class="bi bi-pause-circle text-warning"></i> ${this.escape(t('Stopped after {count} of {total} portals', {count: this.number(this.offset), total: this.number(this.items.length)}))}`
         } else if ('failed' === state) {
-            this.titleTarget.innerHTML = `<i class="bi bi-exclamation-octagon text-danger"></i> Import stopped at portal ${this.number(this.offset + 1)}`
+            this.titleTarget.innerHTML = `<i class="bi bi-exclamation-octagon text-danger"></i> ${this.escape(t('Import stopped at portal {number}', {number: this.number(this.offset + 1)}))}`
         }
     }
 
@@ -306,11 +315,11 @@ export default class extends Controller {
         row.innerHTML = `
             <td>${result.index + 1}</td>
             <td>
-                <div>${this.escape(result.name) || '<em class="text-body-secondary">no title</em>'}</div>
+                <div>${this.escape(result.name) || `<em class="text-body-secondary">${t('no title')}</em>`}</div>
                 <div class="import-guid font-monospace">${this.escape(result.guid)}</div>
             </td>
-            <td><span class="badge text-bg-${status.color}"><i class="bi bi-${status.icon}"></i> ${status.label}</span></td>
-            <td>${image ? `<span class="badge text-bg-${image.color}" title="${this.escape(result.imageMessage)}"><i class="bi bi-${image.icon}"></i> ${image.label}</span>` : '<span class="text-body-secondary">–</span>'}</td>
+            <td><span class="badge text-bg-${status.color}"><i class="bi bi-${status.icon}"></i> ${t(status.label)}</span></td>
+            <td>${image ? `<span class="badge text-bg-${image.color}" title="${this.escape(result.imageMessage)}"><i class="bi bi-${image.icon}"></i> ${t(image.label)}</span>` : '<span class="text-body-secondary">–</span>'}</td>
             <td class="small">${this.escape(result.message)}${image && result.imageMessage ? `<br><span class="text-body-secondary">${this.escape(result.imageMessage)}</span>` : ''}</td>`
         this.applyFilter(row)
         this.logTarget.append(row)
@@ -341,31 +350,31 @@ export default class extends Controller {
         }
 
         const rate = this.offset / elapsed
-        this.rateTarget.textContent = `${rate >= 10 ? Math.round(rate) : rate.toFixed(1)} portals/s`
+        this.rateTarget.textContent = t('{rate} portals/s', {rate: this.number(rate >= 10 ? Math.round(rate) : Number(rate.toFixed(1)))})
         this.etaTarget.textContent = this.offset >= this.items.length
-            ? 'done'
+            ? t('done')
             : `~ ${this.duration((this.items.length - this.offset) / rate)}`
     }
 
     renderCounters() {
         const total = Object.values(this.counts).reduce((sum, count) => sum + count, 0)
 
-        this.countersTarget.innerHTML = this.counterButton(null, 'All', 'secondary', 'list-ul', total)
+        this.countersTarget.innerHTML = this.counterButton(null, t('All'), 'secondary', 'list-ul', total)
             + Object.entries(STATUSES)
-                .map(([key, status]) => this.counterButton(key, status.label, status.color, status.icon, this.counts[key] ?? 0))
+                .map(([key, status]) => this.counterButton(key, t(status.label), status.color, status.icon, this.counts[key] ?? 0))
                 .join('')
 
         this.imageCountersTarget.innerHTML = this.options.importImages
-            ? '<span class="small text-body-secondary align-self-center me-1">Images:</span>'
+            ? `<span class="small text-body-secondary align-self-center me-1">${t('Images:')}</span>`
             + Object.entries(IMAGES)
-                .map(([key, image]) => this.counterButton(`image:${key}`, image.label, image.color, image.icon, this.imageCounts[key] ?? 0))
+                .map(([key, image]) => this.counterButton(`image:${key}`, t(image.label), image.color, image.icon, this.imageCounts[key] ?? 0))
                 .join('')
             : ''
 
         const shown = this.filter ? this.logTarget.querySelectorAll('tr:not(.d-none)').length : total
         this.logInfoTarget.textContent = this.filter
-            ? `Log: ${this.number(shown)} of ${this.number(total)} portals (filtered)`
-            : `Log: ${this.number(total)} portals`
+            ? t('Log: {shown} of {total} portals (filtered)', {shown: this.number(shown), total: this.number(total)})
+            : t('Log: {total} portals', {total: this.number(total)})
     }
 
     counterButton(filter, label, color, icon, count) {
@@ -400,13 +409,13 @@ export default class extends Controller {
     summary() {
         const parts = Object.entries(STATUSES)
             .filter(([key]) => this.counts[key])
-            .map(([key, status]) => `${this.number(this.counts[key])} ${status.label.toLowerCase()}`)
+            .map(([key, status]) => `${t(status.label)}: ${this.number(this.counts[key])}`)
 
         if (this.imageCounts.downloaded) {
-            parts.push(`${this.number(this.imageCounts.downloaded)} images downloaded`)
+            parts.push(t('{count} images downloaded', {count: this.number(this.imageCounts.downloaded)}))
         }
 
-        return `${this.number(this.items.length)} portals in ${this.duration(this.activeTime / 1000)}` + (parts.length ? ` (${parts.join(', ')})` : '')
+        return t('{count} portals in {time}', {count: this.number(this.items.length), time: this.duration(this.activeTime / 1000)}) + (parts.length ? ` (${parts.join(', ')})` : '')
     }
 
     // -------------------------------------------------------------- helpers
@@ -433,7 +442,7 @@ export default class extends Controller {
     }
 
     number(value) {
-        return new Intl.NumberFormat().format(value)
+        return new Intl.NumberFormat(locale()).format(value)
     }
 
     bytes(size) {
@@ -442,7 +451,7 @@ export default class extends Controller {
 
     duration(seconds) {
         if (seconds < 60) {
-            return `${seconds < 10 ? seconds.toFixed(1) : Math.round(seconds)} s`
+            return `${seconds < 10 ? this.number(Number(seconds.toFixed(1))) : Math.round(seconds)} s`
         }
 
         const minutes = Math.floor(seconds / 60)

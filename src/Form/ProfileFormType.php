@@ -26,7 +26,7 @@ class ProfileFormType extends AbstractType
             ->add('agentName', null, [
                 'required' => false,
                 'empty_data' => '',
-                'label' => 'Nombre del Agente',
+                'label' => 'Agent name',
             ])
             ->add(
                 'lat',

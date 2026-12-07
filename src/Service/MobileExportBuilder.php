@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Service;
 
+use Symfony\Contracts\Translation\TranslatorInterface;
+
 /**
  * Prepares the data and markup for the standalone mobile export page.
  */
@@ -12,6 +14,10 @@ class MobileExportBuilder
     private const string TOOLBAR_START = '<!-- START of Symfony Web Debug Toolbar -->';
 
     private const string TOOLBAR_END = '<!-- END of Symfony Web Debug Toolbar -->';
+
+    public function __construct(private readonly ?TranslatorInterface $translator = null)
+    {
+    }
 
     /**
      * @param array<array-key, mixed> $requestedNames agent names from the request, keyed by agent number
@@ -88,7 +94,11 @@ class MobileExportBuilder
         }
 
         // Multiple agents: use "Agent N" format
-        return $numAgents > 1 ? 'Agent '.$number : 'Agent';
+        if ($numAgents > 1) {
+            return $this->translator?->trans('Agent {number}', ['number' => $number]) ?? 'Agent '.$number;
+        }
+
+        return $this->translator?->trans('Agent') ?? 'Agent';
     }
 
     /**

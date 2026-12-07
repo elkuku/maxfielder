@@ -1,15 +1,15 @@
 {# Run status of a maxfield. Nothing is shown for a finished run. #}
 {% if 'running' == status %}
     <a class="badge text-bg-info text-decoration-none" href="{{ path('maxfield_view_status', {'id': maxfield.id}) }}">
-        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> Running
+        <span class="spinner-border spinner-border-sm" aria-hidden="true"></span> {{ 'Running'|trans }}
     </a>
 {% elseif 'error' == status %}
     <a class="badge text-bg-danger text-decoration-none" href="{{ path('maxfield_view_status', {'id': maxfield.id}) }}">
-        <i class="bi bi-exclamation-circle"></i> Error
+        <i class="bi bi-exclamation-circle"></i> {{ 'Error'|trans }}
     </a>
 {% elseif 'finished' != status %}
     <a class="badge text-bg-secondary text-decoration-none" href="{{ path('maxfield_view_status', {'id': maxfield.id}) }}"
-       title="The output files are missing">
-        <i class="bi bi-folder-x"></i> No files
+       title="{{ 'The output files are missing'|trans }}">
+        <i class="bi bi-folder-x"></i> {{ 'No files'|trans }}
     </a>
 {% endif %}

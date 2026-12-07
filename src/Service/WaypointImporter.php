@@ -8,6 +8,7 @@ use App\Entity\Waypoint;
 use App\Parser\AbstractParser;
 use App\Repository\WaypointRepository;
 use Doctrine\ORM\EntityManagerInterface;
+use Symfony\Contracts\Translation\TranslatorInterface;
 use Throwable;
 
 /**
@@ -59,6 +60,7 @@ class WaypointImporter
         private readonly WaypointRepository $waypointRepository,
         private readonly WayPointHelper $wayPointHelper,
         private readonly EntityManagerInterface $entityManager,
+        private readonly TranslatorInterface $translator,
     ) {
     }
 
@@ -108,7 +110,7 @@ class WaypointImporter
                 $this->readString($item, 'title'),
                 $this->readString($item, 'guid'),
                 self::INVALID,
-                'GUID, title or location missing',
+                $this->translator->trans('GUID, title or location missing'),
             );
         }
 
@@ -152,7 +154,7 @@ class WaypointImporter
         $wayPoint->setName($this->wayPointHelper->cleanName((string) $wayPoint->getName()));
         $this->entityManager->persist($wayPoint);
 
-        return [self::CREATED, 'New portal'];
+        return [self::CREATED, $this->translator->trans('New portal')];
     }
 
     /**
@@ -162,7 +164,7 @@ class WaypointImporter
     {
         if ($existing->getGuid() === $wayPoint->getGuid()) {
             if (!$forceUpdate) {
-                return [self::UNCHANGED, 'Already stored'];
+                return [self::UNCHANGED, $this->translator->trans('Already stored')];
             }
 
             $oldName = (string) $existing->getName();
@@ -174,19 +176,21 @@ class WaypointImporter
 
             return [
                 self::UPDATED,
-                $oldName === $existing->getName() ? 'Updated' : sprintf('Updated, was "%s"', $oldName),
+                $oldName === $existing->getName()
+                    ? $this->translator->trans('Updated')
+                    : $this->translator->trans('Updated, was "{name}"', ['name' => $oldName]),
             ];
         }
 
         if (!$existing->getGuid()) {
             $existing->setGuid((string) $wayPoint->getGuid());
 
-            return [self::GUID_ADDED, sprintf('GUID added to "%s"', $existing->getName())];
+            return [self::GUID_ADDED, $this->translator->trans('GUID added to "{name}"', ['name' => (string) $existing->getName()])];
         }
 
         return [
             self::CONFLICT,
-            sprintf('Skipped: "%s" (another GUID) is at this location', $existing->getName()),
+            $this->translator->trans('Skipped: "{name}" (another GUID) is at this location', ['name' => (string) $existing->getName()]),
         ];
     }
 
@@ -199,11 +203,11 @@ class WaypointImporter
         $url = (string) $wayPoint->getImage();
 
         if ('' === $url) {
-            return [self::IMAGE_NONE, 'No image in the export'];
+            return [self::IMAGE_NONE, $this->translator->trans('No image in the export')];
         }
 
         if (false !== $this->wayPointHelper->findImage($guid)) {
-            return [self::IMAGE_EXISTS, 'Image already there'];
+            return [self::IMAGE_EXISTS, $this->translator->trans('Image already there')];
         }
 
         try {
@@ -219,10 +223,10 @@ class WaypointImporter
                 unlink($path);
             }
 
-            return [self::IMAGE_FAILED, 'Download failed'];
+            return [self::IMAGE_FAILED, $this->translator->trans('Download failed')];
         }
 
-        return [self::IMAGE_DOWNLOADED, sprintf('Image downloaded (%d KB)', (int) ceil((int) filesize($path) / 1024))];
+        return [self::IMAGE_DOWNLOADED, $this->translator->trans('Image downloaded ({size} KB)', ['size' => (int) ceil((int) filesize($path) / 1024)])];
     }
 
     /**

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - Sign in{% endblock %}
+{% block title %}{{ parent() }} - {{ 'Sign in'|trans }}{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
@@ -38,8 +38,8 @@
                             <circle cx="36" cy="32" r="2.5"/>
                         </g>
                     </svg>
-                    <h1 class="h3 mt-3 mb-1">Sign in</h1>
-                    <p class="text-body-secondary mb-0">Sign in to plan your Maxfields.</p>
+                    <h1 class="h3 mt-3 mb-1">{{ 'Sign in'|trans }}</h1>
+                    <p class="text-body-secondary mb-0">{{ 'Sign in to plan your Maxfields.'|trans }}</p>
                 </div>
 
                 <div class="d-grid gap-2">
@@ -88,7 +88,7 @@
                 </div>
 
                 {% if 'dev' == app.environment %}
-                    <div class="login-divider my-4"><span>Development only</span></div>
+                    <div class="login-divider my-4"><span>{{ 'Development only'|trans }}</span></div>
 
                     <form method="post" action="{{ path('login') }}">
                         {% if error %}
@@ -98,13 +98,13 @@
                         {% endif %}
                         <div class="input-group">
                             <div class="form-floating">
-                                <input class="form-control" id="identifier" name="identifier" placeholder="Identifier"
+                                <input class="form-control" id="identifier" name="identifier" placeholder="{{ 'Identifier'|trans }}"
                                        value="{{ last_username }}" autocomplete="username" required autofocus>
-                                <label for="identifier">Identifier</label>
+                                <label for="identifier">{{ 'Identifier'|trans }}</label>
                             </div>
-                            <button type="submit" class="btn btn-primary px-4">Sign in</button>
+                            <button type="submit" class="btn btn-primary px-4">{{ 'Sign in'|trans }}</button>
                         </div>
-                        <div class="form-text">Signs in as any existing user, without a password.</div>
+                        <div class="form-text">{{ 'Signs in as any existing user, without a password.'|trans }}</div>
                         <input type="hidden" name="_csrf_token" value="{{ csrf_token('login') }}">
                     </form>
                 {% endif %}

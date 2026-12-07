@@ -93,7 +93,7 @@ class MaxFieldsController extends BaseController
             $response['result'] = 'cleared';
             $code = 200;
         } catch (Exception $exception) {
-            $response['error'] = $exception->getMessage();
+            $response['error'] = $this->trans($exception->getMessage());
             $code = 500;
         }
 
@@ -133,15 +133,15 @@ class MaxFieldsController extends BaseController
                 $existingKeys = $this->ingressHelper->getExistingKeysForMaxfield($waypointIdMap, $keys);
                 if ([] !== $existingKeys) {
                     $maxfield->setUserKeysWithUser($existingKeys, $agentNum);
-                    $response['result'] = sprintf('Added keyinfo for %d portals.', count($existingKeys));
+                    $response['result'] = $this->trans('Added key info for {count} portals.', ['count' => count($existingKeys)]);
 
                     $this->entityManager->flush();
                 } else {
-                    $response['error'] = 'No keys found :(';
+                    $response['error'] = $this->trans('No keys found :(');
                     $status = 404;
                 }
             } catch (Exception $exception) {
-                $response['error'] = $exception->getMessage();
+                $response['error'] = $this->trans($exception->getMessage());
                 $status = 500;
             }
         }
@@ -291,13 +291,13 @@ class MaxFieldsController extends BaseController
         $fieldIterations = $request->request->getInt('fieldIterations', MaxfieldOptions::DEFAULT_FIELD_ITERATIONS);
 
         if ($playersNum < 1 || $playersNum > MaxfieldOptions::MAX_AGENTS) {
-            $this->addFlash('danger', 'Invalid number of agents');
+            $this->addTranslatedFlash('danger', 'Invalid number of agents');
 
             return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
         }
 
         if ($fieldIterations < 1 || $fieldIterations > MaxfieldOptions::MAX_FIELD_ITERATIONS) {
-            $this->addFlash('danger', 'Invalid number of field plans');
+            $this->addTranslatedFlash('danger', 'Invalid number of field plans');
 
             return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
         }
@@ -346,7 +346,7 @@ class MaxFieldsController extends BaseController
                 ]
             );
         } catch (Exception $exception) {
-            $this->addFlash('danger', 'Could not run the maxfield again: '.$exception->getMessage());
+            $this->addTranslatedFlash('danger', 'Could not run the maxfield again: {error}', ['error' => $exception->getMessage()]);
 
             return $this->redirectToRoute('max_fields_result', ['path' => $originalPath]);
         }
@@ -373,7 +373,7 @@ class MaxFieldsController extends BaseController
             $maxfield = $form->getData();
             $this->entityManager->persist($maxfield);
             $this->entityManager->flush();
-            $this->addFlash('success', 'Maxfield updated!');
+            $this->addTranslatedFlash('success', 'Maxfield updated!');
 
             return $this->redirectToRoute('default');
         }
@@ -406,10 +406,7 @@ class MaxFieldsController extends BaseController
             $this->entityManager->remove($maxfield);
             $this->entityManager->flush();
 
-            $this->addFlash(
-                'success',
-                sprintf('%s has been removed.', $item)
-            );
+            $this->addTranslatedFlash('success', '{name} has been removed.', ['name' => (string) $item]);
         } catch (IOException $ioException) {
             $this->addFlash('warning', $ioException->getMessage());
         }
@@ -429,7 +426,7 @@ class MaxFieldsController extends BaseController
         try {
             $this->maxFieldGenerator->remove($item);
 
-            $this->addFlash('success', sprintf('%s has been removed.', $item));
+            $this->addTranslatedFlash('success', '{name} has been removed.', ['name' => $item]);
         } catch (IOException $ioException) {
             $this->addFlash('warning', $ioException->getMessage());
         }

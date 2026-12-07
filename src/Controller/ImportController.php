@@ -6,7 +6,6 @@ namespace App\Controller;
 
 use App\Parser\WayPointParser;
 use App\Service\WaypointImporter;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
@@ -19,7 +18,7 @@ use UnexpectedValueException;
  * so it can show the result of every portal while the import runs.
  */
 #[IsGranted('ROLE_ADMIN')]
-class ImportController extends AbstractController
+class ImportController extends BaseController
 {
     private const string CSRF_ID = 'import';
 
@@ -48,7 +47,7 @@ class ImportController extends AbstractController
 
             return $this->json(['format' => $this->wayPointParser->detect($items)->getLabel()]);
         } catch (UnexpectedValueException $unexpectedValueException) {
-            return $this->json(['error' => $unexpectedValueException->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $this->trans($unexpectedValueException->getMessage())], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
     }
 
@@ -59,7 +58,7 @@ class ImportController extends AbstractController
             $items = $this->getItems($request);
             $parser = $this->wayPointParser->detect($items);
         } catch (UnexpectedValueException $unexpectedValueException) {
-            return $this->json(['error' => $unexpectedValueException->getMessage()], Response::HTTP_UNPROCESSABLE_ENTITY);
+            return $this->json(['error' => $this->trans($unexpectedValueException->getMessage())], Response::HTTP_UNPROCESSABLE_ENTITY);
         }
 
         $payload = $request->toArray();

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - Import{% endblock %}
+{% block title %}{{ parent() }} - {{ 'Import'|trans }}{% endblock %}
 
 {% block body %}
     <div class="import-page" {{ stimulus_controller('import', {
@@ -8,47 +8,45 @@
         batchUrl: path('import_batch'),
         csrfToken: csrf_token(csrfId),
     }) }}>
-        <h1 class="h3 mb-1"><i class="bi bi-cloud-arrow-up"></i> Import portals</h1>
+        <h1 class="h3 mb-1"><i class="bi bi-cloud-arrow-up"></i> {{ 'Import portals'|trans }}</h1>
         <p class="text-body-secondary">
-            Paste a portal list exported from IITC, or drop the <code>.json</code> file on the field.
-            <strong>KExport</strong> and <strong>Multi Export (JSON)</strong> are recognized automatically.
-            A portal at the location of a stored one is not added twice.
+            {{ 'Paste a portal list exported from IITC, or drop the <code>.json</code> file on the field. <strong>KExport</strong> and <strong>Multi Export (JSON)</strong> are recognized automatically. A portal at the location of a stored one is not added twice.'|trans|raw }}
         </p>
 
         <div class="card shadow-sm" data-import-target="formCard">
             <div class="card-body">
-                <label for="import-input" class="form-label fw-semibold">Portal list</label>
+                <label for="import-input" class="form-label fw-semibold">{{ 'Portal list'|trans }}</label>
                 <textarea id="import-input" class="form-control font-monospace import-input" rows="10" spellcheck="false"
                           placeholder='[{"guid": "…", "title": "…", "lat": -1.26, "lng": -79.09, "image": "https://…"}]'
                           data-import-target="input"
                           data-action="input->import#analyze dragover->import#dragOver dragleave->import#dragLeave drop->import#drop"></textarea>
                 <div class="import-analysis small mt-2 text-body-secondary" data-import-target="analysis">
-                    <i class="bi bi-clipboard"></i> Paste JSON or drop a file to start.
+                    <i class="bi bi-clipboard"></i> {{ 'Paste JSON or drop a file to start.'|trans }}
                 </div>
 
                 <div class="row g-3 mt-1">
                     <div class="col-md-6">
                         <div class="form-check form-switch">
                             <input class="form-check-input" type="checkbox" role="switch" id="import-images" data-import-target="importImages">
-                            <label class="form-check-label" for="import-images">Download portal images</label>
-                            <div class="form-text">Slower: the import then sends 5 portals at a time.</div>
+                            <label class="form-check-label" for="import-images">{{ 'Download portal images'|trans }}</label>
+                            <div class="form-text">{{ 'Slower: the import then sends 5 portals at a time.'|trans }}</div>
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="form-check form-switch">
                             <input class="form-check-input" type="checkbox" role="switch" id="import-force" data-import-target="forceUpdate">
-                            <label class="form-check-label" for="import-force">Update existing portals</label>
-                            <div class="form-text">Overwrite the name and image of portals that are already stored.</div>
+                            <label class="form-check-label" for="import-force">{{ 'Update existing portals'|trans }}</label>
+                            <div class="form-text">{{ 'Overwrite the name and image of portals that are already stored.'|trans }}</div>
                         </div>
                     </div>
                 </div>
 
                 <div class="d-flex gap-2 mt-3">
                     <button type="button" class="btn btn-primary" disabled data-import-target="startButton" data-action="import#start">
-                        <i class="bi bi-cloud-arrow-up"></i> Import
+                        <i class="bi bi-cloud-arrow-up"></i> {{ 'Import'|trans }}
                     </button>
                     <button type="button" class="btn btn-outline-secondary" data-action="import#clear">
-                        <i class="bi bi-x-lg"></i> Clear
+                        <i class="bi bi-x-lg"></i> {{ 'Clear'|trans }}
                     </button>
                 </div>
             </div>
@@ -56,18 +54,18 @@
 
         <div class="card shadow-sm mt-3 d-none" data-import-target="progressCard">
             <div class="card-header d-flex align-items-center gap-2 flex-wrap">
-                <span class="fw-semibold me-auto" data-import-target="title">Importing…</span>
+                <span class="fw-semibold me-auto" data-import-target="title">{{ 'Importing…'|trans }}</span>
                 <button type="button" class="btn btn-sm btn-outline-danger" data-import-target="cancelButton" data-action="import#cancel">
-                    <i class="bi bi-stop-circle"></i> Stop
+                    <i class="bi bi-stop-circle"></i> {{ 'Stop'|trans }}
                 </button>
                 <button type="button" class="btn btn-sm btn-primary d-none" data-import-target="resumeButton" data-action="import#resume">
-                    <i class="bi bi-play-circle"></i> Continue
+                    <i class="bi bi-play-circle"></i> {{ 'Continue'|trans }}
                 </button>
                 <a href="{{ path('map-edit') }}" class="btn btn-sm btn-outline-primary d-none" data-import-target="doneButton">
-                    <i class="bi bi-map"></i> Show on map
+                    <i class="bi bi-map"></i> {{ 'Show on map'|trans }}
                 </a>
                 <button type="button" class="btn btn-sm btn-outline-secondary d-none" data-import-target="againButton" data-action="import#again">
-                    <i class="bi bi-arrow-repeat"></i> Import more
+                    <i class="bi bi-arrow-repeat"></i> {{ 'Import more'|trans }}
                 </button>
             </div>
             <div class="card-body">
@@ -76,12 +74,12 @@
                 </div>
 
                 <div class="import-stats mt-3">
-                    <div><span class="text-body-secondary">Portals</span><strong data-import-target="processed">0 / 0</strong></div>
-                    <div><span class="text-body-secondary">Batch</span><strong data-import-target="batch">–</strong></div>
-                    <div><span class="text-body-secondary">Elapsed</span><strong data-import-target="elapsed">0 s</strong></div>
-                    <div><span class="text-body-secondary">Speed</span><strong data-import-target="rate">–</strong></div>
-                    <div><span class="text-body-secondary">Remaining</span><strong data-import-target="eta">–</strong></div>
-                    <div><span class="text-body-secondary">Format</span><strong data-import-target="format">–</strong></div>
+                    <div><span class="text-body-secondary">{{ 'Portals'|trans }}</span><strong data-import-target="processed">0 / 0</strong></div>
+                    <div><span class="text-body-secondary">{{ 'Batch'|trans }}</span><strong data-import-target="batch">–</strong></div>
+                    <div><span class="text-body-secondary">{{ 'Elapsed'|trans }}</span><strong data-import-target="elapsed">0 s</strong></div>
+                    <div><span class="text-body-secondary">{{ 'Speed'|trans }}</span><strong data-import-target="rate">–</strong></div>
+                    <div><span class="text-body-secondary">{{ 'Remaining'|trans }}</span><strong data-import-target="eta">–</strong></div>
+                    <div><span class="text-body-secondary">{{ 'Format'|trans }}</span><strong data-import-target="format">–</strong></div>
                 </div>
 
                 <div class="alert alert-danger mt-3 mb-0 d-none" data-import-target="error"></div>
@@ -90,10 +88,10 @@
                 <div class="d-flex flex-wrap gap-2 mt-2" data-import-target="imageCounters"></div>
 
                 <div class="d-flex align-items-center mt-3 mb-1">
-                    <span class="small text-body-secondary me-auto" data-import-target="logInfo">Log</span>
+                    <span class="small text-body-secondary me-auto" data-import-target="logInfo">{{ 'Log'|trans }}</span>
                     <div class="form-check form-switch small mb-0">
                         <input class="form-check-input" type="checkbox" role="switch" id="import-follow" checked data-import-target="follow">
-                        <label class="form-check-label" for="import-follow">Follow</label>
+                        <label class="form-check-label" for="import-follow">{{ 'Follow'|trans }}</label>
                     </div>
                 </div>
                 <div class="import-log border rounded" data-import-target="logBox">
@@ -101,10 +99,10 @@
                         <thead class="sticky-top">
                         <tr>
                             <th class="text-end">#</th>
-                            <th>Portal</th>
-                            <th>Result</th>
-                            <th>Image</th>
-                            <th>Details</th>
+                            <th>{{ 'Portal'|trans }}</th>
+                            <th>{{ 'Result'|trans }}</th>
+                            <th>{{ 'Image'|trans }}</th>
+                            <th>{{ 'Details'|trans }}</th>
                         </tr>
                         </thead>
                         <tbody data-import-target="log"></tbody>

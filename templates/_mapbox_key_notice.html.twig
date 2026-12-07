@@ -6,9 +6,7 @@
     <div class="alert alert-info alert-dismissible small {{ floating|default(false) ? 'mapbox-key-notice shadow' : '' }}"
          role="alert">
         <i class="bi bi-key"></i>
-        The maps use a <strong>shared Mapbox key</strong> with a limited free quota for everyone.
-        Please <a href="https://account.mapbox.com/auth/signup/" target="_blank" rel="noopener">create your own free key</a>
-        and add it to <a href="{{ path('app_profile') }}">your profile</a>.
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        {{ 'The maps use a <strong>shared Mapbox key</strong> with a limited free quota for everyone. Please <a href="{signup}" target="_blank" rel="noopener">create your own free key</a> and add it to <a href="{profile}">your profile</a>.'|trans({signup: 'https://account.mapbox.com/auth/signup/', profile: path('app_profile')})|raw }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="{{ 'Close'|trans }}"></button>
     </div>
 {% endif %}

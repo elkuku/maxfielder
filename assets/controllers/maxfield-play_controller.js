@@ -18,6 +18,7 @@ import Swal from "sweetalert2"
 import {MapboxAPI} from '../lib/MapboxAPI.js'
 import {MapDataLoader} from '../lib/MapDataLoader.js'
 import {MapObjects} from '../lib/MapObjects.js'
+import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -271,7 +272,7 @@ export default class extends Controller {
                 const container = document.createElement('div')
                 container.classList.add('mapboxgl-ctrl')
 
-                let linkList = '<option value="-1">Start...</option>'
+                let linkList = `<option value="-1">${t('Start...')}</option>`
                 let num = 1
                 this.maxfieldData.links.forEach(function (link, i) {
                     linkList += '<option value="' + i + '">' + num + ' - ' + link.name + '</option>'
@@ -283,7 +284,7 @@ export default class extends Controller {
                     + '<select id="groupSelect" class="form-control" data-maxfield-play-target="linkselect" data-action="maxfield-play#jumpToLink">'
                     + linkList
                     + '</select>'
-                    + '<button class="btn btn-outline-success" id="btnNext" data-action="maxfield-play#nextLink">Start...(' + this.maxfieldData.links.length + ')</button><br />'
+                    + '<button class="btn btn-outline-success" id="btnNext" data-action="maxfield-play#nextLink">' + t('Start...') + '(' + this.maxfieldData.links.length + ')</button><br />'
 
                 return container
             }, getDefaultPosition: () => {
@@ -397,7 +398,7 @@ export default class extends Controller {
                 this.map.fitBounds(bounds, {bearing: this.map.getBearing()});
                 this.startDrag()
             } else {
-                alert('Get location first')
+                alert(t('Get location first'))
             }
         } else {
             this.map.fitBounds(this.getBounds(), {padding: 100});
@@ -571,9 +572,7 @@ export default class extends Controller {
         for (const step of steps) {
             tripInstructions += `<li>${step.maneuver.instruction}</li>`
         }
-        instructions.innerHTML = `<p><strong>Trip duration: ${Math.floor(
-            route.duration / 60
-        )} min 🚴 </strong></p><ol>${tripInstructions}</ol>`
+        instructions.innerHTML = `<p><strong>${t('Trip duration: {minutes} min', {minutes: Math.floor(route.duration / 60)})} 🚴 </strong></p><ol>${tripInstructions}</ol>`
     }
 
     async toggleRoutePoint(event) {
@@ -604,8 +603,8 @@ export default class extends Controller {
         if (response.code !== 'Ok') {
             const handleMessage =
                 response.code === 'InvalidInput'
-                    ? 'Refresh to start a new route. For more information: https://docs.mapbox.com/api/navigation/optimization/#optimization-api-errors'
-                    : 'Try a different point.'
+                    ? t('Refresh to start a new route. For more information: {url}', {url: 'https://docs.mapbox.com/api/navigation/optimization/#optimization-api-errors'})
+                    : t('Try a different point.')
             alert(`${response.code} - ${response.message}\n\n${handleMessage}`)
             return 'error'
         } else {
@@ -744,7 +743,7 @@ export default class extends Controller {
         const keys = this.keysTarget.value
         if (!keys) {
             this.errorMessageTarget.className = 'alert alert-danger'
-            this.errorMessageTarget.innerText = 'Where are the keys??'
+            this.errorMessageTarget.innerText = t('Where are the keys??')
 
             return
         }
@@ -785,7 +784,7 @@ export default class extends Controller {
             this.farmOptionsTarget.style.display = 'none'
             this.farmCounterTarget.style.display = 'none'
         } else {
-            alert('invalid mode');
+            alert(t('Invalid mode'));
 
             return
         }
@@ -795,7 +794,7 @@ export default class extends Controller {
 
     toggleCenter(event) {
         if (!this.location) {
-            alert('Get location first')
+            alert(t('Get location first'))
             return
         }
         this.centerLocation = !this.centerLocation;
@@ -896,8 +895,8 @@ export default class extends Controller {
 
     async clearUserData() {
         Swal.fire({
-            title: "Clearing...",
-            text: "Please wait",
+            title: t('Clearing...'),
+            text: t('Please wait'),
             imageUrl: "/images/loading.gif",
             showConfirmButton: false,
             allowOutsideClick: false
@@ -908,21 +907,21 @@ export default class extends Controller {
             await this.loadFarmLayer()
             setTimeout(function () {
                 Swal.fire({
-                    title: 'User data have been cleared!',
+                    title: t('Your progress has been cleared!'),
                     icon: 'success',
                     timer: 2000,
                     showConfirmButton: false
                 })
             }, 500)
         } else {
-            let error = 'An error occurred!'
+            let error = t('An error occurred!')
             try {
                 const data = await response.json();
                 if (data['error']) {
                     error = data['error']
                 }
             } catch (e) {
-                error = 'Invalid JSON string received'
+                error = t('Invalid JSON string received')
             }
             setTimeout(function () {
                 Swal.fire({
@@ -946,16 +945,16 @@ export default class extends Controller {
         const element = document.getElementById('btnNext')
 
         if (newVal < 0) {
-            element.innerText = 'Start...';
+            element.innerText = t('Start...');
         } else {
             const length = this.linkselectTarget.length
             const missing = length - newVal - 2
             if (-1 === missing) {
-                element.innerText = 'Finished!'
+                element.innerText = t('Finished!')
             } else if (0 === missing) {
-                element.innerText = "LAST!!!";
+                element.innerText = t('LAST!!!');
             } else {
-                element.innerText = `Next (${length - newVal - 2})`
+                element.innerText = t('Next ({count})', {count: length - newVal - 2})
             }
         }
     }

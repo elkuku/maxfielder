@@ -30,11 +30,12 @@ class UserController extends BaseController
         if ($form->isSubmitted() && $form->isValid()) {
             /** @var array<string> $params */
             $params = (array) $form->getData();
-            $user?->setParams($params);
+            // Keep settings that are not on the form, like the language.
+            $user?->setParams($params + ($user?->getParams() ?? []));
 
             $this->entityManager->flush();
 
-            $this->addFlash('success', 'User data have been saved.');
+            $this->addTranslatedFlash('success', 'User data have been saved.');
 
             return $this->redirectToRoute('default');
         }

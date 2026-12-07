@@ -1,9 +1,9 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - User Profile{% endblock %}
+{% block title %}{{ parent() }} - {{ 'User profile'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>User Profile</h1>
+    <h1>{{ 'User profile'|trans }}</h1>
 
     <div class="row" {{ stimulus_controller('profile', {
         lat: app.user.param('lat'),
@@ -13,7 +13,7 @@
         token: mapboxToken(),
     }) }}>
         <div class="col-sm-6">
-            <p>Identifier: <code>{{ app.user.userIdentifier }}</code></p>
+            <p>{{ 'Identifier'|trans }}: <code>{{ app.user.userIdentifier }}</code></p>
 
             {{ form_start(form) }}
             {{ form_errors(form) }}
@@ -33,7 +33,7 @@
                 </div>
             </div>
 
-            <h4 class="mt-4">Maps</h4>
+            <h4 class="mt-4">{{ 'Maps'|trans }}</h4>
             {{ include('_mapbox_key_notice.html.twig') }}
             {{ form_row(form.mapboxApiKey) }}
             <div class="row">
@@ -42,10 +42,9 @@
             </div>
         </div>
         <div class="col-sm-6">
-            <h4 class="mt-4 mt-sm-0">Map view center</h4>
+            <h4 class="mt-4 mt-sm-0">{{ 'Map view center'|trans }}</h4>
             <p class="text-body-secondary small mb-2">
-                This is where the <a href="{{ path('app_maxfields_plan') }}">Plan</a> map opens.
-                Drag and zoom the map until the crosshairs sit on the place you want, then save.
+                {{ 'This is where the <a href="{url}">Plan</a> map opens. Drag and zoom the map until the crosshairs sit on the place you want, then save.'|trans({url: path('app_maxfields_plan')})|raw }}
             </p>
             <div class="profile-map-wrapper">
                 <div id="map"></div>
@@ -59,7 +58,7 @@
     </div>
 
 
-    <button type="submit" class="btn btn-lg btn-outline-success" title="Guardar">
+    <button type="submit" class="btn btn-lg btn-outline-success" title="{{ 'Save'|trans }}">
         <span class="bi-check"></span>
     </button>
 

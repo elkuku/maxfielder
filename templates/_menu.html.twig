@@ -5,23 +5,23 @@
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                aria-controls="navbarContent" aria-expanded="false" aria-label="{{ 'Toggle navigation'|trans }}">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="navbarContent">
             <div class="navbar-nav mr-auto">
                 {% if is_granted('ROLE_AGENT') %}
-                    <a class="nav-link" href="{{ path('app_maxfields_plan') }}">Plan</a>
+                    <a class="nav-link" href="{{ path('app_maxfields_plan') }}">{{ 'Plan'|trans }}</a>
                 {% endif %}
                 {% if is_granted('ROLE_ADMIN') %}
-                    <a class="nav-link" href="{{ path('map-edit') }}">Edit</a>
-                    <a class="nav-link" href="{{ path('import') }}">Import</a>
+                    <a class="nav-link" href="{{ path('map-edit') }}">{{ 'Edit'|trans }}</a>
+                    <a class="nav-link" href="{{ path('import') }}">{{ 'Import'|trans }}</a>
                     <a class="nav-link" href="{{ path('admin') }}">DB</a>
-                    <a class="nav-link" href="{{ path('kuku_sf_system_about') }}">About</a>
+                    <a class="nav-link" href="{{ path('kuku_sf_system_about') }}">{{ 'About'|trans }}</a>
                     <a class="nav-link" href="{{ path('kuku_sf_system_logview') }}">Logview</a>
                 {% endif %}
-                <a class="nav-link" href="{{ path('app_portalcalc') }}">Calc</a>
+                <a class="nav-link" href="{{ path('app_portalcalc') }}">{{ 'Calc'|trans }}</a>
             </div>
         </div>
 
@@ -35,7 +35,7 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownMenuButton1" data-bs-popper="static">
                         <li>
                             <a class="dropdown-item" href="{{ path('app_profile') }}">
-                                <i class="bi-person"></i> Profile
+                                <i class="bi-person"></i> {{ 'Profile'|trans }}
                             </a>
                         </li>
                         <li>
@@ -43,16 +43,35 @@
                         </li>
                         <li>
                             <a class="dropdown-item" href="{{ path('logout') }}" title="{{ 'Logout'|trans }}">
-                                <i class="bi-box-arrow-up-right"></i> Logout
+                                <i class="bi-box-arrow-up-right"></i> {{ 'Logout'|trans }}
                             </a>
                         </li>
                     </ul>
                 </div>
             {% else %}
-                <a class="nav-link" accesskey="l" href="{{ path('login') }}" title="Login">
+                <a class="nav-link" accesskey="l" href="{{ path('login') }}" title="{{ 'Login'|trans }}">
                     <i class="bi bi-box-arrow-in-down-right"></i>
                 </a>
             {% endif %}
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-dark dropdown-toggle d-flex align-items-center gap-1" type="button" id="language-menu"
+                    data-bs-toggle="dropdown" aria-expanded="false" title="{{ 'Language'|trans }}">
+                <i class="bi bi-translate"></i>
+                <span class="text-uppercase small">{{ app.request.locale }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="language-menu">
+                {% for code, name in languages() %}
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center{% if code == app.request.locale %} active{% endif %}"
+                           href="{{ path('app_locale', {locale: code}) }}" lang="{{ code }}" hreflang="{{ code }}"
+                           {% if code == app.request.locale %}aria-current="true"{% endif %}>
+                            <span class="text-uppercase small text-body-secondary me-2" style="width: 1.5rem">{{ code }}</span>
+                            {{ name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
         {% include '_/_theme_selector.html.twig' %}
 

@@ -8,6 +8,7 @@ import 'mapbox-gl/dist/mapbox-gl.css'
 import '@mapbox/mapbox-gl-draw/dist/mapbox-gl-draw.css'
 
 import '../styles/map/plan.css'
+import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -444,18 +445,18 @@ export default class extends Controller {
         this.modal.show()
 
         if (!this.selectedMarkers.length) {
-            this.modalStatusTarget.innerText = 'No Waypoints selected!'
+            this.modalStatusTarget.innerText = t('No waypoints selected!')
         } else if (this.selectedMarkers.length < 4) {
             this.modalStatusTarget.innerText =
-                'Please select at least 4 points.'
+                t('Please select at least 4 points.')
         } else if (this.selectedMarkers.length > 100) {
             this.modalStatusTarget.innerText =
-                'Maximum of 100 waypoints allowed.'
+                t('Maximum of 100 waypoints allowed.')
         } else {
             this.modalStatusTarget.classList.remove('alert-warning')
             this.modalStatusTarget.classList.add('alert-success')
             this.modalStatusTarget.innerText =
-                'Waypoints selected: ' + this.selectedMarkers.length
+                t('Waypoints selected: {count}', {count: this.selectedMarkers.length})
 
             this.modalControlsTarget.style.display = ''
             this.modalPointsTarget.value = this.selectedMarkers

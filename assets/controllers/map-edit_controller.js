@@ -3,6 +3,7 @@ import mapboxgl from 'mapbox-gl'
 
 import 'mapbox-gl/dist/mapbox-gl.css'
 import '../styles/map/edit.css'
+import {t} from '../lib/i18n.js'
 
 /*
  * Admin map of all waypoints, clustered. Clicking a waypoint loads its info into a popup.
@@ -136,7 +137,7 @@ export default class extends Controller {
 
         const popup = new mapboxgl.Popup({maxWidth: 'none'})
             .setLngLat(feature.geometry.coordinates)
-            .setText('Loading...')
+            .setText(t('Loading...'))
             .addTo(this.map)
 
         const response = await fetch(this.infoUrlValue.replace('__ID__', feature.properties.id))

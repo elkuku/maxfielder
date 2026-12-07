@@ -1,4 +1,11 @@
 # yaml-language-server: $schema=../schema.json
 translation:
     default_path: '%kernel.project_dir%/translations'
+    fallbacks: ['en']
     providers:
+
+framework:
+    default_locale: en
+    enabled_locales: ['en', 'de', 'es']
+    # Guests get the language of their browser until they pick one.
+    set_locale_from_accept_language: true

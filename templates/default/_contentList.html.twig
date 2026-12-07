@@ -17,47 +17,47 @@
                            title="{{ maxfield.name }}"
                         >
                             {% if maxfield.owner == app.user %}
-                                <i class="bi bi-star-fill text-warning" title="This maxfield was created by YOU"></i>
+                                <i class="bi bi-star-fill text-warning" title="{{ 'This maxfield was created by you'|trans }}"></i>
                             {% endif %}
                             {{ maxfield.name }}
                         </a>
-                        <span class="small text-body-secondary" title="Portals">
-                            <i class="bi bi-geo-alt-fill"></i> {{ waypointCount(maxfield) }} portals
+                        <span class="small text-body-secondary" title="{{ 'Portals'|trans }}">
+                            <i class="bi bi-geo-alt-fill"></i> {{ '{count, plural, one {# portal} other {# portals}}'|trans({count: waypointCount(maxfield)}) }}
                         </span>
                         <div class="btn-group btn-group-sm d-flex mt-auto">
                             <button class="btn btn-outline-danger"
                                     data-action="like#toggle"
                                     data-like-url-param="{{ path('maxfield_toggle_favourite', {'id': maxfield.id}) }}"
-                                    title="Like"
+                                    title="{{ 'Like'|trans }}"
                             >
                                 <i class="bi bi-heart{% if maxfield in favourites %}-fill{% endif %}"></i>
                             </button>
                             <a class="btn btn-outline-info"
-                               title="View"
+                               title="{{ 'View'|trans }}"
                                href="{{ path('max_fields_result', {'path': maxfield.path}) }}">
                                 <i class="bi bi-eye-fill"></i>
                             </a>
                             <button class="btn btn-outline-warning"
-                                    title="Re-run with the same or other options"
+                                    title="{{ 'Re-run with the same or other options'|trans }}"
                                     data-action="rerun#open"
                                     data-rerun-url-param="{{ path('maxfield_rerun_form', {'id': maxfield.id}) }}"
                             >
                                 <i class="bi bi-arrow-repeat"></i>
                             </button>
                             <a class="btn btn-outline-info"
-                               title="Status"
+                               title="{{ 'Status'|trans }}"
                                href="{{ path('maxfield_view_status', {'id': maxfield.id}) }}">
                                 <i class="bi bi-body-text"></i>
                             </a>
                             {% if is_granted('modify', maxfield) %}
                                 <button class="btn btn-outline-primary"
-                                        title="Edit"
+                                        title="{{ 'Edit'|trans }}"
                                         {{ stimulus_action('modal-form', 'openModal', null, {url: path('maxfield_edit', {'id': maxfield.id}) } ) }}
                                 >
                                     <i class="bi bi-pencil-fill"></i>
                                 </button>
                                 <button class="btn btn-outline-danger"
-                                        title="Delete"
+                                        title="{{ 'Delete'|trans }}"
                                         data-action="submit-confirm#onSubmit"
                                         data-submit-confirm-url-param="{{ path('max_fields_delete', {'id': maxfield.id}) }}"
                                 >
@@ -73,12 +73,12 @@
 {% else %}
     {% if searchTerm %}
         <div class="alert alert-primary">
-            There are no items matching your search term :(
+            {{ 'There are no items matching your search term :('|trans }}
         </div>
     {% else %}
         <div class="alert alert-primary">
-            There are no maxfields yet. <code>:(</code><br>
-            <a href="{{ path('app_maxfields_plan') }}">Create the first maxfield</a>
+            {{ 'There are no maxfields yet.'|trans }} <code>:(</code><br>
+            <a href="{{ path('app_maxfields_plan') }}">{{ 'Create the first maxfield'|trans }}</a>
         </div>
     {% endif %}
 {% endif %}

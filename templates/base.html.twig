@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" data-bs-theme="dark">
+<html lang="{{ app.request.locale }}" data-bs-theme="dark">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -27,6 +27,7 @@
     <script src="{{ asset('js/color-modes.js') }}"></script>
 
     {% block javascripts %}
+        <script type="application/json" id="js-translations">{{ js_translations()|raw }}</script>
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ maxfield.name }} - Mobile</title>
+    <title>{{ maxfield.name }} - {{ 'Mobile'|trans }}</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <style>
         * { box-sizing: border-box; }
@@ -60,8 +60,8 @@
     <div class="progress-bar"><div class="fill" id="progressFill"></div></div>
     
     <div class="tabs">
-        <button class="tab-btn active" data-tab="play">Play</button>
-        <button class="tab-btn" data-tab="keys">Keys</button>
+        <button class="tab-btn active" data-tab="play">{{ 'Play'|trans }}</button>
+        <button class="tab-btn" data-tab="keys">{{ 'Keys'|trans }}</button>
     </div>
     
     <div class="top-nav" style="display: none;">
@@ -75,22 +75,22 @@
     <div class="tab-content">
         <div class="tab-pane active" id="play">
             <div class="play-content">
-                <img id="currentFrame" class="frame-image" src="" alt="Frame">
+                <img id="currentFrame" class="frame-image" src="" alt="{{ 'Frame'|trans }}">
                 
                 <div class="step-info">
-                    <div class="row frame-row"><span class="label">Frame</span><span class="value frame-num" id="frameNum">1</span><span class="label">/</span><span id="totalFrames">{{ steps|length + 1 }}</span><span class="value type-link" id="actionType">LINK</span><span id="doneBadge" class="done-badge">✓ DONE</span></div>
-                    <div class="row"><span class="label">Link #:</span><span class="value" id="linkNum">1</span></div>
-                    <div class="row"><span class="label">Agent:</span><span class="value agent-name" id="agentName">Samuel</span></div>
-                    <div class="row block"><span class="label">From:</span><span class="value" id="fromPortal">Mural Skater (17)</span></div>
-                    <div class="row block"><span class="label">To:</span><span class="value" id="toPortal">Mural Ganster (26)</span></div>
+                    <div class="row frame-row"><span class="label">{{ 'Frame'|trans }}</span><span class="value frame-num" id="frameNum">1</span><span class="label">/</span><span id="totalFrames">{{ steps|length + 1 }}</span><span class="value type-link" id="actionType">LINK</span><span id="doneBadge" class="done-badge">✓ {{ 'DONE'|trans }}</span></div>
+                    <div class="row"><span class="label">{{ 'Link #:'|trans }}</span><span class="value" id="linkNum">1</span></div>
+                    <div class="row"><span class="label">{{ 'Agent:'|trans }}</span><span class="value agent-name" id="agentName">Samuel</span></div>
+                    <div class="row block"><span class="label">{{ 'From:'|trans }}</span><span class="value" id="fromPortal">Mural Skater (17)</span></div>
+                    <div class="row block"><span class="label">{{ 'To:'|trans }}</span><span class="value" id="toPortal">Mural Ganster (26)</span></div>
                 </div>
                 
                  <div class="frame-nav">
-                     <button class="btn btn-outline-secondary btn-sm" id="startBtn">Start</button>
-                     <button class="btn btn-outline-secondary btn-sm" id="prevBtn">Prev</button>
-                     <button class="btn btn-success btn-sm" id="doneBtn">Done</button>
-                     <button class="btn btn-outline-secondary btn-sm" id="nextBtn">Next</button>
-                     <button class="btn btn-outline-secondary btn-sm" id="endBtn">End</button>
+                     <button class="btn btn-outline-secondary btn-sm" id="startBtn">{{ 'Start'|trans }}</button>
+                     <button class="btn btn-outline-secondary btn-sm" id="prevBtn">{{ 'Prev'|trans }}</button>
+                     <button class="btn btn-success btn-sm" id="doneBtn">{{ 'Done'|trans }}</button>
+                     <button class="btn btn-outline-secondary btn-sm" id="nextBtn">{{ 'Next'|trans }}</button>
+                     <button class="btn btn-outline-secondary btn-sm" id="endBtn">{{ 'End'|trans }}</button>
                  </div>
             </div>
         </div>
@@ -106,7 +106,7 @@
                         </span>
                     </div>
                 {% endfor %}
-                <button class="reset-btn" id="resetBtn">Reset Progress</button>
+                <button class="reset-btn" id="resetBtn">{{ 'Reset progress'|trans }}</button>
                 <div class="spacer"></div>
             </div>
         </div>
@@ -165,7 +165,7 @@
                     }
                 } catch(e) {}
             }
-            return agentNames[agentNum] || ('Agent ' + agentNum);
+            return agentNames[agentNum] || '{{ 'Agent {number}'|trans|e('js') }}'.replace('{number}', agentNum);
         }
         
         const TYPE_LINK = 1, TYPE_MOVE = 2;
@@ -205,7 +205,7 @@
             if (currentFrame > 0 && steps && steps[currentFrame - 1]) {
                 const step = steps[currentFrame - 1];
                 const actionType = step.action === 2 || (!step.linkNum) ? 'MOVE' : 'LINK';
-                actionTypeEl.textContent = actionType;
+                actionTypeEl.textContent = 'LINK' === actionType ? '{{ 'LINK'|trans|e('js') }}' : '{{ 'MOVE'|trans|e('js') }}';
                 actionTypeEl.className = 'value ' + (actionType === 'LINK' ? 'type-link' : 'type-move');
                 linkNumEl.textContent = step.linkNum || '-';
                 agentNameEl.textContent = getAgentName(step.agentNum || 1);
@@ -213,7 +213,7 @@
                 toPortalEl.textContent = step.destinationName ? (step.destinationName + ' (' + step.destinationNum + ')') : '-';
             } else {
                 // Initial o Final
-                actionTypeEl.textContent = currentFrame === 0 ? 'INIT' : 'DONE';
+                actionTypeEl.textContent = currentFrame === 0 ? '{{ 'START'|trans|e('js') }}' : '{{ 'DONE'|trans|e('js') }}';
                 actionTypeEl.className = 'value';
                 linkNumEl.textContent = '-';
                 agentNameEl.textContent = '-';
@@ -289,7 +289,7 @@
         });
         
         document.getElementById('resetBtn').addEventListener('click', function() {
-            if (confirm('Reset all progress?')) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
+            if (confirm('{{ 'Reset all progress?'|trans|e('js') }}')) { localStorage.removeItem(STORAGE_KEY); location.reload(); }
         });
         
         const savedData = loadData();

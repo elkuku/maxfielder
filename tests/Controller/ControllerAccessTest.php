@@ -38,6 +38,13 @@ final class ControllerAccessTest extends ControllerBaseTest
             'login' => [
                 'statusCodes' => ['GET' => 200],
             ],
+            'app_locale' => [
+                // Guests may switch the language too; it redirects back.
+                'params' => [
+                    '{locale}' => 'de',
+                ],
+                'statusCodes' => ['GET' => 302],
+            ],
             'app_portalcalc' => [
                 'statusCodes' => ['GET' => 200],
             ],

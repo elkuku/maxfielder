@@ -1,5 +1,6 @@
 import {Controller} from '@hotwired/stimulus'
 import {Modal} from 'bootstrap';
+import {t} from '../lib/i18n.js'
 
 /*
  * Opens the re-run modal for one maxfield. The modal content (its header and the options
@@ -11,7 +12,7 @@ export default class extends Controller {
     static targets = ['modal', 'content'];
 
     async open(event) {
-        this.contentTarget.innerHTML = '<div class="modal-body">Loading...</div>';
+        this.contentTarget.innerHTML = `<div class="modal-body">${t('Loading...')}</div>`;
         Modal.getOrCreateInstance(this.modalTarget).show();
 
         const response = await fetch(event.params.url);

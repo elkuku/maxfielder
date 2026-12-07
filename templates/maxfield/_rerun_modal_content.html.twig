@@ -1,28 +1,28 @@
 {# Header and form of the re-run modal. Needs: maxfield, savedOptions, runOptions, engines. #}
 <div class="modal-header">
-    <h5 class="modal-title" id="variantModalLabel"><i class="bi-arrow-repeat"></i> Re-run maxfield</h5>
-    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+    <h5 class="modal-title" id="variantModalLabel"><i class="bi-arrow-repeat"></i> {{ 'Re-run maxfield'|trans }}</h5>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
 </div>
 <form method="POST" action="{{ path('maxfield_generate_variant', {'id': maxfield.id}) }}" target="_blank">
     <div class="modal-body">
         <p class="small text-muted">
             {% if savedOptions %}
-                Filled in with the options this maxfield was made with.
+                {{ 'Filled in with the options this maxfield was made with.'|trans }}
             {% else %}
-                No saved options for this maxfield, these are the defaults.
+                {{ 'No saved options for this maxfield, these are the defaults.'|trans }}
             {% endif %}
-            The result is a new maxfield "{{ maxfield.name }} -vN"; this one stays as it is.
-            Maxfield picks its fields at random, so even the same options give a new plan.
+            {{ 'The result is a new maxfield "{name} -vN"; this one stays as it is.'|trans({name: maxfield.name}) }}
+            {{ 'Maxfield picks its fields at random, so even the same options give a new plan.'|trans }}
         </p>
         <div class="row mb-2">
-            <label for="rerun_players_num" class="col-sm-5 col-form-label">Agents</label>
+            <label for="rerun_players_num" class="col-sm-5 col-form-label">{{ 'Agents'|trans }}</label>
             <div class="col-sm-7">
                 <input type="number" class="form-control" id="rerun_players_num" name="playersNum"
                        value="{{ runOptions.playersNum }}" min="1" max="10" required>
             </div>
         </div>
         <div class="row mb-2">
-            <label for="rerun_engine" class="col-sm-5 col-form-label">Engine</label>
+            <label for="rerun_engine" class="col-sm-5 col-form-label">{{ 'Engine'|trans }}</label>
             <div class="col-sm-7">
                 <select class="form-select" id="rerun_engine" name="engine"
                         onchange="this.form.querySelectorAll('[data-python-only]').forEach((input) => { input.disabled = 'php' === this.value; if (input.disabled) { input.checked = false } })">
@@ -34,7 +34,7 @@
         </div>
         <div class="row mb-2">
             <label for="rerun_field_iterations" class="col-sm-5 col-form-label">
-                Field plans to try
+                {{ 'Field plans to try'|trans }}
             </label>
             <div class="col-sm-7">
                 <input type="number" class="form-control" id="rerun_field_iterations" name="fieldIterations"
@@ -44,26 +44,26 @@
         <div class="form-check">
             <input class="form-check-input" type="checkbox" id="rerun_walk_less" name="walkLess" data-python-only{% if runOptions.engine.value == 'php' %} disabled{% elseif runOptions.walkLess %} checked{% endif %}>
             <label class="form-check-label" for="rerun_walk_less">
-                Walk less <small class="text-muted">(Python/Docker; some portals need more keys, slower)</small>
+                {{ 'Walk less'|trans }} <small class="text-muted">{{ '(Python/Docker; some portals need more keys, slower)'|trans }}</small>
             </label>
         </div>
         <div class="form-check">
             <input class="form-check-input" type="checkbox" id="rerun_skip_plots" name="skipPlots"{% if runOptions.skipPlots %} checked{% endif %}>
-            <label class="form-check-label" for="rerun_skip_plots">Skip plots</label>
+            <label class="form-check-label" for="rerun_skip_plots">{{ 'Skip plots'|trans }}</label>
         </div>
         <div class="form-check">
             <input class="form-check-input" type="checkbox" id="rerun_skip_step_plots" name="skipStepPlots"{% if runOptions.skipStepPlots %} checked{% endif %}>
-            <label class="form-check-label" for="rerun_skip_step_plots">Skip step plots</label>
+            <label class="form-check-label" for="rerun_skip_step_plots">{{ 'Skip step plots'|trans }}</label>
         </div>
         <div class="form-check">
             <input class="form-check-input" type="checkbox" id="rerun_skip_map_background" name="skipMapBackground" data-python-only{% if runOptions.engine.value == 'php' %} disabled{% elseif runOptions.skipMapBackground %} checked{% endif %}>
             <label class="form-check-label" for="rerun_skip_map_background">
-                Skip map background <small class="text-muted">(Python/Docker)</small>
+                {{ 'Skip map background'|trans }} <small class="text-muted">(Python/Docker)</small>
             </label>
         </div>
     </div>
     <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-        <button type="submit" class="btn btn-warning">Run</button>
+        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Cancel'|trans }}</button>
+        <button type="submit" class="btn btn-warning">{{ 'Run'|trans }}</button>
     </div>
 </form>

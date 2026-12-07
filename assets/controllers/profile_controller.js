@@ -4,6 +4,7 @@ import mapboxgl from 'mapbox-gl'
 import 'mapbox-gl/dist/mapbox-gl.css'
 
 import '../styles/profile.css'
+import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -72,7 +73,7 @@ export default class extends Controller {
     showPosition() {
         const center = this.map.getCenter()
 
-        this.positionTarget.textContent = `Center: ${center.lat.toFixed(6)}, ${center.lng.toFixed(6)} · Zoom: ${Math.round(this.map.getZoom())}`
+        this.positionTarget.textContent = t('Center: {lat}, {lon} · Zoom: {zoom}', {lat: center.lat.toFixed(6), lon: center.lng.toFixed(6), zoom: Math.round(this.map.getZoom())})
     }
 
     validateAgentName() {
@@ -91,7 +92,7 @@ export default class extends Controller {
                 feedback.className = 'invalid-feedback'
                 formGroup.appendChild(feedback)
             }
-            feedback.textContent = 'El nombre del agente no puede estar vacío.'
+            feedback.textContent = t('The agent name can not be empty.')
             return false
         } else {
             // Clear validation error

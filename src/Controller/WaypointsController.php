@@ -10,7 +10,6 @@ use App\Form\WaypointFormType;
 use App\Repository\WaypointRepository;
 use App\Service\WayPointHelper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -20,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use UnexpectedValueException;
 
-class WaypointsController extends AbstractController
+class WaypointsController extends BaseController
 {
     public function __construct(
         private readonly WaypointRepository $repository,
@@ -45,7 +44,7 @@ class WaypointsController extends AbstractController
             $waypoint = $form->getData();
             $this->entityManager->persist($waypoint);
             $this->entityManager->flush();
-            $this->addFlash('success', 'Waypoint updated!');
+            $this->addTranslatedFlash('success', 'Waypoint updated!');
 
             return $this->redirectToRoute('default');
         }
@@ -68,7 +67,7 @@ class WaypointsController extends AbstractController
 
         $this->entityManager->flush();
 
-        $this->addFlash('success', 'Waypoint removed!');
+        $this->addTranslatedFlash('success', 'Waypoint removed!');
 
         return $this->redirectToRoute('default');
     }

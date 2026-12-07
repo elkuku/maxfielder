@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="{{ app.request.locale }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
@@ -24,6 +24,7 @@
     <script src="{{ asset('js/color-modes.js') }}"></script>
 
     {% block javascripts %}
+        <script type="application/json" id="js-translations">{{ js_translations()|raw }}</script>
         {% block importmap %}{{ importmap('app') }}{% endblock %}
     {% endblock %}
 </head>
@@ -32,7 +33,7 @@
 
 {% include '_menu.html.twig' %}
 
-<noscript><h1 class="alert alert-danger">Please activate Javascript</h1></noscript>
+<noscript><h1 class="alert alert-danger">{{ 'Please activate JavaScript!'|trans }}</h1></noscript>
 
 {% include ('_flash-messages.html.twig') %}
 {% include '_mapbox_key_notice.html.twig' with {floating: true} %}

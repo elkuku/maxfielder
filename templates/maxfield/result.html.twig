@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - MaxFields Result{% endblock %}
+{% block title %}{{ parent() }} - {{ 'Maxfield result'|trans }}{% endblock %}
 
 {% block body %}
     <div
@@ -13,20 +13,20 @@
     >
         <div class="sticky-top bg-dark pt-3 pb-2 " style="top: 56px; z-index: 1025;">
             <div class="d-flex justify-content-between align-items-center mb-2">
-                <h3 class="mb-0">MaxFields for <span id="itemId">{{ maxfield.name }}</span></h3>
+                <h3 class="mb-0">{{ 'Maxfield'|trans }} <span id="itemId">{{ maxfield.name }}</span></h3>
                 <div class="flex-shrink-0">
                     {# Desktop buttons #}
                     <div class="d-none d-md-inline-block">
-                        <a href="{{ path('maxfield_play', {'path': maxfield.path}) }}" class="btn btn-outline-success btn-sm">Play</a>
+                        <a href="{{ path('maxfield_play', {'path': maxfield.path}) }}" class="btn btn-outline-success btn-sm">{{ 'Play'|trans }}</a>
                         <a href="{{ path('maxfield_export_mobile', {'path': maxfield.path}) }}" 
                            class="btn btn-outline-primary btn-sm" 
                            target="_blank"
                            onclick="return exportMobile(this, '{{ maxfield.path }}')"
-                           id="btnMobile"><i class="bi-phone"></i> Mobile</a>
-                        <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#variantModal" title="Run this maxfield again with the same or other options">
-                            <i class="bi-arrow-repeat"></i> Re-run
+                           id="btnMobile"><i class="bi-phone"></i> {{ 'Mobile'|trans }}</a>
+                        <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#variantModal" title="{{ 'Run this maxfield again with the same or other options'|trans }}">
+                            <i class="bi-arrow-repeat"></i> {{ 'Re-run'|trans }}
                         </button>
-                        <a href="{{ path('max_fields_delete', {'id': maxfield.id}) }}" class="btn btn-outline-danger btn-sm">Delete</a>
+                        <a href="{{ path('max_fields_delete', {'id': maxfield.id}) }}" class="btn btn-outline-danger btn-sm">{{ 'Delete'|trans }}</a>
                     </div>
                     {# Mobile hamburger menu #}
                     <div class="d-inline-block d-md-none">
@@ -35,13 +35,13 @@
                                 <i class="bi-three-dots-vertical"></i>
                             </button>
                             <ul class="dropdown-menu dropdown-menu-end">
-                                <li><a class="dropdown-item" href="{{ path('maxfield_play', {'path': maxfield.path}) }}"><i class="bi-play"></i> Play</a></li>
+                                <li><a class="dropdown-item" href="{{ path('maxfield_play', {'path': maxfield.path}) }}"><i class="bi-play"></i> {{ 'Play'|trans }}</a></li>
                                 <li><a class="dropdown-item" href="{{ path('maxfield_export_mobile', {'path': maxfield.path}) }}" 
                                        target="_blank"
-                                       onclick="return exportMobile(this, '{{ maxfield.path }}')"><i class="bi-phone"></i> Mobile</a></li>
-                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#variantModal"><i class="bi-arrow-repeat"></i> Re-run</a></li>
+                                       onclick="return exportMobile(this, '{{ maxfield.path }}')"><i class="bi-phone"></i> {{ 'Mobile'|trans }}</a></li>
+                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#variantModal"><i class="bi-arrow-repeat"></i> {{ 'Re-run'|trans }}</a></li>
                                 <li><hr class="dropdown-divider"></li>
-                                <li><a class="dropdown-item text-danger" href="{{ path('max_fields_delete', {'id': maxfield.id}) }}"><i class="bi-trash"></i> Delete</a></li>
+                                <li><a class="dropdown-item text-danger" href="{{ path('max_fields_delete', {'id': maxfield.id}) }}"><i class="bi-trash"></i> {{ 'Delete'|trans }}</a></li>
                             </ul>
                         </div>
                     </div>
@@ -53,36 +53,36 @@
                     {{ stimulus_action('maxfield-view', 'showTab', 'click', {tab:'maps'}) }}
                     {{ stimulus_target('maxfield-view', 'tabBtn') }}
             >
-                Maps
+                {{ 'Maps'|trans }}
             </a>
             <a class="nav-link" href="#" data-id="movie"
                     {{ stimulus_action('maxfield-view', 'showTab', 'click', {tab:'movie'}) }}
                     {{ stimulus_target('maxfield-view', 'tabBtn') }}
             >
-                Movie
+                {{ 'Movie'|trans }}
             </a>
             <a class="nav-link" href="#" data-id="frames"
                     {{ stimulus_action('maxfield-view', 'showTab', 'click', {tab:'frames'}) }}
                     {{ stimulus_target('maxfield-view', 'tabBtn') }}
             >
-                Frames
+                {{ 'Frames'|trans }}
             </a>
             <a class="nav-link" href="#" data-id="frames-mobile"
                     {{ stimulus_action('maxfield-view', 'showTab', 'click', {tab:'frames-mobile'}) }}
                     {{ stimulus_target('maxfield-view', 'tabBtn') }}
             >
-                Frames M
+                {{ 'Frames (mobile)'|trans }}
             </a>
             <a class="nav-link" href="#" data-id="keys"
                     {{ stimulus_action('maxfield-view', 'showTab', 'click', {tab:'keys'}) }}
                     {{ stimulus_target('maxfield-view', 'tabBtn') }}>
-                Keys
+                {{ 'Keys'|trans }}
             </a>
             <a class="nav-link" href="#" data-id="plan-results"
                     {{ stimulus_action('maxfield-view', 'showTab', 'click', {tab:'plan-results'}) }}
                     {{ stimulus_target('maxfield-view', 'tabBtn') }}
             >
-                <i class="fas fa-chart-bar"></i> Plan Results
+                <i class="bi bi-bar-chart"></i> {{ 'Plan results'|trans }}
             </a>
 
             {% for agentInfo in info.agentsInfo %}
@@ -91,7 +91,7 @@
                         {{ stimulus_target('maxfield-view', 'tabBtn') }}
                         data-agent-num="{{ agentInfo.agentNumber }}"
                 >
-                    Agent {{ agentInfo.agentNumber }}
+                    {{ 'Agent {number}'|trans({number: agentInfo.agentNumber}) }}
                 </a>
             {% endfor %}
         </nav>
@@ -99,29 +99,29 @@
         <div {{ stimulus_target('maxfield-view', 'tab') }} class="maxfield-tab" data-id="maps">
             <div class="row">
                 <div class="col-md-6">
-                    <img src="/maxfields/{{ maxfield.path }}/link_map.png" style="max-width: 100%; height: auto;" alt="Link Map">
+                    <img src="/maxfields/{{ maxfield.path }}/link_map.png" style="max-width: 100%; height: auto;" alt="{{ 'Link map'|trans }}">
                 </div>
                 <div class="col-md-6">
-                    <img src="/maxfields/{{ maxfield.path }}/portal_map.png" style="max-width: 100%; height: auto;" alt="Portal Map">
+                    <img src="/maxfields/{{ maxfield.path }}/portal_map.png" style="max-width: 100%; height: auto;" alt="{{ 'Portal map'|trans }}">
                 </div>
             </div>
         </div>
         <div {{ stimulus_target('maxfield-view', 'tab') }} class="maxfield-tab" style="display: none" data-id="movie">
-            <img src="/maxfields/{{ maxfield.path }}/plan_movie.gif" style="max-width: 100%; height: auto;" alt="Link movie">
+            <img src="/maxfields/{{ maxfield.path }}/plan_movie.gif" style="max-width: 100%; height: auto;" alt="{{ 'Link movie'|trans }}">
         </div>
         <div {{ stimulus_target('maxfield-view', 'tab') }} class="maxfield-tab" style="display: none" data-id="frames">
             <div class="row">
                 <div class="col-md-6">
-                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'frameStart') }} title="First frame">
+                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'frameStart') }} title="{{ 'First frame'|trans }}">
                         <span class="bi-skip-backward-fill"></span>
                     </button>
-                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'frameMinus') }}>
+                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'frameMinus') }} title="{{ 'Previous frame'|trans }}">
                         <span class="bi-dash-lg"></span>
                     </button>
-                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'framePlus') }}>
+                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'framePlus') }} title="{{ 'Next frame'|trans }}">
                         <span class="bi-plus-lg"></span>
                     </button>
-                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'frameEnd') }} title="Last frame">
+                    <button class="btn btn-outline-secondary" {{ stimulus_action('maxfield-view', 'frameEnd') }} title="{{ 'Last frame'|trans }}">
                         <span class="bi-skip-forward-fill"></span>
                     </button>
                     <span {{ stimulus_target('maxfield-view', 'frameNum') }}>#</span>
@@ -129,7 +129,7 @@
                 </div>
                 <div class="col-md-6 border">
                     <img {{ stimulus_target('maxfield-view', 'framesImage') }}
-                             src="" alt="Frame" style="max-width: 100%; height: auto;">
+                             src="" alt="{{ 'Frame'|trans }}" style="max-width: 100%; height: auto;">
                 </div>
             </div>
         </div>
@@ -144,20 +144,20 @@
                         <span id="fmTotalFrames" style="color: #9ca3af; font-size: 12px; line-height: 31px;">/ {{ steps|length + 1 }}</span>
                 </div>
                 <div style="padding: 10px;">
-                    <img id="fmFrameImg" src="" alt="Frame" style="max-width:100%; height: auto; border-radius: 8px; min-height: 200px; max-height: 50vh;">
+                    <img id="fmFrameImg" src="" alt="{{ 'Frame'|trans }}" style="max-width:100%; height: auto; border-radius: 8px; min-height: 200px; max-height: 50vh;">
                         <div style="background: #262626; border-radius: 8px; padding: 8px; margin: 8px 0; font-size: 13px;">
                         <div style="display: block; margin-bottom: 6px;">
-                                <span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">Frame</span>
+                                <span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">{{ 'Frame'|trans }}</span>
                                 <span id="fmFrameNum2" style="color: #4ade80; font-weight: bold;">#</span>
                                 <span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">/</span>
                                 <span id="fmTotalFrames2" style="color: #9ca3af; font-size: 12px;">{{ steps|length + 1 }}</span>
                                 <span id="fmActionType" style="background: #4ade80; color: #1a1a1a; padding: 1px 4px; border-radius: 3px; margin-left: 8px;">LINK</span>
-                                <span id="fmDoneBadge" style="display: none; background: #4ade80; color: #1a1a1a; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: 8px;">✓ DONE</span>
+                                <span id="fmDoneBadge" style="display: none; background: #4ade80; color: #1a1a1a; padding: 4px 8px; border-radius: 4px; font-size: 12px; font-weight: bold; margin-left: 8px;">✓ {{ 'DONE'|trans }}</span>
                         </div>
-                                <div style="display: inline-block; margin-right: 12px;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">Link #:</span><span id="fmLinksNum" style="font-size: 13px;">1</span></div>
-                                <div style="display: inline-block; margin-right: 12px;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">Agent:</span><span id="fmAgentName" style="color: #4ade80; font-weight: bold; font-size: 13px;">Agent 1</span></div>
-                                <div style="display: block; margin-top: 4px;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">From:</span><span id="fmFromPortal" style="font-size: 13px;">Portal (1)</span></div>
-                                <div style="display: block;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">To:</span><span id="fmToPortal" style="font-size: 13px;">Portal (2)</span></div>
+                                <div style="display: inline-block; margin-right: 12px;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">{{ 'Link #:'|trans }}</span><span id="fmLinksNum" style="font-size: 13px;">1</span></div>
+                                <div style="display: inline-block; margin-right: 12px;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">{{ 'Agent:'|trans }}</span><span id="fmAgentName" style="color: #4ade80; font-weight: bold; font-size: 13px;">Agent 1</span></div>
+                                <div style="display: block; margin-top: 4px;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">{{ 'From:'|trans }}</span><span id="fmFromPortal" style="font-size: 13px;">Portal (1)</span></div>
+                                <div style="display: block;"><span style="margin-right: 4px; color: #9ca3af; font-size: 12px;">{{ 'To:'|trans }}</span><span id="fmToPortal" style="font-size: 13px;">Portal (2)</span></div>
                     </div>
                 </div>
             </div>
@@ -166,7 +166,9 @@
             (function() {
                 const steps = {{ steps|json_encode|raw }};
                 const path = '{{ maxfield.path }}';
-                const agentNames = {{ info.agentsInfo|map(a => 'Agent ' ~ a.agentNumber)|json_encode|raw }};
+                const agentNames = {{ info.agentsInfo|map(a => 'Agent {number}'|trans({number: a.agentNumber}))|json_encode|raw }};
+                const agentLabel = '{{ 'Agent {number}'|trans|e('js') }}';
+                const labels = {LINK: '{{ 'LINK'|trans|e('js') }}', MOVE: '{{ 'MOVE'|trans|e('js') }}', INIT: '{{ 'START'|trans|e('js') }}', DONE: '{{ 'DONE'|trans|e('js') }}'};
                 
                 let currentFrame = 0;
                 const totalFrames = {{ steps|length + 1 }};
@@ -179,7 +181,7 @@
                             if (parsed[agentNum]) return parsed[agentNum];
                         }
                     } catch(e) {}
-                    return agentNames[agentNum] || ('Agent ' + agentNum);
+                    return agentNames[agentNum] || agentLabel.replace('{number}', agentNum);
                 }
                 
                 function updateUI() {
@@ -195,7 +197,7 @@
                         const step = steps[currentFrame - 1];
                         const actionType = step.action === 2 || (!step.linkNum) ? 'MOVE' : 'LINK';
                         const actionEl = document.getElementById('fmActionType');
-                        actionEl.textContent = actionType;
+                        actionEl.textContent = labels[actionType];
                         actionEl.style.background = actionType === 'LINK' ? '#4ade80' : '#a78bfa';
                         document.getElementById('fmLinksNum').textContent = step.linkNum || '-';
                         document.getElementById('fmAgentName').textContent = getAgentName(step.agentNum || 1);
@@ -204,7 +206,7 @@
                         document.getElementById('fmDoneBadge').style.display = 'none';
                     } else {
                         const actionEl = document.getElementById('fmActionType');
-                        actionEl.textContent = currentFrame === 0 ? 'INIT' : 'DONE';
+                        actionEl.textContent = currentFrame === 0 ? labels.INIT : labels.DONE;
                         actionEl.style.background = '#4ade80';
                         document.getElementById('fmLinksNum').textContent = '-';
                         document.getElementById('fmAgentName').textContent = '-';
@@ -227,14 +229,14 @@
         <div {{ stimulus_target('maxfield-view', 'tab') }} class="maxfield-tab" style="display: none" data-id="keys">
             <div class="row">
                         <div class="col-md-6">
-                            <h4>Key Preparation Total</h4>
+                            <h4>{{ 'Key preparation total'|trans }}</h4>
                      <table>
                         <tr>
-                            <th>Map No</th>
-                            <th>Keys</th>
-                            <th>Tengo</th>
-                            <th>Faltan</th>
-                            <th>Name</th>
+                            <th>{{ 'Map no.'|trans }}</th>
+                            <th>{{ 'Keys'|trans }}</th>
+                            <th>{{ 'Have'|trans }}</th>
+                            <th>{{ 'Missing'|trans }}</th>
+                            <th>{{ 'Name'|trans }}</th>
                         </tr>
                         {% set userKeys = maxfield.userData ? maxfield.userData[1].keys is defined ? maxfield.userData[1].keys : [] : [] %}
 
@@ -286,8 +288,8 @@
                             <table class="table table-bordered table-striped">
                                 <thead class="table-dark">
                                     <tr>
-                                        <th>Metric</th>
-                                        <th>Value</th>
+                                        <th>{{ 'Metric'|trans }}</th>
+                                        <th>{{ 'Value'|trans }}</th>
                                         {% if showEventColumn %}
                                             <th>Orion Global Op (x2 Links, x4 Fields)</th>
                                         {% endif %}
@@ -295,46 +297,46 @@
                                 </thead>
                                 <tbody>
                                     <tr>
-                                        <td><strong>Portals</strong></td>
+                                        <td><strong>{{ 'Portals'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.portals }}</td>
                                         {% if showEventColumn %}<td>-</td>{% endif %}
                                     </tr>
                                     <tr>
-                                        <td><strong>Links</strong></td>
+                                        <td><strong>{{ 'Links'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.links }}</td>
                                         {% if showEventColumn %}
                                             <td>{{ (maxfield.planResults.links * 2)|number_format }}</td>
                                         {% endif %}
                                     </tr>
                                     <tr>
-                                        <td><strong>Fields</strong></td>
+                                        <td><strong>{{ 'Fields'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.fields }}</td>
                                         {% if showEventColumn %}
                                             <td>{{ (maxfield.planResults.fields * 4)|number_format }}</td>
                                         {% endif %}
                                     </tr>
                                     <tr>
-                                        <td><strong>Max Keys Needed</strong></td>
+                                        <td><strong>{{ 'Max keys needed'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.max_keys_needed }}</td>
                                         {% if showEventColumn %}<td>-</td>{% endif %}
                                     </tr>
                                     <tr>
-                                        <td><strong>AP from Portals</strong></td>
+                                        <td><strong>{{ 'AP from portals'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.ap_from_portals|number_format }}</td>
                                         {% if showEventColumn %}<td>-</td>{% endif %}
                                     </tr>
                                     <tr>
-                                        <td><strong>AP from Links</strong></td>
+                                        <td><strong>{{ 'AP from links'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.ap_from_links|number_format }}</td>
                                         {% if showEventColumn %}<td>-</td>{% endif %}
                                     </tr>
                                     <tr>
-                                        <td><strong>AP from Fields</strong></td>
+                                        <td><strong>{{ 'AP from fields'|trans }}</strong></td>
                                         <td>{{ maxfield.planResults.ap_from_fields|number_format }}</td>
                                         {% if showEventColumn %}<td>-</td>{% endif %}
                                     </tr>
                                     <tr class="table-success">
-                                        <td><strong>TOTAL AP</strong></td>
+                                        <td><strong>{{ 'Total AP'|trans }}</strong></td>
                                         <td><strong>{{ maxfield.planResults.total_ap|number_format }}</strong></td>
                                         {% if showEventColumn %}
                                             <td><strong>{{ ((maxfield.planResults.links * 2) + (maxfield.planResults.fields * 4))|number_format }}</strong></td>
@@ -347,32 +349,32 @@
                 </div>
             {% else %}
                 <div class="alert alert-info">
-                    No results stored yet.
+                    {{ 'No results stored yet.'|trans }}
                 </div>
             {% endif %}
 
             {% if savedOptions %}
                 <div class="row justify-content-center">
                     <div class="col-12 col-lg-6">
-                        <h5>Options used</h5>
+                        <h5>{{ 'Options used'|trans }}</h5>
                         <table class="table table-sm table-bordered">
                             <tbody>
                                 {% if savedOptions.rerunOf %}
-                                    <tr><td>Re-run of</td><td><a href="{{ path('max_fields_result', {'path': savedOptions.rerunOf}) }}">{{ savedOptions.rerunOf }}</a></td></tr>
+                                    <tr><td>{{ 'Re-run of'|trans }}</td><td><a href="{{ path('max_fields_result', {'path': savedOptions.rerunOf}) }}">{{ savedOptions.rerunOf }}</a></td></tr>
                                 {% endif %}
-                                <tr><td>Engine</td><td>{{ savedOptions.engine.name }}{% if savedOptions.engine.value == 'docker' and savedOptions.dockerContainer %} ({{ savedOptions.dockerContainer }}){% endif %}</td></tr>
-                                <tr><td>Agents</td><td>{{ savedOptions.playersNum }}</td></tr>
-                                <tr><td>Field plans tried</td><td>{{ savedOptions.fieldIterations }}</td></tr>
+                                <tr><td>{{ 'Engine'|trans }}</td><td>{{ savedOptions.engine.name }}{% if savedOptions.engine.value == 'docker' and savedOptions.dockerContainer %} ({{ savedOptions.dockerContainer }}){% endif %}</td></tr>
+                                <tr><td>{{ 'Agents'|trans }}</td><td>{{ savedOptions.playersNum }}</td></tr>
+                                <tr><td>{{ 'Field plans tried'|trans }}</td><td>{{ savedOptions.fieldIterations }}</td></tr>
                                 {% if savedOptions.engine.value != 'php' %}
-                                    <tr><td>Walk less</td><td>{{ savedOptions.walkLess ? 'yes' : 'no' }}</td></tr>
-                                    <tr><td>Skip map background</td><td>{{ savedOptions.skipMapBackground ? 'yes' : 'no' }}</td></tr>
+                                    <tr><td>{{ 'Walk less'|trans }}</td><td>{{ savedOptions.walkLess ? 'yes'|trans : 'no'|trans }}</td></tr>
+                                    <tr><td>{{ 'Skip map background'|trans }}</td><td>{{ savedOptions.skipMapBackground ? 'yes'|trans : 'no'|trans }}</td></tr>
                                 {% endif %}
-                                <tr><td>Skip plots</td><td>{{ savedOptions.skipPlots ? 'yes' : 'no' }}</td></tr>
-                                <tr><td>Skip step plots</td><td>{{ savedOptions.skipStepPlots ? 'yes' : 'no' }}</td></tr>
+                                <tr><td>{{ 'Skip plots'|trans }}</td><td>{{ savedOptions.skipPlots ? 'yes'|trans : 'no'|trans }}</td></tr>
+                                <tr><td>{{ 'Skip step plots'|trans }}</td><td>{{ savedOptions.skipStepPlots ? 'yes'|trans : 'no'|trans }}</td></tr>
                             </tbody>
                         </table>
                         <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#variantModal">
-                            <i class="bi-arrow-repeat"></i> Re-run with these or other options
+                            <i class="bi-arrow-repeat"></i> {{ 'Re-run with these or other options'|trans }}
                         </button>
                     </div>
                 </div>
@@ -386,30 +388,30 @@
                     
                      <div class="col-md-6">
                          <div class="d-flex align-items-center gap-2 mb-2">
-                             <h4 class="mb-0">Links for </h4>
+                             <h4 class="mb-0">{{ 'Links for'|trans }}</h4>
                              <input type="text" 
                                     id="agent-name-{{ agentInfo.agentNumber }}" 
                                     class="form-control form-control-sm w-auto"
-                                    placeholder="Agent {{ agentInfo.agentNumber }}"
+                                    placeholder="{{ 'Agent {number}'|trans({number: agentInfo.agentNumber}) }}"
                                     data-agent-num="{{ agentInfo.agentNumber }}"
                                     {{ stimulus_action('maxfield-view', 'updateAgentName', 'input') }}>
                          </div>
                          <div class="mb-2">
                             <select class="sort-keys-agent" data-agent="{{ agentInfo.agentNumber }}" {{ stimulus_action('maxfield-view', 'sortKeysAgent', 'change') }}>
-                                <option value="mapNo">Map No (default)</option>
-                                <option value="keysAsc">Keys ↑ ascendente</option>
-                                <option value="keysDesc">Keys ↓ descendente</option>
-                                <option value="nameAsc">Nombre A-Z</option>
-                                <option value="nameDesc">Nombre Z-A</option>
+                                <option value="mapNo">{{ 'Map no. (default)'|trans }}</option>
+                                <option value="keysAsc">{{ 'Keys ↑ ascending'|trans }}</option>
+                                <option value="keysDesc">{{ 'Keys ↓ descending'|trans }}</option>
+                                <option value="nameAsc">{{ 'Name A-Z'|trans }}</option>
+                                <option value="nameDesc">{{ 'Name Z-A'|trans }}</option>
                             </select>
                         </div>
                         <table class="table table-sm" data-agent-table="{{ agentInfo.agentNumber }}">
                             <tr>
-                                <th>Map No</th>
-                                <th>Keys</th>
-                                <th>Tengo</th>
-                                <th>Faltan</th>
-                                <th>Name</th>
+                                <th>{{ 'Map no.'|trans }}</th>
+                                <th>{{ 'Keys'|trans }}</th>
+                                <th>{{ 'Have'|trans }}</th>
+                                <th>{{ 'Missing'|trans }}</th>
+                                <th>{{ 'Name'|trans }}</th>
                             </tr>
                             {% for point in agentInfo.keys.wayPoints %}
                                 {% if point.agentNum + 1 == agentInfo.agentNumber %}
@@ -439,13 +441,13 @@
                         </table>
                     </div>
                         <div class="col-md-6">
-                            <h4>Links for agent {{ agentInfo.agentNumber }}</h4>
+                            <h4>{{ 'Links for agent {number}'|trans({number: agentInfo.agentNumber}) }}</h4>
                         {% if info.agentsInfo|length > 1 %}
                             <button class="btn btn-outline-primary"
                                     {{ stimulus_target('maxfield-view', 'btnShowForeign') }}
                                     {{ stimulus_action('maxfield-view', 'toggleShowForeign') }}
                             >
-                                Hide foreign
+                                {{ 'Hide foreign'|trans }}
                             </button>
                         {% endif %}
                         <table class="table table-sm">
