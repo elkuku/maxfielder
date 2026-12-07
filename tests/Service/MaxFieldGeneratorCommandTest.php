@@ -206,6 +206,31 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         );
     }
 
+    public function testGenerateReturnsAtOnceAndTheRunFinishesAfterwards(): void
+    {
+        // Stand-in for maxfield-plan that takes a moment
+        $fakeExec = $this->tempDir.'/fake-maxfield';
+        file_put_contents($fakeExec, "#!/bin/sh\nsleep 1\necho done\n");
+        chmod($fakeExec, 0o755);
+
+        $gen = new MaxFieldGenerator($this->tempDir, $fakeExec, 4, 'https://intel.ingress.com/intel');
+
+        $start = microtime(true);
+        $gen->generate('bg-run', 'portal', [], 1, $this->defaultOptions(), MaxfieldEngineEnum::python);
+        $this->assertLessThan(0.9, microtime(true) - $start, 'generate() must not wait for maxfield');
+        unset($gen);
+
+        $dir = $this->tempDir.'/public/maxfields/bg-run';
+        $this->assertFileExists($dir.'/pid.txt');
+
+        $deadline = microtime(true) + 10;
+        while (!str_contains((string) @file_get_contents($dir.'/log.txt'), 'done') && microtime(true) < $deadline) {
+            usleep(100_000);
+        }
+
+        $this->assertStringContainsString('done', (string) file_get_contents($dir.'/log.txt'));
+    }
+
     public function testGenerateWritesExpectedFiles(): void
     {
         $gen = $this->makeGenerator();

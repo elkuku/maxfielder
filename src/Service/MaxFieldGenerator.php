@@ -71,7 +71,10 @@ class MaxFieldGenerator
         $fileSystem->dumpFile($projectRoot.'/command.txt', implode(' ', $command));
 
         $process = new Process($command);
-        $process->start();
+        // The shell only starts maxfield in the background and exits, so this
+        // returns at once. Waiting for it (instead of start()) makes sure the
+        // Process destructor can never kill the shell before maxfield started.
+        $process->run();
     }
 
     /**
@@ -385,7 +388,10 @@ class MaxFieldGenerator
         $fileSystem->dumpFile($newRoot.'/command.txt', implode(' ', $command));
 
         $process = new Process($command);
-        $process->start();
+        // The shell only starts maxfield in the background and exits, so this
+        // returns at once. Waiting for it (instead of start()) makes sure the
+        // Process destructor can never kill the shell before maxfield started.
+        $process->run();
 
         return $newProjectName;
     }
