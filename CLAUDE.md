@@ -61,7 +61,7 @@ bin/deploy           # Production deployment
 ### Key Integration
 - Maxfield runs with the engine each user picks on the profile page (`UserSettings::$maxfieldEngine`): the built-in PHP implementation (default), the Python script (`MAXFIELDS_EXEC`) or a Docker container (the image ID is also a profile setting, `UserSettings::$dockerContainer`)
 - Results stored in `public/maxfields/`
-- Each run saves its options (`App\Type\MaxfieldOptions`) as `options.json` next to the output; older plans fall back to parsing `command.txt`. "Re-run" on the result page (`maxfield_generate_variant`) starts a new `-vN` plan with the same or edited options, optionally with shuffled portal order
+- Each run saves its options (`App\Type\MaxfieldOptions`) as `options.json` next to the output; older plans fall back to parsing `command.txt`. "Re-run" on the result page (`maxfield_generate_variant`) starts a new `-vN` plan with the same or edited options. Maxfield (all engines) picks fields at random, so a re-run with the same options still gives a new plan
 
 ## Code Quality Configuration
 

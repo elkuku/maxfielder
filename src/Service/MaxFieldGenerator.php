@@ -133,6 +133,7 @@ class MaxFieldGenerator
                 'maxfield:plan', $fileName,
                 '--outdir', $projectRoot,
                 '--num-agents', (string) $playersNum,
+                '--num-iterations', (string) $options->fieldIterations,
                 '--output-csv',
                 '-v',
             ];
@@ -352,80 +353,30 @@ class MaxFieldGenerator
 
     /**
      * Run an existing maxfield again, as a new "-vN" variant, with the same
-     * or edited options. With $shufflePortals the portal order is shuffled,
-     * which gives maxfield a different starting point.
+     * or edited options. Maxfield picks its fields at random, so every run
+     * gives a new plan even with the same portals and options.
      */
-    public function generateVariant(
-        string $originalProjectName,
-        MaxfieldOptions $options,
-        bool $shufflePortals = true,
-    ): string {
-        [$portals, $mapData] = $this->readPortals($this->rootDir.'/'.$originalProjectName);
+    public function generateVariant(string $originalProjectName, MaxfieldOptions $options): string
+    {
+        $originalRoot = $this->rootDir.'/'.$originalProjectName;
 
-        // Keep each portal next to its map line when shuffling
-        $indices = range(0, count($portals) - 1);
-        if ($shufflePortals) {
-            shuffle($indices);
+        foreach (['portals.txt', 'portals_id_map.csv'] as $file) {
+            if (!file_exists($originalRoot.'/'.$file)) {
+                throw new RuntimeException('Original '.$file.' not found: '.$originalRoot.'/'.$file);
+            }
         }
 
-        $newPortals = [];
-        $newMap = [];
-        foreach ($indices as $i) {
-            $newPortals[] = $portals[$i];
-            $newMap[] = $mapData[$i];
-        }
-
-        // Generate new project name with -v{N} suffix
         $newProjectName = $this->generateVariantName($originalProjectName);
-
-        // Create new directory and write files
         $newRoot = $this->rootDir.'/'.$newProjectName;
+
         $fileSystem = new Filesystem();
         $fileSystem->mkdir($newRoot);
-
-        $fileSystem->dumpFile($newRoot.'/portals.txt', implode("\n", $newPortals));
-
-        $fp = fopen($newRoot.'/portals_id_map.csv', 'w');
-        if (false === $fp) {
-            throw new RuntimeException('Cannot create portals_id_map.csv in '.$newRoot);
-        }
-
-        foreach ($newMap as $fields) {
-            fputcsv($fp, $fields, escape: '\\');
-        }
-
-        fclose($fp);
+        $fileSystem->copy($originalRoot.'/portals.txt', $newRoot.'/portals.txt');
+        $fileSystem->copy($originalRoot.'/portals_id_map.csv', $newRoot.'/portals_id_map.csv');
 
         $this->run($newRoot, $options, $originalProjectName);
 
         return $newProjectName;
-    }
-
-    /**
-     * The lines of portals.txt and the rows of portals_id_map.csv of a plan.
-     *
-     * @return array{list<string>, list<array<int, string|null>>}
-     */
-    private function readPortals(string $root): array
-    {
-        $portalsFile = $root.'/portals.txt';
-        $portalsContent = file_exists($portalsFile) ? file_get_contents($portalsFile) : false;
-        if (false === $portalsContent) {
-            throw new RuntimeException('Cannot read original portals.txt: '.$portalsFile);
-        }
-
-        $mapFile = $root.'/portals_id_map.csv';
-        $mapContent = file_exists($mapFile) ? file_get_contents($mapFile) : false;
-        if (false === $mapContent) {
-            throw new RuntimeException('Cannot read original portals_id_map.csv: '.$mapFile);
-        }
-
-        $mapData = [];
-        foreach (explode("\n", trim($mapContent)) as $line) {
-            $mapData[] = str_getcsv($line, ',', '"', '\\');
-        }
-
-        return [explode("\n", trim($portalsContent)), $mapData];
     }
 
     /**

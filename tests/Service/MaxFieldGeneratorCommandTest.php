@@ -212,8 +212,10 @@ final class MaxFieldGeneratorCommandTest extends TestCase
     public function testBuildCommandUsesTheGivenFieldIterations(): void
     {
         $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, ['field_iterations' => 250]);
-
         $this->assertStringContainsString("'--num_field_iterations' '250'", $cmd[2]);
+
+        $php = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, ['field_iterations' => 250], MaxfieldEngineEnum::php);
+        $this->assertStringContainsString("'--num-iterations' '250'", $php[2]);
     }
 
     public function testGenerateSavesTheOptions(): void
@@ -255,7 +257,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertTrue($options->walkLess);
     }
 
-    public function testGenerateVariantKeepsOrderWithoutShuffleAndRemembersTheOriginal(): void
+    public function testGenerateVariantCopiesThePortalsAndRemembersTheOriginal(): void
     {
         $gen = $this->makeGenerator();
         $portals = '';
@@ -267,11 +269,11 @@ final class MaxFieldGeneratorCommandTest extends TestCase
 
         $gen->generate('orig', $portals, $map, new MaxfieldOptions());
 
-        $name = $gen->generateVariant('orig', new MaxfieldOptions(playersNum: 2, walkLess: true), shufflePortals: false);
+        $name = $gen->generateVariant('orig', new MaxfieldOptions(playersNum: 2, walkLess: true));
 
         $this->assertSame('orig-v1', $name);
         $root = $this->tempDir.'/public/maxfields/';
-        $this->assertSame(trim($portals), file_get_contents($root.'orig-v1/portals.txt'));
+        $this->assertSame($portals, file_get_contents($root.'orig-v1/portals.txt'));
         $this->assertSame(file_get_contents($root.'orig/portals_id_map.csv'), file_get_contents($root.'orig-v1/portals_id_map.csv'));
 
         $saved = json_decode((string) file_get_contents($root.'orig-v1/options.json'), true);
@@ -279,31 +281,6 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertSame('orig', $saved['rerun_of']);
         $this->assertSame(2, $saved['players_num']);
         $this->assertTrue($saved['walk_less']);
-    }
-
-    public function testGenerateVariantShufflesPortalsAndTheirMapTogether(): void
-    {
-        $gen = $this->makeGenerator();
-        $portals = '';
-        $map = [];
-        foreach (range(0, 19) as $i) {
-            $portals .= sprintf("Portal %d; https://intel.ingress.com/intel?pll=1.%d,2.0\n", $i, $i);
-            $map[] = [$i, $i + 100, 'guid-'.$i, 'Portal '.$i];
-        }
-
-        $gen->generate('orig', $portals, $map, new MaxfieldOptions());
-        $gen->generateVariant('orig', new MaxfieldOptions());
-
-        $root = $this->tempDir.'/public/maxfields/orig-v1/';
-        $lines = explode("\n", (string) file_get_contents($root.'portals.txt'));
-        $csv = file($root.'portals_id_map.csv', FILE_IGNORE_NEW_LINES);
-        $this->assertIsArray($csv);
-        $this->assertCount(20, $lines);
-
-        foreach ($lines as $i => $line) {
-            $row = str_getcsv($csv[$i], ',', '"', '\\');
-            $this->assertStringStartsWith($row[3].';', $line);
-        }
     }
 
     public function testBuildCommandAsksForSmallPlotsAndOneFramePerLink(): void

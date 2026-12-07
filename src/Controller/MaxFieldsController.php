@@ -375,11 +375,7 @@ class MaxFieldsController extends BaseController
         );
 
         try {
-            $newProjectName = $this->maxFieldGenerator->generateVariant(
-                $originalPath,
-                $options,
-                $request->request->getBoolean('shufflePortals'),
-            );
+            $newProjectName = $this->maxFieldGenerator->generateVariant($originalPath, $options);
 
             // Extract the -vN suffix (e.g., "-v2", "-v3")
             preg_match('/-v\d+$/', $newProjectName, $matches);

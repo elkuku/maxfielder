@@ -359,8 +359,8 @@
                             <tbody>
                                 <tr><td>Engine</td><td>{{ savedOptions.engine.name }}{% if savedOptions.engine.value == 'docker' and savedOptions.dockerContainer %} ({{ savedOptions.dockerContainer }}){% endif %}</td></tr>
                                 <tr><td>Agents</td><td>{{ savedOptions.playersNum }}</td></tr>
+                                <tr><td>Field plans tried</td><td>{{ savedOptions.fieldIterations }}</td></tr>
                                 {% if savedOptions.engine.value != 'php' %}
-                                    <tr><td>Field plans tried</td><td>{{ savedOptions.fieldIterations }}</td></tr>
                                     <tr><td>Walk less</td><td>{{ savedOptions.walkLess ? 'yes' : 'no' }}</td></tr>
                                     <tr><td>Skip map background</td><td>{{ savedOptions.skipMapBackground ? 'yes' : 'no' }}</td></tr>
                                 {% endif %}
@@ -493,6 +493,7 @@
                                 No saved options for this maxfield, these are the defaults.
                             {% endif %}
                             The result is a new maxfield "{{ maxfield.name }} -vN"; this one stays as it is.
+                            Maxfield picks its fields at random, so even the same options give a new plan.
                         </p>
                         <div class="row mb-2">
                             <label for="rerun_players_num" class="col-sm-5 col-form-label">Agents</label>
@@ -513,7 +514,7 @@
                         </div>
                         <div class="row mb-2">
                             <label for="rerun_field_iterations" class="col-sm-5 col-form-label">
-                                Field plans to try <small class="text-muted">(Python/Docker)</small>
+                                Field plans to try
                             </label>
                             <div class="col-sm-7">
                                 <input type="number" class="form-control" id="rerun_field_iterations" name="fieldIterations"
@@ -538,12 +539,6 @@
                             <input class="form-check-input" type="checkbox" id="rerun_skip_map_background" name="skipMapBackground"{% if runOptions.skipMapBackground %} checked{% endif %}>
                             <label class="form-check-label" for="rerun_skip_map_background">
                                 Skip map background <small class="text-muted">(Python/Docker)</small>
-                            </label>
-                        </div>
-                        <div class="form-check mt-2">
-                            <input class="form-check-input" type="checkbox" id="rerun_shuffle_portals" name="shufflePortals" checked>
-                            <label class="form-check-label" for="rerun_shuffle_portals">
-                                Shuffle portal order <small class="text-muted">(a different starting point, like the old "Variante")</small>
                             </label>
                         </div>
                     </div>
