@@ -15,7 +15,7 @@ use App\Service\MaxFieldGenerator;
 use App\Service\MaxFieldHelper;
 use App\Service\MobileExportBuilder;
 use App\Service\PreviewImageBuilder;
-use App\Settings\UserSettings;
+use App\Service\UserSettingsProvider;
 use App\Type\MaxfieldCreateType;
 use App\Type\MaxfieldOptions;
 use App\Type\MaxfieldStatus;
@@ -47,6 +47,7 @@ class MaxFieldsController extends BaseController
         private readonly RouterInterface $router,
         private readonly EntityManagerInterface $entityManager,
         private readonly PreviewImageBuilder $previewImageBuilder,
+        private readonly UserSettingsProvider $userSettingsProvider,
     ) {
     }
 
@@ -152,7 +153,7 @@ class MaxFieldsController extends BaseController
     #[Route('maxfield/play/{path:maxfield}', name: 'maxfield_play', methods: ['GET'])]
     public function play(Maxfield $maxfield): Response
     {
-        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+        $userSettings = $this->userSettingsProvider->forUser($this->getUser());
 
         return $this->render(
             'maxfield/play.html.twig',
@@ -212,7 +213,7 @@ class MaxFieldsController extends BaseController
         $maxField = $this->maxFieldGenerator->convertWayPointsToMaxFields($wayPoints);
         $waypointMap = $this->maxFieldGenerator->getWaypointsMap($wayPoints);
 
-        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+        $userSettings = $this->userSettingsProvider->forUser($this->getUser());
         $pythonOptions = MaxfieldOptions::engineHasPythonOptions($userSettings->maxfieldEngine);
 
         $options = new MaxfieldOptions(
@@ -303,7 +304,7 @@ class MaxFieldsController extends BaseController
         }
 
         $originalPath = $maxfield->getPath() ?? '';
-        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+        $userSettings = $this->userSettingsProvider->forUser($this->getUser());
 
         $engine = MaxfieldEngineEnum::tryFrom((string) $request->request->get('engine'))
             ?? $userSettings->maxfieldEngine;
@@ -539,7 +540,7 @@ class MaxFieldsController extends BaseController
 
     private function getDefaultRunOptions(int $agentCount): MaxfieldOptions
     {
-        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+        $userSettings = $this->userSettingsProvider->forUser($this->getUser());
 
         return new MaxfieldOptions(
             playersNum: max(1, $agentCount),

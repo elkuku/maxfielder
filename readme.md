@@ -60,12 +60,13 @@ symfony console app:maxfield:previews --force  # all plans
 
 ### Maxfield generator options
 
-Each user picks the maxfield engine on their profile page: **Docker** (the maxfield container; the default), **Php** (the built-in implementation, `bin/console maxfield:plan`) or **Python** (the external `maxfield-plan` script). Users can enter their own Docker image on the profile page; without one the image from `MAXFIELD_DOCKER_IMAGE` is used. The engines and the generator are configured via `.env.local` variables:
+Each user picks the maxfield engine on their profile page: **Docker** (the maxfield container; the default unless `MAXFIELD_DEFAULT_ENGINE` says otherwise), **Php** (the built-in implementation, `bin/console maxfield:plan`) or **Python** (the external `maxfield-plan` script). Users can enter their own Docker image on the profile page; without one the image from `MAXFIELD_DOCKER_IMAGE` is used. The engines and the generator are configured via `.env.local` variables:
 
 | Variable | Default | Description |
 |---|---|---|
 | `MAXFIELDS_EXEC` | `maxfield-plan` | Path/name of the maxfield executable, used by the Python engine. |
 | `MAXFIELD_VERSION` | `4` | Maxfield version. Values `< 4` use the legacy Python CLI flags (`-d`, `-f`, `-n`). Version `4+` uses `--outdir`, `--num_agents`, etc. |
+| `MAXFIELD_DEFAULT_ENGINE` | `docker` | Engine for users who did not pick one on their profile page (`docker`, `php` or `python`). |
 | `MAXFIELD_DOCKER_IMAGE` | `maxfield` | Docker image of the Docker engine for users who did not enter one on their profile page. |
 | `INTEL_URL` | _(empty)_ | Base URL for Ingress Intel links embedded in the portal list (e.g. `https://intel.ingress.com/intel`). |
 
