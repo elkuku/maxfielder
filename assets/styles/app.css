@@ -126,3 +126,36 @@ span.msgMove {
 .g_id_signin iframe {
     color-scheme: light;
 }
+
+/* Maxfield cards on the home page */
+.maxfield-card .btn-group > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0;
+}
+
+.maxfield-card .maxfield-thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+}
+
+.maxfield-card .min-w-0 {
+    min-width: 0;
+}
+
+/* Drawn maxfield previews: show the one for the current theme. */
+.preview-dark,
+[data-bs-theme="dark"] .preview-light {
+    display: none;
+}
+
+[data-bs-theme="dark"] .preview-dark {
+    display: inline-block;
+}
+
+.search-thumb {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}

@@ -1,0 +1,12 @@
+{#
+    Preview of a maxfield. Shows the drawn light and dark previews, of which CSS shows the one
+    for the current theme, or the plan's link map while there are none.
+    Needs: maxfield, class, filter (the imagine filter for the link map).
+#}
+{% set previews = previewImages(maxfield) %}
+{% if previews %}
+    <img src="{{ asset(previews.light) }}" alt="Preview of {{ maxfield.name }}" class="{{ class }} preview-light" loading="lazy">
+    <img src="{{ asset(previews.dark) }}" alt="Preview of {{ maxfield.name }}" class="{{ class }} preview-dark" loading="lazy">
+{% else %}
+    <img src="{{ previewImage(maxfield) | imagine_filter(filter) }}" alt="Preview of {{ maxfield.name }}" class="{{ class }}" loading="lazy">
+{% endif %}

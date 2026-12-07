@@ -9,7 +9,6 @@ use App\Factory\MaxfieldFactory;
 use App\Factory\UserFactory;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\HttpFoundation\Request;
-use UnexpectedValueException;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -17,80 +16,6 @@ final class MaxFieldsControllerTest extends WebTestCase
 {
     use ResetDatabase;
     use Factories;
-
-    public function testIndexRedirectsForAnonymousUser(): void
-    {
-        $client = self::createClient();
-        $client->request(Request::METHOD_GET, '/maxfield/list');
-
-        self::assertResponseRedirects();
-    }
-
-    public function testIndexRendersForAuthenticatedUser(): void
-    {
-        $client = self::createClient();
-        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
-        $client->loginUser($user);
-
-        $client->request(Request::METHOD_GET, '/maxfield/list');
-
-        self::assertResponseIsSuccessful();
-    }
-
-    public function testIndexWithListLgPartial(): void
-    {
-        $client = self::createClient();
-        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
-        $client->loginUser($user);
-
-        $client->request(Request::METHOD_GET, '/maxfield/list', ['partial' => 'list_lg']);
-
-        self::assertResponseIsSuccessful();
-    }
-
-    public function testIndexWithListSmPartial(): void
-    {
-        $client = self::createClient();
-        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
-        $client->loginUser($user);
-
-        $client->request(Request::METHOD_GET, '/maxfield/list', ['partial' => 'list_sm']);
-
-        self::assertResponseIsSuccessful();
-    }
-
-    public function testIndexWithInvalidPartialThrows(): void
-    {
-        $client = self::createClient();
-        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
-        $client->loginUser($user);
-        $client->catchExceptions(false);
-
-        $this->expectException(UnexpectedValueException::class);
-        $client->request(Request::METHOD_GET, '/maxfield/list', ['partial' => 'invalid']);
-    }
-
-    public function testCheckRequiresAdmin(): void
-    {
-        $client = self::createClient();
-        $user = UserFactory::createOne();
-        $client->loginUser($user);
-
-        $client->request(Request::METHOD_GET, '/maxfield/check');
-
-        self::assertResponseStatusCodeSame(403);
-    }
-
-    public function testCheckRendersForAdmin(): void
-    {
-        $client = self::createClient();
-        $admin = UserFactory::createOne(['role' => UserRole::ADMIN]);
-        $client->loginUser($admin);
-
-        $client->request(Request::METHOD_GET, '/maxfield/check');
-
-        self::assertResponseIsSuccessful();
-    }
 
     public function testStatusReturnsJsonForAuthenticatedUser(): void
     {
@@ -294,7 +219,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $form = $crawler->filter('form')->form();
         $client->submit($form, ['maxfield_form[name]' => 'Updated Name']);
 
-        self::assertResponseRedirects('/maxfield/list');
+        self::assertResponseRedirects('/');
     }
 
     public function testEditWithPartialRendersFormPartial(): void
@@ -319,10 +244,10 @@ final class MaxFieldsControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_GET,
             '/maxfield/delete/'.$maxfield->getId(),
-            server: ['HTTP_REFERER' => 'http://localhost/maxfield/list'],
+            server: ['HTTP_REFERER' => 'http://localhost/maxfield/plan'],
         );
 
-        self::assertResponseRedirects('/maxfield/list');
+        self::assertResponseRedirects('/maxfield/plan');
     }
 
     public function testSubmitUserDataWithFarmDone(): void
@@ -377,37 +302,17 @@ final class MaxFieldsControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    public function testCheckWithDbMaxfieldLoopExecutes(): void
+    public function testRerunFormRendersForAgent(): void
     {
         $client = self::createClient();
-        $admin = UserFactory::createOne(['role' => UserRole::ADMIN]);
-        MaxfieldFactory::createOne(['path' => 'nonexistent-path-xyz']);
-        $client->loginUser($admin);
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => 'nonexistent-path']);
+        $client->loginUser($user);
 
-        $client->request(Request::METHOD_GET, '/maxfield/check');
+        $client->request(Request::METHOD_GET, '/maxfield/rerun-form/'.$maxfield->getId());
 
         self::assertResponseIsSuccessful();
-    }
-
-    public function testCheckWithMatchingFilesystemDirUnsets(): void
-    {
-        $testPath = 'test-check-coverage-dir';
-        $dir = dirname(__DIR__, 2).'/public/maxfields/'.$testPath;
-        @mkdir($dir, 0o777, true);
-
-        try {
-            $client = self::createClient();
-            $admin = UserFactory::createOne(['role' => UserRole::ADMIN]);
-            MaxfieldFactory::createOne(['path' => $testPath]);
-            $client->loginUser($admin);
-
-            $client->request(Request::METHOD_GET, '/maxfield/check');
-
-            self::assertResponseIsSuccessful();
-        } finally {
-            if (is_dir($dir)) {
-                rmdir($dir);
-            }
-        }
+        self::assertSelectorExists('form[action="/maxfield/generate-variant/'.$maxfield->getId().'"]');
+        self::assertInputValueSame('playersNum', '1');
     }
 }

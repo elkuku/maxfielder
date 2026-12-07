@@ -10,12 +10,12 @@ use App\Enum\MapBoxStylesEnum;
 use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Form\MaxfieldFormType;
-use App\Repository\MaxfieldRepository;
 use App\Repository\WaypointRepository;
 use App\Service\IngressHelper;
 use App\Service\MaxFieldGenerator;
 use App\Service\MaxFieldHelper;
 use App\Service\MobileExportBuilder;
+use App\Service\PreviewImageBuilder;
 use App\Settings\UserSettings;
 use App\Type\MaxfieldCreateType;
 use App\Type\MaxfieldOptions;
@@ -24,8 +24,6 @@ use App\Type\UserDataType;
 use Doctrine\ORM\EntityManagerInterface;
 use Elkuku\MaxfieldParser\JsonHelper;
 use Exception;
-use Pagerfanta\Doctrine\ORM\QueryAdapter;
-use Pagerfanta\Pagerfanta;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Filesystem\Exception\IOException;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -37,84 +35,20 @@ use Symfony\Component\HttpKernel\Profiler\Profiler;
 use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
-use UnexpectedValueException;
+use Throwable;
 
 #[IsGranted('ROLE_AGENT')]
 class MaxFieldsController extends BaseController
 {
     public function __construct(
-        private readonly MaxfieldRepository $maxfieldRepository,
         private readonly MaxFieldHelper $maxFieldHelper,
         private readonly IngressHelper $ingressHelper,
         private readonly WaypointRepository $repository,
         private readonly MaxFieldGenerator $maxFieldGenerator,
         private readonly RouterInterface $router,
-        private readonly EntityManagerInterface $entityManager
+        private readonly EntityManagerInterface $entityManager,
+        private readonly PreviewImageBuilder $previewImageBuilder,
     ) {
-    }
-
-    #[Route(path: 'maxfield/list', name: 'maxfields', methods: ['GET'])]
-    public function index(Request $request): Response
-    {
-        $page = $request->query->getInt('page', 1);
-        $pagerfanta = Pagerfanta::createForCurrentPageWithMaxPerPage(
-            new QueryAdapter($this->maxfieldRepository->createQueryBuilderSearch()),
-            $page,
-            20
-        );
-
-        $template = 'index';
-
-        $partial = $request->query->get('partial');
-
-        if ($partial) {
-            if (in_array(
-                $partial,
-                ['list_lg', 'list_sm'],
-                true
-            )
-            ) {
-                $template = '_'.$partial;
-            } else {
-                throw new UnexpectedValueException('Invalid partial');
-            }
-        }
-
-        return $this->render(
-            sprintf('maxfield/%s.html.twig', $template),
-            [
-                'favourites' => $this->getUser()?->getFavourites(),
-                'pagerfanta' => $pagerfanta,
-                'page' => $page,
-            ]
-        );
-    }
-
-    #[Route(path: 'maxfield/check', name: 'maxfields_check', methods: ['GET'])]
-    #[IsGranted('ROLE_ADMIN')]
-    public function check(): Response
-    {
-        $maxfieldFiles = $this->maxFieldHelper->getList();
-        $dbMaxfields = $this->maxfieldRepository->findAll();
-        $maxfields = [];
-        foreach ($dbMaxfields as $maxfield) {
-            $maxfieldStatus = new MaxfieldStatus($this->maxFieldHelper)
-                ->fromMaxfield($maxfield);
-            $maxfields[] = $maxfieldStatus;
-
-            $index = array_search($maxfieldStatus->getPath(), $maxfieldFiles, true);
-            if (false !== $index) {
-                unset($maxfieldFiles[$index]);
-            }
-        }
-
-        return $this->render(
-            'maxfield/check.html.twig',
-            [
-                'maxfields' => $maxfields,
-                'maxfieldFiles' => $maxfieldFiles,
-            ]
-        );
     }
 
     #[Route(path: 'maxfield/show/{path:maxfield}', name: 'max_fields_result', methods: ['GET'])]
@@ -125,7 +59,6 @@ class MaxFieldsController extends BaseController
         $waypointIdMap = $this->maxFieldHelper->getWaypointsIdMap($path);
 
         $savedOptions = $this->maxFieldGenerator->readOptions($path);
-        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
 
         return $this->render(
             'maxfield/result.html.twig',
@@ -133,10 +66,7 @@ class MaxFieldsController extends BaseController
                 'maxfield' => $maxfield,
                 'info' => $info,
                 'savedOptions' => $savedOptions,
-                'runOptions' => $savedOptions ?? new MaxfieldOptions(
-                    playersNum: max(1, count($info->agentsInfo)),
-                    engine: $userSettings->maxfieldEngine,
-                ),
+                'runOptions' => $savedOptions ?? $this->getDefaultRunOptions(count($info->agentsInfo)),
                 'engines' => MaxfieldEngineEnum::cases(),
                 'steps' => $this->maxFieldHelper->getFrameSteps($path, $info),
                 'waypointIdMap' => $waypointIdMap,
@@ -336,6 +266,38 @@ class MaxFieldsController extends BaseController
         );
     }
 
+    /**
+     * The header and form of the re-run modal, for the home page.
+     */
+    #[Route(path: 'maxfield/rerun-form/{id}', name: 'maxfield_rerun_form', methods: ['GET'])]
+    public function rerunForm(Maxfield $maxfield): Response
+    {
+        $path = $maxfield->getPath() ?? '';
+        $savedOptions = $this->maxFieldGenerator->readOptions($path);
+        $runOptions = $savedOptions;
+
+        if (!$runOptions instanceof MaxfieldOptions) {
+            // Older plans have no saved options: take the agent count from the output, as the result page does.
+            try {
+                $agentCount = count($this->maxFieldHelper->getMaxField($path)->agentsInfo);
+            } catch (Throwable) {
+                $agentCount = 1;
+            }
+
+            $runOptions = $this->getDefaultRunOptions($agentCount);
+        }
+
+        return $this->render(
+            'maxfield/_rerun_modal_content.html.twig',
+            [
+                'maxfield' => $maxfield,
+                'savedOptions' => $savedOptions,
+                'runOptions' => $runOptions,
+                'engines' => MaxfieldEngineEnum::cases(),
+            ]
+        );
+    }
+
     #[Route(path: 'maxfield/generate-variant/{id}', name: 'maxfield_generate_variant', methods: ['POST'])]
     public function generateVariant(
         Maxfield $maxfield,
@@ -429,7 +391,7 @@ class MaxFieldsController extends BaseController
             $this->entityManager->flush();
             $this->addFlash('success', 'Maxfield updated!');
 
-            return $this->redirectToRoute('maxfields');
+            return $this->redirectToRoute('default');
         }
 
         $template = $request->query->get('partial') ? '_form' : 'edit';
@@ -470,7 +432,7 @@ class MaxFieldsController extends BaseController
 
         $referer = $this->getInternalReferer($request, $this->router);
 
-        return $this->redirectToRoute($referer ?: 'maxfields');
+        return $this->redirectToRoute($referer ?: 'default');
     }
 
     #[Route(path: 'maxfield/delete-files/{item}', name: 'maxfield_delete_files', methods: ['GET'])]
@@ -488,7 +450,7 @@ class MaxFieldsController extends BaseController
             $this->addFlash('warning', $ioException->getMessage());
         }
 
-        return $this->redirectToRoute('maxfields');
+        return $this->redirectToRoute('default');
     }
 
     #[Route(path: 'maxfield/status/{id}', name: 'maxfield_status', methods: ['GET'])]
@@ -498,6 +460,10 @@ class MaxFieldsController extends BaseController
             ->fromMaxfield($maxfield);
 
         $status = $maxfieldStatus->getStatus();
+
+        if ('finished' === $status) {
+            $this->previewImageBuilder->buildIfMissing($maxfield->getPath() ?? '');
+        }
 
         if ('finished' === $status && null === $maxfield->getPlanResults()) {
             $logContent = $this->maxFieldHelper->getLog($maxfield->getPath() ?? '');
@@ -614,5 +580,15 @@ class MaxFieldsController extends BaseController
         $html = $exportBuilder->stripDebugToolbar($html);
 
         return new Response($html, Response::HTTP_OK, ['Content-Type' => 'text/html; charset=UTF-8']);
+    }
+
+    private function getDefaultRunOptions(int $agentCount): MaxfieldOptions
+    {
+        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+
+        return new MaxfieldOptions(
+            playersNum: max(1, $agentCount),
+            engine: $userSettings->maxfieldEngine,
+        );
     }
 }

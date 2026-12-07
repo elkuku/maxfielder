@@ -483,73 +483,7 @@
     <div class="modal fade" id="variantModal" tabindex="-1" aria-labelledby="variantModalLabel" aria-hidden="true">
         <div class="modal-dialog">
             <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="variantModalLabel"><i class="bi-arrow-repeat"></i> Re-run maxfield</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form method="POST" action="{{ path('maxfield_generate_variant', {'id': maxfield.id}) }}" target="_blank">
-                    <div class="modal-body">
-                        <p class="small text-muted">
-                            {% if savedOptions %}
-                                Filled in with the options this maxfield was made with.
-                            {% else %}
-                                No saved options for this maxfield, these are the defaults.
-                            {% endif %}
-                            The result is a new maxfield "{{ maxfield.name }} -vN"; this one stays as it is.
-                            Maxfield picks its fields at random, so even the same options give a new plan.
-                        </p>
-                        <div class="row mb-2">
-                            <label for="rerun_players_num" class="col-sm-5 col-form-label">Agents</label>
-                            <div class="col-sm-7">
-                                <input type="number" class="form-control" id="rerun_players_num" name="playersNum"
-                                       value="{{ runOptions.playersNum }}" min="1" max="10" required>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <label for="rerun_engine" class="col-sm-5 col-form-label">Engine</label>
-                            <div class="col-sm-7">
-                                <select class="form-select" id="rerun_engine" name="engine" onchange="rerunEngineChanged(this)">
-                                    {% for engine in engines %}
-                                        <option value="{{ engine.value }}"{% if engine == runOptions.engine %} selected{% endif %}>{{ engine.name }}</option>
-                                    {% endfor %}
-                                </select>
-                            </div>
-                        </div>
-                        <div class="row mb-2">
-                            <label for="rerun_field_iterations" class="col-sm-5 col-form-label">
-                                Field plans to try
-                            </label>
-                            <div class="col-sm-7">
-                                <input type="number" class="form-control" id="rerun_field_iterations" name="fieldIterations"
-                                       value="{{ runOptions.fieldIterations }}" min="1" max="1000" required>
-                            </div>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rerun_walk_less" name="walkLess" data-python-only{% if runOptions.engine.value == 'php' %} disabled{% elseif runOptions.walkLess %} checked{% endif %}>
-                            <label class="form-check-label" for="rerun_walk_less">
-                                Walk less <small class="text-muted">(Python/Docker; some portals need more keys, slower)</small>
-                            </label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rerun_skip_plots" name="skipPlots"{% if runOptions.skipPlots %} checked{% endif %}>
-                            <label class="form-check-label" for="rerun_skip_plots">Skip plots</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rerun_skip_step_plots" name="skipStepPlots"{% if runOptions.skipStepPlots %} checked{% endif %}>
-                            <label class="form-check-label" for="rerun_skip_step_plots">Skip step plots</label>
-                        </div>
-                        <div class="form-check">
-                            <input class="form-check-input" type="checkbox" id="rerun_skip_map_background" name="skipMapBackground" data-python-only{% if runOptions.engine.value == 'php' %} disabled{% elseif runOptions.skipMapBackground %} checked{% endif %}>
-                            <label class="form-check-label" for="rerun_skip_map_background">
-                                Skip map background <small class="text-muted">(Python/Docker)</small>
-                            </label>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-warning">Run</button>
-                    </div>
-                </form>
+                {{ include('maxfield/_rerun_modal_content.html.twig') }}
             </div>
         </div>
     </div>
@@ -590,16 +524,6 @@
     </script>
 
     <script>
-    // Walk less and skip map background only work with the Python and Docker engines
-    function rerunEngineChanged(select) {
-        document.querySelectorAll('#variantModal [data-python-only]').forEach(function (input) {
-            input.disabled = select.value === 'php';
-            if (input.disabled) {
-                input.checked = false;
-            }
-        });
-    }
-
     // Close variant modal after form submit
     document.querySelector('#variantModal form')?.addEventListener('submit', function() {
         const modalEl = document.getElementById('variantModal');

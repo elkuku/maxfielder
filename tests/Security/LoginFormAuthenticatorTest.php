@@ -67,7 +67,7 @@ final class LoginFormAuthenticatorTest extends WebTestCase
         UserFactory::createOne(['identifier' => 'agent42']);
 
         // Visit a protected page first to set the target path
-        $client->request(Request::METHOD_GET, '/maxfield/list');
+        $client->request(Request::METHOD_GET, '/maxfield/plan');
         self::assertResponseRedirects();
 
         $client->request(Request::METHOD_POST, '/login', [
@@ -75,6 +75,6 @@ final class LoginFormAuthenticatorTest extends WebTestCase
         ]);
 
         // Should redirect to the originally requested page
-        self::assertResponseRedirects('/maxfield/list');
+        self::assertResponseRedirects('/maxfield/plan');
     }
 }

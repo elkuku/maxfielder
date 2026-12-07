@@ -1,64 +1,70 @@
-{% for row in maxfields|batch(4) %}
-    <div class="row">
-        {% for maxfield in row %}
-            <div class="col-md-3 border border-info">
-                <div class="d-grid gap-2">
-                    <a class="btn btn-outline-success"
-                       href="{{ path('maxfield_play', {'path': maxfield.path}) }}">
-                        {{ maxfield.name }}
-                    </a>
-                </div>
-                <div class="row">
-                    <div class="col-1">
-                        {% if maxfield.owner == app.user %}
-                            <i class="bi bi-star-fill text-warning" title="This maxfield was created by YOU"></i>
-                        {% endif %}
-                        <span>{{ waypointCount(maxfield) }}</span>
-                    </div>
-                    <div class="col-9 text-center">
+{% if maxfields %}
+    <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 row-cols-xxl-5 g-2">
+        {% for maxfield in maxfields %}
+            <div class="col">
+                <div class="card h-100 maxfield-card flex-row">
+                    <div class="position-relative flex-shrink-0">
                         <a href="{{ path('maxfield_play', {'path': maxfield.path}) }}">
-                            <img src="{{ previewImage(maxfield) | imagine_filter('squared_thumbnail') }}"
-                                 alt="Preview"
-                                 class="img-fluid"
-                            >
+                            {{ include('default/_preview_image.html.twig', {class: 'maxfield-thumb rounded-start', filter: 'squared_thumbnail'}) }}
                         </a>
+                        <div class="position-absolute top-0 start-0 m-1">
+                            {{ include('default/_status_badge.html.twig', {status: statuses[maxfield.id]|default('finished')}) }}
+                        </div>
                     </div>
-                    <div class="col-2">
-                        <div class="btn-group-vertical">
-                        <button class="btn btn-outline-danger"
-                                data-action="like#toggle"
-                                data-like-url-param="{{ path('maxfield_toggle_favourite', {'id': maxfield.id}) }}"
-                                title="Like"
+                    <div class="d-flex flex-column flex-grow-1 min-w-0 p-2">
+                        <a class="d-block text-truncate small fw-semibold text-decoration-none"
+                           href="{{ path('maxfield_play', {'path': maxfield.path}) }}"
+                           title="{{ maxfield.name }}"
                         >
-                            <i class="bi bi-heart{% if maxfield in favourites %}-fill{% endif %}"></i>
-                        </button>
+                            {% if maxfield.owner == app.user %}
+                                <i class="bi bi-star-fill text-warning" title="This maxfield was created by YOU"></i>
+                            {% endif %}
+                            {{ maxfield.name }}
+                        </a>
+                        <span class="small text-body-secondary" title="Portals">
+                            <i class="bi bi-geo-alt-fill"></i> {{ waypointCount(maxfield) }} portals
+                        </span>
+                        <div class="btn-group btn-group-sm d-flex mt-auto">
+                            <button class="btn btn-outline-danger"
+                                    data-action="like#toggle"
+                                    data-like-url-param="{{ path('maxfield_toggle_favourite', {'id': maxfield.id}) }}"
+                                    title="Like"
+                            >
+                                <i class="bi bi-heart{% if maxfield in favourites %}-fill{% endif %}"></i>
+                            </button>
                             <a class="btn btn-outline-info"
                                title="View"
                                href="{{ path('max_fields_result', {'path': maxfield.path}) }}">
                                 <i class="bi bi-eye-fill"></i>
                             </a>
+                            <button class="btn btn-outline-warning"
+                                    title="Re-run with the same or other options"
+                                    data-action="rerun#open"
+                                    data-rerun-url-param="{{ path('maxfield_rerun_form', {'id': maxfield.id}) }}"
+                            >
+                                <i class="bi bi-arrow-repeat"></i>
+                            </button>
                             <a class="btn btn-outline-info"
                                title="Status"
                                href="{{ path('maxfield_view_status', {'id': maxfield.id}) }}">
                                 <i class="bi bi-body-text"></i>
                             </a>
-
                             {% if is_granted('modify', maxfield) %}
-                            <button class="btn btn-outline-primary"
-                                    title="Edit"
-                                    {{ stimulus_action('modal-form', 'openModal', null, {url: path('maxfield_edit', {'id': maxfield.id}) } ) }}
-                            >
-                                <i class="bi bi-pencil-fill"></i>
-                            </button>
-                            <button class="btn btn-outline-danger"
-                               title="Delete"
-                               data-action="submit-confirm#onSubmit"
-                               data-submit-confirm-url-param="{{ path('max_fields_delete', {'id': maxfield.id}) }}"
-                            >
-                                <i class="bi bi-trash"></i>
-                            </button>
-                        {% endif %}
-                    </div>
+                                <button class="btn btn-outline-primary"
+                                        title="Edit"
+                                        {{ stimulus_action('modal-form', 'openModal', null, {url: path('maxfield_edit', {'id': maxfield.id}) } ) }}
+                                >
+                                    <i class="bi bi-pencil-fill"></i>
+                                </button>
+                                <button class="btn btn-outline-danger"
+                                        title="Delete"
+                                        data-action="submit-confirm#onSubmit"
+                                        data-submit-confirm-url-param="{{ path('max_fields_delete', {'id': maxfield.id}) }}"
+                                >
+                                    <i class="bi bi-trash"></i>
+                                </button>
+                            {% endif %}
+                        </div>
                     </div>
                 </div>
             </div>
@@ -71,10 +77,8 @@
         </div>
     {% else %}
         <div class="alert alert-primary">
-            You don't have any maxfields yet. <code>:(</code><br>
-            You may
-            <a href="{{ path('app_maxfields_plan') }}">Create your first maxfield</a>
-            or <a href="{{ path('maxfields') }}">Play a maxfield from another user ;)</a>
+            There are no maxfields yet. <code>:(</code><br>
+            <a href="{{ path('app_maxfields_plan') }}">Create the first maxfield</a>
         </div>
     {% endif %}
-{% endfor %}
+{% endif %}

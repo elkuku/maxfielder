@@ -13,9 +13,10 @@
             <div data-reload-content-target="content">
                 {{ include('default/_favourites.html.twig') }}
             </div>
-            {{ include('_/_searchbox.html.twig') }}
+            <div class="mb-2">{{ include('_/_searchbox.html.twig') }}</div>
             <div {{ stimulus_controller('like')|
-            stimulus_controller('modal-form') }}
+            stimulus_controller('modal-form')|
+            stimulus_controller('rerun') }}
                     data-action="modal-form:closed->reload-content#refreshContent modal-form:closed->reload-content#refreshContent2"
             >
                 <div {{ stimulus_controller('submit-confirm', {
@@ -34,9 +35,41 @@
                     modalTitle: 'Edit Maxfield',
                 }) }}
 
+                {# Re-run modal; its content is loaded for the chosen maxfield. #}
+                <div class="modal fade" tabindex="-1" aria-labelledby="variantModalLabel" aria-hidden="true"
+                     data-rerun-target="modal">
+                    <div class="modal-dialog">
+                        <div class="modal-content"
+                             data-rerun-target="content"
+                             data-action="submit->rerun#submitted"
+                        ></div>
+                    </div>
+                </div>
+
             </div>
         </div>
         <hr>
+        {% if unregisteredFolders %}
+            <div class="card border-warning mb-3">
+                <div class="card-header text-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    Folders without a maxfield in the database
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for folder in unregisteredFolders %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <code>{{ folder }}</code>
+                            <a class="btn btn-sm btn-outline-danger"
+                               href="{{ path('maxfield_delete_files', {'item': folder}) }}"
+                               onclick="return confirm('Delete the folder {{ folder|e('js') }}?')"
+                            >
+                                <i class="bi bi-trash"></i> Delete
+                            </a>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
     {% else %}
         <h4 class="alert alert-warning">
             Welcome {{ app.user.identifier }}.<br>

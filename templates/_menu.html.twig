@@ -14,12 +14,10 @@
                 {% if is_granted('ROLE_AGENT') %}
                     <a class="nav-link" href="{{ path('app_maxfields_plan') }}">Plan</a>
                     <a class="nav-link" href="{{ path('app_maxfields_plan2') }}">Plan2</a>
-                    <a class="nav-link" href="{{ path('maxfields') }}">Play</a>
                 {% endif %}
                 {% if is_granted('ROLE_ADMIN') %}
                     <a class="nav-link" href="{{ path('map-edit') }}">Edit</a>
                     <a class="nav-link" href="{{ path('import') }}">Import</a>
-                    <a class="nav-link" href="{{ path('maxfields_check') }}">Check</a>
                     <a class="nav-link" href="{{ path('admin') }}">DB</a>
                     <a class="nav-link" href="{{ path('kuku_sf_system_about') }}">About</a>
                     <a class="nav-link" href="{{ path('kuku_sf_system_logview') }}">Logview</a>
