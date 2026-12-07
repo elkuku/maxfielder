@@ -276,3 +276,4 @@
 "Copy or download the key export of the IITC plugin {kinventory}, or copy the JSON of {kexport}, and load it here.": "Copia o descarga la exportación de llaves del plugin de IITC {kinventory}, o copia el JSON de {kexport}, y cárgala aquí."
 "Paste": "Pegar"
 "Open {name} on the IITC community plugins page": "Abrir {name} en la página de plugins de la comunidad de IITC"
+"Zoom level": "Nivel de zoom"

@@ -18,6 +18,20 @@ html, body, #map {
     padding: 0 5px;
 }
 
+/* Small zoom level display for debugging, top right. */
+#zoom-level {
+    position: absolute;
+    right: 8px;
+    top: 8px;
+    z-index: 2;
+    padding: 1px 6px;
+    border-radius: 4px;
+    background: rgba(0, 0, 0, 0.55);
+    color: #fff;
+    font: 11px/1.4 monospace;
+    pointer-events: none;
+}
+
 #controls-container {
     padding: 5px;
 }
