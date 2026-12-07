@@ -15,7 +15,7 @@ const CLUSTER_MAX_ZOOM = 13
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
-    static targets = ['counter', 'zoomLevel', 'modal', 'modalStatus', 'modalControls', 'modalPoints']
+    static targets = ['counter', 'modal', 'modalStatus', 'modalControls', 'modalPoints']
     static values = {
         lat: Number,
         lon: Number,
@@ -70,9 +70,6 @@ export default class extends Controller {
         })
 
         this.map.on('moveend', () => this.loadMarkers())
-
-        this.map.on('zoom', () => this.showZoomLevel())
-        this.showZoomLevel()
 
         this.map.on('click', 'clusters', (e) => {
             const features = this.map.queryRenderedFeatures(e.point, { layers: ['clusters'] })
@@ -190,17 +187,6 @@ export default class extends Controller {
     /* -----------------------------
      * Map source & layers
      * ----------------------------- */
-
-    showZoomLevel() {
-        if (!this.hasZoomLevelTarget) {
-            return
-        }
-
-        const zoom = this.map.getZoom()
-        const clustered = zoom < CLUSTER_MAX_ZOOM + 1
-
-        this.zoomLevelTarget.textContent = `z ${zoom.toFixed(1)}` + (clustered ? ` · ${t('clustered')}` : '')
-    }
 
     initSource() {
         this.map.addSource('waypoints', {
