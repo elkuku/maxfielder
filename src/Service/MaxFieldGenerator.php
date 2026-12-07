@@ -6,6 +6,7 @@ namespace App\Service;
 
 use App\Entity\Waypoint;
 use App\Enum\MaxfieldEngineEnum;
+use App\Type\MaxfieldOptions;
 use DirectoryIterator;
 use RuntimeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
@@ -17,12 +18,6 @@ use Symfony\Component\Process\Process;
  */
 class MaxFieldGenerator
 {
-    /**
-     * Random field plans maxfield 4 tries before keeping the one with the
-     * shortest walk. 10 left plans with far longer walks than needed.
-     */
-    private const int FIELD_ITERATIONS = 100;
-
     protected string $rootDir = '';
 
     public function __construct(
@@ -41,17 +36,13 @@ class MaxFieldGenerator
     }
 
     /**
-     * @param array<string, bool>                             $options
      * @param list<array{int, int|null, string|null, string}> $wayPointMap
      */
     public function generate(
         string $projectName,
         string $wayPointList,
         array $wayPointMap,
-        int $playersNum,
-        array $options,
-        MaxfieldEngineEnum $engine = MaxfieldEngineEnum::php,
-        string $dockerContainer = '',
+        MaxfieldOptions $options,
     ): void {
         $fileSystem = new Filesystem();
 
@@ -72,7 +63,50 @@ class MaxFieldGenerator
 
         fclose($fp);
 
-        $command = $this->buildCommand($projectRoot, $fileName, $playersNum, $options, $engine, $dockerContainer);
+        $this->run($projectRoot, $options);
+    }
+
+    /**
+     * The options a maxfield was planned with: from options.json, or a best
+     * guess from command.txt for older plans. Null if there is neither.
+     */
+    public function readOptions(string $item): ?MaxfieldOptions
+    {
+        $projectRoot = $this->rootDir.'/'.$item;
+
+        $json = @file_get_contents($projectRoot.'/'.MaxfieldOptions::FILE_NAME);
+        if (false !== $json) {
+            $data = json_decode($json, true);
+            if (is_array($data)) {
+                return MaxfieldOptions::fromArray($data);
+            }
+        }
+
+        $command = @file_get_contents($projectRoot.'/command.txt');
+        if (false !== $command) {
+            return MaxfieldOptions::fromCommand($command);
+        }
+
+        return null;
+    }
+
+    /**
+     * Save the options next to the plan output, then start maxfield.
+     */
+    private function run(string $projectRoot, MaxfieldOptions $options, ?string $rerunOf = null): void
+    {
+        $fileSystem = new Filesystem();
+
+        $data = $options->toArray() + [
+            'created' => date(DATE_ATOM),
+            'rerun_of' => $rerunOf,
+        ];
+        $fileSystem->dumpFile(
+            $projectRoot.'/'.MaxfieldOptions::FILE_NAME,
+            json_encode($data, JSON_PRETTY_PRINT | JSON_UNESCAPED_SLASHES | JSON_THROW_ON_ERROR)."\n",
+        );
+
+        $command = $this->buildCommand($projectRoot, $projectRoot.'/portals.txt', $options);
 
         $fileSystem->dumpFile($projectRoot.'/command.txt', implode(' ', $command));
 
@@ -84,19 +118,16 @@ class MaxFieldGenerator
     }
 
     /**
-     * @param array<string, bool> $options
-     *
      * @return list<string>
      */
     private function buildCommand(
         string $projectRoot,
         string $fileName,
-        int $playersNum,
-        array $options,
-        MaxfieldEngineEnum $engine = MaxfieldEngineEnum::php,
-        string $dockerContainer = '',
+        MaxfieldOptions $options,
     ): array {
-        if (MaxfieldEngineEnum::php === $engine) {
+        $playersNum = $options->playersNum;
+
+        if (MaxfieldEngineEnum::php === $options->engine) {
             $command = [
                 $this->phpBinary, $this->projectDir.'/bin/console',
                 'maxfield:plan', $fileName,
@@ -106,18 +137,18 @@ class MaxFieldGenerator
                 '-v',
             ];
 
-            if ($options['skip_plots'] ?? false) {
+            if ($options->skipPlots) {
                 $command[] = '--skip-plots';
             }
 
-            if ($options['skip_step_plots'] ?? false) {
+            if ($options->skipStepPlots) {
                 $command[] = '--skip-step-plots';
             }
 
             return $this->wrapCommand($command, $projectRoot);
         }
 
-        $command = $this->buildExternalCommand($projectRoot, $fileName, $playersNum, $options, $engine, $dockerContainer);
+        $command = $this->buildExternalCommand($projectRoot, $fileName, $options);
 
         return $this->wrapCommand($command, $projectRoot);
     }
@@ -147,29 +178,27 @@ class MaxFieldGenerator
     }
 
     /**
-     * @param array<string, bool> $options
-     *
      * @return list<string>
      */
     private function buildExternalCommand(
         string $projectRoot,
         string $fileName,
-        int $playersNum,
-        array $options,
-        MaxfieldEngineEnum $engine = MaxfieldEngineEnum::python,
-        string $dockerContainer = '',
+        MaxfieldOptions $options,
     ): array {
-        if (MaxfieldEngineEnum::docker === $engine) {
+        $playersNum = $options->playersNum;
+        $iterations = (string) $options->fieldIterations;
+
+        if (MaxfieldEngineEnum::docker === $options->engine) {
             $command = [
                 'docker', 'run',
                 '-v', $projectRoot.':/app/share',
-                '-t', $dockerContainer,
+                '-t', $options->dockerContainer,
                 '/app/share/portals.txt',
                 '--outdir', '/app/share',
                 '--num_agents', (string) $playersNum,
                 '--output_csv',
                 '--num_cpus', '0',
-                '--num_field_iterations', (string) self::FIELD_ITERATIONS,
+                '--num_field_iterations', $iterations,
                 '--max_route_solutions', '10',
             ];
         } elseif ($this->maxfieldVersion < 4) {
@@ -186,7 +215,7 @@ class MaxFieldGenerator
                 '--num_agents', (string) $playersNum,
                 '--output_csv',
                 '--num_cpus', '0',
-                '--num_field_iterations', (string) self::FIELD_ITERATIONS,
+                '--num_field_iterations', $iterations,
                 '--max_route_solutions', '10',
             ];
         }
@@ -195,18 +224,17 @@ class MaxFieldGenerator
     }
 
     /**
-     * @param list<string>        $command
-     * @param array<string, bool> $options
+     * @param list<string> $command
      *
      * @return list<string>
      */
-    private function appendCommandOptions(array $command, array $options): array
+    private function appendCommandOptions(array $command, MaxfieldOptions $options): array
     {
-        if ($options['skip_plots']) {
+        if ($options->skipPlots) {
             $command[] = '--skip_plots';
         }
 
-        if ($options['skip_step_plots']) {
+        if ($options->skipStepPlots) {
             $command[] = '--skip_step_plots';
         }
 
@@ -220,12 +248,12 @@ class MaxFieldGenerator
 
         // Optimize harder for a short walk (more keys at some portals).
         // Needs maxfield from the fork (Dec 2026 or newer).
-        if (($options['walk_less'] ?? false) && $this->maxfieldVersion >= 4) {
+        if ($options->walkLess && $this->maxfieldVersion >= 4) {
             $command[] = '--walk_less';
         }
 
         // The legacy (< 4) CLI has no map background at all
-        if (($options['skip_map_background'] ?? false) && $this->maxfieldVersion >= 4) {
+        if ($options->skipMapBackground && $this->maxfieldVersion >= 4) {
             $command[] = '--skip_map_background';
         }
 
@@ -323,16 +351,14 @@ class MaxFieldGenerator
     }
 
     /**
-     * Generate a variant of an existing maxfield by shuffling portal order.
-     *
-     * @param array<string, bool> $options
+     * Run an existing maxfield again, as a new "-vN" variant, with the same
+     * or edited options. With $shufflePortals the portal order is shuffled,
+     * which gives maxfield a different starting point.
      */
     public function generateVariant(
         string $originalProjectName,
-        int $playersNum,
-        array $options,
-        MaxfieldEngineEnum $engine = MaxfieldEngineEnum::php,
-        string $dockerContainer = '',
+        MaxfieldOptions $options,
+        bool $shufflePortals = true,
     ): string {
         $originalRoot = $this->rootDir.'/'.$originalProjectName;
 
@@ -368,16 +394,17 @@ class MaxFieldGenerator
             $mapData[] = str_getcsv($line, ',', '"', '\\');
         }
 
-        // Shuffle - create indices array and shuffle it
+        // Keep each portal next to its map line when shuffling
         $indices = range(0, count($portals) - 1);
-        shuffle($indices);
+        if ($shufflePortals) {
+            shuffle($indices);
+        }
 
-        // Rebuild portals.txt with shuffled order
-        $shuffledPortals = [];
-        $shuffledMap = [];
+        $newPortals = [];
+        $newMap = [];
         foreach ($indices as $i) {
-            $shuffledPortals[] = $portals[$i];
-            $shuffledMap[] = $mapData[$i];
+            $newPortals[] = $portals[$i];
+            $newMap[] = $mapData[$i];
         }
 
         // Generate new project name with -v{N} suffix
@@ -388,30 +415,20 @@ class MaxFieldGenerator
         $fileSystem = new Filesystem();
         $fileSystem->mkdir($newRoot);
 
-        // Write shuffled portals.txt
-        $fileSystem->dumpFile($newRoot.'/portals.txt', implode("\n", $shuffledPortals));
+        $fileSystem->dumpFile($newRoot.'/portals.txt', implode("\n", $newPortals));
 
-        // Write shuffled portals_id_map.csv
         $fp = fopen($newRoot.'/portals_id_map.csv', 'w');
         if (false === $fp) {
             throw new RuntimeException('Cannot create portals_id_map.csv in '.$newRoot);
         }
 
-        foreach ($shuffledMap as $fields) {
+        foreach ($newMap as $fields) {
             fputcsv($fp, $fields, escape: '\\');
         }
 
         fclose($fp);
 
-        // Generate the variant
-        $command = $this->buildCommand($newRoot, $newRoot.'/portals.txt', $playersNum, $options, $engine, $dockerContainer);
-        $fileSystem->dumpFile($newRoot.'/command.txt', implode(' ', $command));
-
-        $process = new Process($command);
-        // The shell only starts maxfield in the background and exits, so this
-        // returns at once. Waiting for it (instead of start()) makes sure the
-        // Process destructor can never kill the shell before maxfield started.
-        $process->run();
+        $this->run($newRoot, $options, $originalProjectName);
 
         return $newProjectName;
     }

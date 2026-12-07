@@ -8,6 +8,7 @@ use App\Entity\Maxfield;
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
 use App\Enum\MapProvidersEnum;
+use App\Enum\MaxfieldEngineEnum;
 use App\Form\MaxfieldFormType;
 use App\Repository\MaxfieldRepository;
 use App\Repository\WaypointRepository;
@@ -17,6 +18,7 @@ use App\Service\MaxFieldHelper;
 use App\Service\MobileExportBuilder;
 use App\Settings\UserSettings;
 use App\Type\MaxfieldCreateType;
+use App\Type\MaxfieldOptions;
 use App\Type\MaxfieldStatus;
 use App\Type\UserDataType;
 use Doctrine\ORM\EntityManagerInterface;
@@ -122,11 +124,20 @@ class MaxFieldsController extends BaseController
         $info = $this->maxFieldHelper->getMaxField($path);
         $waypointIdMap = $this->maxFieldHelper->getWaypointsIdMap($path);
 
+        $savedOptions = $this->maxFieldGenerator->readOptions($path);
+        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+
         return $this->render(
             'maxfield/result.html.twig',
             [
                 'maxfield' => $maxfield,
                 'info' => $info,
+                'savedOptions' => $savedOptions,
+                'runOptions' => $savedOptions ?? new MaxfieldOptions(
+                    playersNum: max(1, count($info->agentsInfo)),
+                    engine: $userSettings->maxfieldEngine,
+                ),
+                'engines' => MaxfieldEngineEnum::cases(),
                 'steps' => $this->maxFieldHelper->getFrameSteps($path, $info),
                 'waypointIdMap' => $waypointIdMap,
                 'frameExt' => $this->maxFieldHelper->getFrameExtension($path),
@@ -287,25 +298,25 @@ class MaxFieldsController extends BaseController
         $maxField = $this->maxFieldGenerator->convertWayPointsToMaxFields($wayPoints);
         $waypointMap = $this->maxFieldGenerator->getWaypointsMap($wayPoints);
 
-        $options = [
-            'skip_plots' => $maxfieldType->skipPlots,
-            'skip_step_plots' => $maxfieldType->skipStepPlots,
-            'skip_map_background' => $maxfieldType->skipMapBackground,
-            'walk_less' => $maxfieldType->walkLess,
-        ];
+        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+
+        $options = new MaxfieldOptions(
+            playersNum: $maxfieldType->getPlayersNum(),
+            engine: $userSettings->maxfieldEngine,
+            skipPlots: $maxfieldType->skipPlots,
+            skipStepPlots: $maxfieldType->skipStepPlots,
+            skipMapBackground: $maxfieldType->skipMapBackground,
+            walkLess: $maxfieldType->walkLess,
+            dockerContainer: $userSettings->dockerContainer,
+        );
 
         $projectName = $maxfieldType->getProjectName();
-
-        $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
 
         $this->maxFieldGenerator->generate(
             $projectName,
             $maxField,
             $waypointMap,
-            $maxfieldType->getPlayersNum(),
             $options,
-            $userSettings->maxfieldEngine,
-            $userSettings->dockerContainer,
         );
 
         $maxfield = new Maxfield()
@@ -329,44 +340,45 @@ class MaxFieldsController extends BaseController
         Maxfield $maxfield,
         Request $request,
     ): Response {
-        $playersNum = (int) $request->request->get('playersNum', 1);
+        $playersNum = $request->request->getInt('playersNum', 1);
+        $fieldIterations = $request->request->getInt('fieldIterations', MaxfieldOptions::DEFAULT_FIELD_ITERATIONS);
 
-        if ($playersNum < 1 || $playersNum > 10) {
-            $this->addFlash('danger', 'Número de agents inválido');
+        if ($playersNum < 1 || $playersNum > MaxfieldOptions::MAX_AGENTS) {
+            $this->addFlash('danger', 'Invalid number of agents');
+
+            return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
+        }
+
+        if ($fieldIterations < 1 || $fieldIterations > MaxfieldOptions::MAX_FIELD_ITERATIONS) {
+            $this->addFlash('danger', 'Invalid number of field plans');
 
             return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
         }
 
         $originalPath = $maxfield->getPath() ?? '';
-
-        // Read original options from command.txt if available
-        $options = [
-            'skip_plots' => false,
-            'skip_step_plots' => false,
-            'skip_map_background' => false,
-            'walk_less' => false,
-        ];
-
-        $commandFile = $this->maxFieldGenerator->getImagePath($originalPath, 'command.txt');
-        if (file_exists($commandFile)) {
-            $commandContent = file_get_contents($commandFile);
-            if (false !== $commandContent) {
-                $options['skip_plots'] = str_contains($commandContent, '--skip_plots');
-                $options['skip_step_plots'] = str_contains($commandContent, '--skip_step_plots');
-                $options['skip_map_background'] = str_contains($commandContent, '--skip_map_background');
-                $options['walk_less'] = str_contains($commandContent, '--walk_less');
-            }
-        }
-
         $userSettings = $this->getUser()?->getUserParams() ?? new UserSettings();
+
+        $engine = MaxfieldEngineEnum::tryFrom((string) $request->request->get('engine'))
+            ?? $userSettings->maxfieldEngine;
+
+        $options = new MaxfieldOptions(
+            playersNum: $playersNum,
+            engine: $engine,
+            skipPlots: $request->request->getBoolean('skipPlots'),
+            skipStepPlots: $request->request->getBoolean('skipStepPlots'),
+            skipMapBackground: $request->request->getBoolean('skipMapBackground'),
+            walkLess: $request->request->getBoolean('walkLess'),
+            fieldIterations: $fieldIterations,
+            dockerContainer: '' !== $userSettings->dockerContainer
+                ? $userSettings->dockerContainer
+                : ($this->maxFieldGenerator->readOptions($originalPath)->dockerContainer ?? ''),
+        );
 
         try {
             $newProjectName = $this->maxFieldGenerator->generateVariant(
                 $originalPath,
-                $playersNum,
                 $options,
-                $userSettings->maxfieldEngine,
-                $userSettings->dockerContainer,
+                $request->request->getBoolean('shufflePortals'),
             );
 
             // Extract the -vN suffix (e.g., "-v2", "-v3")
@@ -389,7 +401,7 @@ class MaxFieldsController extends BaseController
                 ]
             );
         } catch (Exception $exception) {
-            $this->addFlash('danger', 'Error generando variante: '.$exception->getMessage());
+            $this->addFlash('danger', 'Could not run the maxfield again: '.$exception->getMessage());
 
             return $this->redirectToRoute('max_fields_result', ['path' => $originalPath]);
         }

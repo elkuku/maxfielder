@@ -6,6 +6,7 @@ namespace App\Tests\Service;
 
 use App\Enum\MaxfieldEngineEnum;
 use App\Service\MaxFieldGenerator;
+use App\Type\MaxfieldOptions;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use Symfony\Component\Filesystem\Filesystem;
@@ -27,7 +28,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
     }
 
     /**
-     * @param array<string, bool> $options
+     * @param array<string, bool|int> $options
      *
      * @return list<string>
      */
@@ -42,7 +43,13 @@ final class MaxFieldGeneratorCommandTest extends TestCase
     ): array {
         $method = new ReflectionMethod(MaxFieldGenerator::class, 'buildCommand');
 
-        $command = $method->invoke($generator, $projectRoot, $fileName, $players, $options, $engine, $dockerContainer);
+        $runOptions = MaxfieldOptions::fromArray($options + [
+            'players_num' => $players,
+            'engine' => $engine->value,
+            'docker_container' => $dockerContainer,
+        ]);
+
+        $command = $method->invoke($generator, $projectRoot, $fileName, $runOptions);
 
         $this->assertIsList($command);
         $this->assertContainsOnlyString($command);
@@ -202,6 +209,98 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         }
     }
 
+    public function testBuildCommandUsesTheGivenFieldIterations(): void
+    {
+        $cmd = $this->buildCommand($this->makeGenerator(), '/tmp/project', '/tmp/project/portals.txt', 1, ['field_iterations' => 250]);
+
+        $this->assertStringContainsString("'--num_field_iterations' '250'", $cmd[2]);
+    }
+
+    public function testGenerateSavesTheOptions(): void
+    {
+        $gen = $this->makeGenerator();
+        $options = new MaxfieldOptions(
+            playersNum: 3,
+            engine: MaxfieldEngineEnum::docker,
+            walkLess: true,
+            fieldIterations: 50,
+            dockerContainer: 'maxfield:latest',
+        );
+
+        $gen->generate('saved-options', "Portal A; https://intel.ingress.com/intel?pll=1.0,2.0\n", [], $options);
+
+        $this->assertFileExists($this->tempDir.'/public/maxfields/saved-options/options.json');
+        $this->assertEquals($options, $gen->readOptions('saved-options'));
+    }
+
+    public function testReadOptionsFallsBackToTheCommandAndThenToNull(): void
+    {
+        $gen = $this->makeGenerator();
+        $dir = $this->tempDir.'/public/maxfields/old-plan';
+        mkdir($dir);
+
+        $this->assertNull($gen->readOptions('old-plan'));
+
+        file_put_contents($dir.'/command.txt', "sh -c '/usr/bin/maxfield' '/x/portals.txt' '--num_agents' '2' '--walk_less' '--verbose'");
+        $options = $gen->readOptions('old-plan');
+
+        $this->assertNotNull($options);
+        $this->assertSame(2, $options->playersNum);
+        $this->assertSame(MaxfieldEngineEnum::python, $options->engine);
+        $this->assertTrue($options->walkLess);
+    }
+
+    public function testGenerateVariantKeepsOrderWithoutShuffleAndRemembersTheOriginal(): void
+    {
+        $gen = $this->makeGenerator();
+        $portals = '';
+        $map = [];
+        foreach (range(0, 19) as $i) {
+            $portals .= sprintf("Portal %d; https://intel.ingress.com/intel?pll=1.%d,2.0\n", $i, $i);
+            $map[] = [$i, $i + 100, 'guid-'.$i, 'Portal '.$i];
+        }
+
+        $gen->generate('orig', $portals, $map, new MaxfieldOptions());
+
+        $name = $gen->generateVariant('orig', new MaxfieldOptions(playersNum: 2, walkLess: true), shufflePortals: false);
+
+        $this->assertSame('orig-v1', $name);
+        $root = $this->tempDir.'/public/maxfields/';
+        $this->assertSame(trim($portals), file_get_contents($root.'orig-v1/portals.txt'));
+        $this->assertSame(file_get_contents($root.'orig/portals_id_map.csv'), file_get_contents($root.'orig-v1/portals_id_map.csv'));
+
+        $saved = json_decode((string) file_get_contents($root.'orig-v1/options.json'), true);
+        $this->assertIsArray($saved);
+        $this->assertSame('orig', $saved['rerun_of']);
+        $this->assertSame(2, $saved['players_num']);
+        $this->assertTrue($saved['walk_less']);
+    }
+
+    public function testGenerateVariantShufflesPortalsAndTheirMapTogether(): void
+    {
+        $gen = $this->makeGenerator();
+        $portals = '';
+        $map = [];
+        foreach (range(0, 19) as $i) {
+            $portals .= sprintf("Portal %d; https://intel.ingress.com/intel?pll=1.%d,2.0\n", $i, $i);
+            $map[] = [$i, $i + 100, 'guid-'.$i, 'Portal '.$i];
+        }
+
+        $gen->generate('orig', $portals, $map, new MaxfieldOptions());
+        $gen->generateVariant('orig', new MaxfieldOptions());
+
+        $root = $this->tempDir.'/public/maxfields/orig-v1/';
+        $lines = explode("\n", (string) file_get_contents($root.'portals.txt'));
+        $csv = file($root.'portals_id_map.csv', FILE_IGNORE_NEW_LINES);
+        $this->assertIsArray($csv);
+        $this->assertCount(20, $lines);
+
+        foreach ($lines as $i => $line) {
+            $row = str_getcsv($csv[$i], ',', '"', '\\');
+            $this->assertStringStartsWith((string) $row[3].';', $line);
+        }
+    }
+
     public function testBuildCommandAsksForSmallPlotsAndOneFramePerLink(): void
     {
         foreach ([MaxfieldEngineEnum::python, MaxfieldEngineEnum::docker] as $engine) {
@@ -266,7 +365,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $gen = new MaxFieldGenerator($this->tempDir, $fakeExec, 4, 'https://intel.ingress.com/intel');
 
         $start = microtime(true);
-        $gen->generate('bg-run', 'portal', [], 1, $this->defaultOptions(), MaxfieldEngineEnum::python);
+        $gen->generate('bg-run', 'portal', [], new MaxfieldOptions(engine: MaxfieldEngineEnum::python));
         $this->assertLessThan(0.9, microtime(true) - $start, 'generate() must not wait for maxfield');
         unset($gen);
 
@@ -291,8 +390,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
             $projectName,
             "Portal A; https://intel.ingress.com/intel?pll=1.0,2.0\n",
             [[0, null, 'guid-a', 'Portal A']],
-            1,
-            $this->defaultOptions(),
+            new MaxfieldOptions(),
         );
 
         $this->assertFileExists($projectDir.'/portals.txt');
@@ -310,8 +408,7 @@ final class MaxFieldGeneratorCommandTest extends TestCase
             $projectName,
             "Portal A; https://intel.ingress.com/intel?pll=1.0,2.0\n",
             [[0, 42, 'guid-a', 'Portal A'], [1, 43, 'guid-b', 'Portal B']],
-            1,
-            $this->defaultOptions(),
+            new MaxfieldOptions(),
         );
 
         $csv = file_get_contents($this->tempDir.'/public/maxfields/'.$projectName.'/portals_id_map.csv');
