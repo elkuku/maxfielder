@@ -23,8 +23,8 @@
                            target="_blank"
                            onclick="return exportMobile(this, '{{ maxfield.path }}')"
                            id="btnMobile"><i class="bi-phone"></i> Mobile</a>
-                        <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#variantModal" title="Generar Variante">
-                            <i class="bi-shuffle"></i> Variante
+                        <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#variantModal" title="Run this maxfield again with the same or other options">
+                            <i class="bi-arrow-repeat"></i> Re-run
                         </button>
                         <a href="{{ path('max_fields_delete', {'id': maxfield.id}) }}" class="btn btn-outline-danger btn-sm">Delete</a>
                     </div>
@@ -39,7 +39,7 @@
                                 <li><a class="dropdown-item" href="{{ path('maxfield_export_mobile', {'path': maxfield.path}) }}" 
                                        target="_blank"
                                        onclick="return exportMobile(this, '{{ maxfield.path }}')"><i class="bi-phone"></i> Mobile</a></li>
-                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#variantModal"><i class="bi-shuffle"></i> Variante</a></li>
+                                <li><a class="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#variantModal"><i class="bi-arrow-repeat"></i> Re-run</a></li>
                                 <li><hr class="dropdown-divider"></li>
                                 <li><a class="dropdown-item text-danger" href="{{ path('max_fields_delete', {'id': maxfield.id}) }}"><i class="bi-trash"></i> Delete</a></li>
                             </ul>
@@ -350,6 +350,30 @@
                     No results stored yet.
                 </div>
             {% endif %}
+
+            {% if savedOptions %}
+                <div class="row justify-content-center">
+                    <div class="col-12 col-lg-6">
+                        <h5>Options used</h5>
+                        <table class="table table-sm table-bordered">
+                            <tbody>
+                                <tr><td>Engine</td><td>{{ savedOptions.engine.name }}{% if savedOptions.engine.value == 'docker' and savedOptions.dockerContainer %} ({{ savedOptions.dockerContainer }}){% endif %}</td></tr>
+                                <tr><td>Agents</td><td>{{ savedOptions.playersNum }}</td></tr>
+                                <tr><td>Field plans tried</td><td>{{ savedOptions.fieldIterations }}</td></tr>
+                                {% if savedOptions.engine.value != 'php' %}
+                                    <tr><td>Walk less</td><td>{{ savedOptions.walkLess ? 'yes' : 'no' }}</td></tr>
+                                    <tr><td>Skip map background</td><td>{{ savedOptions.skipMapBackground ? 'yes' : 'no' }}</td></tr>
+                                {% endif %}
+                                <tr><td>Skip plots</td><td>{{ savedOptions.skipPlots ? 'yes' : 'no' }}</td></tr>
+                                <tr><td>Skip step plots</td><td>{{ savedOptions.skipStepPlots ? 'yes' : 'no' }}</td></tr>
+                            </tbody>
+                        </table>
+                        <button type="button" class="btn btn-outline-warning btn-sm" data-bs-toggle="modal" data-bs-target="#variantModal">
+                            <i class="bi-arrow-repeat"></i> Re-run with these or other options
+                        </button>
+                    </div>
+                </div>
+            {% endif %}
         </div>
 
         {% for agentInfo in info.agentsInfo %}
@@ -452,26 +476,75 @@
 
      </div>
 
-    <!-- Modal Generar Variante -->
+    <!-- Re-run (variant) modal -->
     <div class="modal fade" id="variantModal" tabindex="-1" aria-labelledby="variantModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-sm">
+        <div class="modal-dialog">
             <div class="modal-content">
                 <div class="modal-header">
-                    <h5 class="modal-title" id="variantModalLabel"><i class="bi-shuffle"></i> Generar Variante</h5>
+                    <h5 class="modal-title" id="variantModalLabel"><i class="bi-arrow-repeat"></i> Re-run maxfield</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <form method="POST" action="{{ path('maxfield_generate_variant', {'id': maxfield.id}) }}" target="_blank">
                     <div class="modal-body">
-                        <div class="mb-3">
-                            <label for="playersNum" class="form-label">Número de Agents</label>
-                            <input type="number" class="form-control" id="playersNum" name="playersNum" 
-                                   value="{{ info.agentsInfo|length }}" min="1" max="10" required>
+                        <p class="small text-muted">
+                            {% if savedOptions %}
+                                Filled in with the options this maxfield was made with.
+                            {% else %}
+                                No saved options for this maxfield, these are the defaults.
+                            {% endif %}
+                            The result is a new maxfield "{{ maxfield.name }} -vN"; this one stays as it is.
+                            Maxfield picks its fields at random, so even the same options give a new plan.
+                        </p>
+                        <div class="row mb-2">
+                            <label for="rerun_players_num" class="col-sm-5 col-form-label">Agents</label>
+                            <div class="col-sm-7">
+                                <input type="number" class="form-control" id="rerun_players_num" name="playersNum"
+                                       value="{{ runOptions.playersNum }}" min="1" max="10" required>
+                            </div>
                         </div>
-                        <small class="text-muted">Se mezclará el orden de los portales para generar una nueva distribución.</small>
+                        <div class="row mb-2">
+                            <label for="rerun_engine" class="col-sm-5 col-form-label">Engine</label>
+                            <div class="col-sm-7">
+                                <select class="form-select" id="rerun_engine" name="engine">
+                                    {% for engine in engines %}
+                                        <option value="{{ engine.value }}"{% if engine == runOptions.engine %} selected{% endif %}>{{ engine.name }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                        </div>
+                        <div class="row mb-2">
+                            <label for="rerun_field_iterations" class="col-sm-5 col-form-label">
+                                Field plans to try
+                            </label>
+                            <div class="col-sm-7">
+                                <input type="number" class="form-control" id="rerun_field_iterations" name="fieldIterations"
+                                       value="{{ runOptions.fieldIterations }}" min="1" max="1000" required>
+                            </div>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rerun_walk_less" name="walkLess"{% if runOptions.walkLess %} checked{% endif %}>
+                            <label class="form-check-label" for="rerun_walk_less">
+                                Walk less <small class="text-muted">(Python/Docker; some portals need more keys, slower)</small>
+                            </label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rerun_skip_plots" name="skipPlots"{% if runOptions.skipPlots %} checked{% endif %}>
+                            <label class="form-check-label" for="rerun_skip_plots">Skip plots</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rerun_skip_step_plots" name="skipStepPlots"{% if runOptions.skipStepPlots %} checked{% endif %}>
+                            <label class="form-check-label" for="rerun_skip_step_plots">Skip step plots</label>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="rerun_skip_map_background" name="skipMapBackground"{% if runOptions.skipMapBackground %} checked{% endif %}>
+                            <label class="form-check-label" for="rerun_skip_map_background">
+                                Skip map background <small class="text-muted">(Python/Docker)</small>
+                            </label>
+                        </div>
                     </div>
                     <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
-                        <button type="submit" class="btn btn-warning">Generar</button>
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <button type="submit" class="btn btn-warning">Run</button>
                     </div>
                 </form>
             </div>

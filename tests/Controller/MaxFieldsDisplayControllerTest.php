@@ -35,7 +35,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
 
     protected function tearDown(): void
     {
-        new Filesystem()->remove($this->fixtureDir);
+        new Filesystem()->remove([$this->fixtureDir, $this->fixtureDir.'-v1']);
         parent::tearDown();
     }
 
@@ -61,6 +61,70 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/maxfield/show/'.self::TEST_PATH);
 
         self::assertResponseIsSuccessful();
+    }
+
+    public function testDisplayShowsTheSavedOptions(): void
+    {
+        new Filesystem()->dumpFile(
+            $this->fixtureDir.'/options.json',
+            (string) json_encode(['players_num' => 3, 'engine' => 'python', 'walk_less' => true, 'field_iterations' => 250]),
+        );
+
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH]);
+        $client->loginUser($user);
+
+        $crawler = $client->request(Request::METHOD_GET, '/maxfield/show/'.self::TEST_PATH);
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorTextContains('body', 'Options used');
+        $this->assertSame('3', $crawler->filter('#rerun_players_num')->attr('value'));
+        $this->assertSame('250', $crawler->filter('#rerun_field_iterations')->attr('value'));
+        $this->assertSame('python', $crawler->filter('#rerun_engine option[selected]')->attr('value'));
+        $this->assertCount(1, $crawler->filter('#rerun_walk_less[checked]'));
+    }
+
+    public function testRerunCreatesAVariantWithTheGivenOptions(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH, 'name' => 'Test']);
+        $client->loginUser($user);
+
+        $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            'playersNum' => '2',
+            'engine' => 'python',
+            'fieldIterations' => '50',
+            'walkLess' => 'on',
+        ]);
+
+        self::assertResponseIsSuccessful();
+
+        $saved = json_decode((string) file_get_contents($this->fixtureDir.'-v1/options.json'), true);
+        $this->assertIsArray($saved);
+        $this->assertSame(2, $saved['players_num']);
+        $this->assertSame('python', $saved['engine']);
+        $this->assertSame(50, $saved['field_iterations']);
+        $this->assertTrue($saved['walk_less']);
+        $this->assertFalse($saved['skip_plots']);
+        $this->assertSame(self::TEST_PATH, $saved['rerun_of']);
+    }
+
+    public function testRerunRejectsTooManyFieldPlans(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH]);
+        $client->loginUser($user);
+
+        $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            'playersNum' => '2',
+            'fieldIterations' => '5000',
+        ]);
+
+        self::assertResponseRedirects('/maxfield/show/'.self::TEST_PATH);
+        $this->assertDirectoryDoesNotExist($this->fixtureDir.'-v1');
     }
 
     public function testPlayRendersForAgent(): void
