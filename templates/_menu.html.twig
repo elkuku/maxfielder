@@ -14,14 +14,33 @@
                 {% if is_granted('ROLE_AGENT') %}
                     <a class="nav-link" href="{{ path('app_maxfields_plan') }}">{{ 'Plan'|trans }}</a>
                 {% endif %}
-                {% if is_granted('ROLE_ADMIN') %}
-                    <a class="nav-link" href="{{ path('map-edit') }}">{{ 'Edit'|trans }}</a>
-                    <a class="nav-link" href="{{ path('import') }}">{{ 'Import'|trans }}</a>
-                    <a class="nav-link" href="{{ path('admin') }}">DB</a>
-                    <a class="nav-link" href="{{ path('kuku_sf_system_about') }}">{{ 'About'|trans }}</a>
-                    <a class="nav-link" href="{{ path('kuku_sf_system_logview') }}">Logview</a>
-                {% endif %}
                 <a class="nav-link" href="{{ path('app_portalcalc') }}">{{ 'Calc'|trans }}</a>
+                {% if is_granted('ROLE_ADMIN') %}
+                    {% set route = app.request.attributes.get('_route') %}
+                    {% set adminLinks = [
+                        {route: 'map-edit', icon: 'map', label: 'Edit map'|trans},
+                        {route: 'import', icon: 'cloud-arrow-up', label: 'Import'|trans},
+                        {route: 'admin', icon: 'database', label: 'Database'|trans},
+                        {route: 'kuku_sf_system_about', icon: 'info-circle', label: 'About'|trans},
+                        {route: 'kuku_sf_system_logview', icon: 'journal-text', label: 'Log viewer'|trans},
+                    ] %}
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle{% if route in adminLinks|map(l => l.route) %} active{% endif %}"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-shield-lock"></i> {{ 'Admin'|trans }}
+                        </a>
+                        <ul class="dropdown-menu shadow">
+                            {% for link in adminLinks %}
+                                <li>
+                                    <a class="dropdown-item{% if route == link.route %} active{% endif %}" href="{{ path(link.route) }}"
+                                       {% if route == link.route %}aria-current="page"{% endif %}>
+                                        <i class="bi bi-{{ link.icon }} me-2"></i>{{ link.label }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+                {% endif %}
             </div>
         </div>
 
