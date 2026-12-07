@@ -173,27 +173,37 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertStringContainsString('2>&1', $cmd[2]);
     }
 
-    public function testWrappedCommandRecordsThePidOfTheRealProcess(): void
+    public function testRunSurvivesTheEndOfTheRequestAndRecordsItsPid(): void
     {
         $projectRoot = $this->tempDir.'/run';
         mkdir($projectRoot);
 
-        // Stand-in for maxfield-plan that writes its own PID
+        // Stand-in for maxfield-plan: takes a moment, writes its own PID
         $fakeExec = $this->tempDir.'/fake-maxfield';
-        file_put_contents($fakeExec, "#!/bin/sh\necho \$\$ > \"\$(dirname \"\$1\")/own_pid.txt\"\necho done\n");
+        file_put_contents($fakeExec, "#!/bin/sh\nsleep 1\necho \$\$ > \"\$(dirname \"\$1\")/own_pid.txt\"\necho done\n");
         chmod($fakeExec, 0o755);
 
         $gen = new MaxFieldGenerator($this->tempDir, $fakeExec, 4, 'https://intel.ingress.com/intel');
         $cmd = $this->buildCommand($gen, $projectRoot, $projectRoot.'/portals.txt', 1, $this->defaultOptions());
 
-        new Process($cmd)->mustRun();
+        // Like a web request: start, then the Process object goes away and
+        // kills what it started
+        $process = new Process($cmd);
+        $process->start();
+        usleep(200_000);
+        $process->stop(0);
+        unset($process);
 
-        $this->assertFileExists($projectRoot.'/pid.txt');
+        $deadline = microtime(true) + 10;
+        while (!str_contains((string) @file_get_contents($projectRoot.'/log.txt'), 'done') && microtime(true) < $deadline) {
+            usleep(100_000);
+        }
+
+        $this->assertStringContainsString('done', (string) file_get_contents($projectRoot.'/log.txt'));
         $this->assertSame(
             trim((string) file_get_contents($projectRoot.'/own_pid.txt')),
             trim((string) file_get_contents($projectRoot.'/pid.txt')),
         );
-        $this->assertStringContainsString('done', (string) file_get_contents($projectRoot.'/log.txt'));
     }
 
     public function testGenerateWritesExpectedFiles(): void

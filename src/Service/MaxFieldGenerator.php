@@ -114,10 +114,14 @@ class MaxFieldGenerator
     }
 
     /**
-     * Wrap the command in a shell that records its PID in pid.txt and
-     * redirects all output to log.txt. The shell replaces itself with the
-     * command (exec), so the PID is the one of the maxfield process and
-     * the status page can tell when the run died without finishing.
+     * Wrap the command in a shell that starts it in the background with
+     * its output in log.txt, writes its PID to pid.txt and exits at once.
+     *
+     * The run must not be a process that Symfony Process knows about: when
+     * the web request ends, the Process object is destroyed and kills the
+     * process it started. Only the short-lived shell is killed that way;
+     * maxfield keeps running, and pid.txt lets the status page tell when
+     * it died without finishing.
      *
      * @param list<string> $command
      *
@@ -127,9 +131,9 @@ class MaxFieldGenerator
     {
         return [
             'sh', '-c',
-            'echo $$ > '.escapeshellarg($projectRoot.'/pid.txt')
-            .'; exec '.implode(' ', array_map(escapeshellarg(...), $command))
-            .' > '.escapeshellarg($projectRoot.'/log.txt').' 2>&1',
+            implode(' ', array_map(escapeshellarg(...), $command))
+            .' > '.escapeshellarg($projectRoot.'/log.txt').' 2>&1 < /dev/null &'
+            .' echo $! > '.escapeshellarg($projectRoot.'/pid.txt'),
         ];
     }
 
