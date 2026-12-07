@@ -105,9 +105,23 @@
                     </div>
                     <form method="post">
                         <div class="modal-body">
-                            <label for="keys" class="form-label">{{ 'Keys'|trans }}</label>
+                            <p class="small mb-2">{{ 'Copy or download the key export of the IITC plugin KInventory, or copy the JSON of KExport, and load it here.'|trans }}</p>
+                            <ul class="small mb-3 ps-3">
+                                <li>{{ 'KInventory, Export tab: tick "Keys", choose "All keys" (or "Only keys inside polygon(s)") and "Detailed (atHand + capsules)" to see your capsules. Inventory and agent name are not needed.'|trans }}</li>
+                                <li>{{ 'KExport: portals "View" or "Polygon(s)" around this plan, field "Key Details" (or "Keys"), format JSON.'|trans }}</li>
+                            </ul>
+                            <label for="keys-file" class="form-label">{{ 'Export file'|trans }}</label>
+                            <input type="file" id="keys-file" class="form-control mb-2" accept=".json,application/json,.txt,.tsv"
+                                   data-action="change->maxfield-play#loadKeysFile">
+                            <div class="d-flex justify-content-between align-items-end mb-1">
+                                <label for="keys" class="form-label mb-0">{{ 'Or paste the export'|trans }}</label>
+                                <button type="button" class="btn btn-sm btn-outline-secondary" data-action="maxfield-play#pasteKeys">
+                                    <i class="bi bi-clipboard"></i> {{ 'Paste'|trans }}
+                                </button>
+                            </div>
                             <textarea {{ stimulus_target('maxfield-play', 'keys') }}
-                                    name="keys" id="keys" cols="30" rows="5" class="form-control" required></textarea>
+                                    name="keys" id="keys" cols="30" rows="6" class="form-control font-monospace small"
+                                    placeholder='{"keys": [{"guid": "…", "total": 3}]}' required></textarea>
                             <div {{ stimulus_target('maxfield-play', 'errorMessage') }}></div>
                         </div>
                         <div class="modal-footer">

@@ -233,9 +233,57 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
             content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
         );
 
-        self::assertResponseStatusCodeSame(404);
+        self::assertResponseStatusCodeSame(422);
         /** @var array<string, mixed> $data */
         $data = json_decode((string) $client->getResponse()->getContent(), true);
-        $this->assertArrayHasKey('error', $data);
+        $this->assertSame(
+            "The export has keys for 1 portals, but none of them is in this plan. Export the portals of this plan's area.",
+            $data['error'] ?? null
+        );
+    }
+
+    public function testSubmitUserDataWithKExportJsonAddsKeyInfo(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH]);
+        $client->loginUser($user);
+
+        $keys = json_encode([
+            ['guid' => 'test-guid-001', 'keyInfo' => ['total' => 3, 'atHand' => 1, 'capsules' => ['ABC123' => 2]]],
+            ['guid' => 'somewhere-else', 'keyInfo' => ['total' => 1]],
+        ]);
+
+        $client->request(
+            Request::METHOD_POST,
+            '/maxfield/submit-user-data/'.self::TEST_PATH,
+            content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
+        );
+
+        self::assertResponseIsSuccessful();
+        /** @var array<string, mixed> $data */
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertIsString($data['result'] ?? null);
+        $this->assertStringStartsWith('Added key info for 1 of the ', $data['result']);
+    }
+
+    public function testSubmitUserDataExplainsMissingKeyData(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH]);
+        $client->loginUser($user);
+
+        $client->request(
+            Request::METHOD_POST,
+            '/maxfield/submit-user-data/'.self::TEST_PATH,
+            content: json_encode(['agentNum' => 1, 'keys' => '[{"guid": "test-guid-001", "title": "A"}]']) ?: '',
+        );
+
+        self::assertResponseStatusCodeSame(422);
+        /** @var array<string, mixed> $data */
+        $data = json_decode((string) $client->getResponse()->getContent(), true);
+        $this->assertIsString($data['error'] ?? null);
+        $this->assertStringStartsWith('The export has no key data.', $data['error']);
     }
 }

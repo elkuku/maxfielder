@@ -421,7 +421,7 @@ export default class extends Controller {
                 if (this.userData.keys[i].guid === this.waypointIdMap[cnt].guid) {
                     hasKeys = this.userData.keys[i].count
                     if (this.userData.keys[i].capsules) {
-                        capsules = '<br><br>' + this.userData.keys[i].capsules
+                        capsules = '<br><br>' + t('Capsules') + ': ' + this.userData.keys[i].capsules
                     }
                     if (hasKeys >= numKeys) {
                         css += ' farm-done'
@@ -740,31 +740,69 @@ export default class extends Controller {
     }
 
     async uploadKeys(event) {
-        const keys = this.keysTarget.value
+        const keys = this.keysTarget.value.trim()
         if (!keys) {
-            this.errorMessageTarget.className = 'alert alert-danger'
-            this.errorMessageTarget.innerText = t('Where are the keys??')
+            this._showKeysError(t('Paste the key export first.'))
 
             return
         }
-        const response = await this.MapDataLoader.uploadUserData({keys: keys})
-        const data = await response.json()
 
-        this.keysTarget.value = ''
+        let data
+        try {
+            const response = await this.MapDataLoader.uploadUserData({keys: keys})
+            data = await response.json()
+        } catch {
+            this._showKeysError(t('The server could not read the keys. Try again, or reload the page.'))
+
+            return
+        }
 
         if (data['error']) {
-            this.errorMessageTarget.className = 'alert alert-danger'
-            this.errorMessageTarget.innerText = data['error']
-        } else {
-            await this._loadUserData()
-            await this.loadFarmLayer()
+            // Keep the text, so it can be fixed.
+            this._showKeysError(data['error'])
 
-            this.modal.hide()
-
-            this.errorMessageTarget.className = ''
-            this.errorMessageTarget.innerText = ''
-            this.swal(data['result'])
+            return
         }
+
+        this.keysTarget.value = ''
+        await this._loadUserData()
+        await this.loadFarmLayer()
+
+        this.modal.hide()
+        this._showKeysError('')
+        this.swal(data['result'])
+    }
+
+    async pasteKeys() {
+        try {
+            this.keysTarget.value = await navigator.clipboard.readText()
+            this._showKeysError('')
+        } catch {
+            this._showKeysError(t('The browser did not allow reading the clipboard. Click into the field and press Ctrl+V.'))
+        }
+
+        this.keysTarget.focus()
+    }
+
+    async loadKeysFile(event) {
+        const file = event.target.files[0]
+        if (!file) {
+            return
+        }
+
+        try {
+            this.keysTarget.value = await file.text()
+            this._showKeysError('')
+        } catch {
+            this._showKeysError(t('The file could not be read.'))
+        }
+
+        event.target.value = ''
+    }
+
+    _showKeysError(message) {
+        this.errorMessageTarget.className = message ? 'alert alert-danger mt-2 mb-0' : ''
+        this.errorMessageTarget.innerText = message
     }
 
     setMode({params: {mode}}) {
@@ -829,6 +867,7 @@ export default class extends Controller {
         if (this.isFullscreen) {
             document.exitFullscreen()
         }
+        this._showKeysError('')
         this.modal.show()
     }
 

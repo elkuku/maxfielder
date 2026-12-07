@@ -8,6 +8,7 @@ use App\Entity\Maxfield;
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
 use App\Enum\MaxfieldEngineEnum;
+use App\Exception\KeyImportException;
 use App\Form\MaxfieldFormType;
 use App\Repository\WaypointRepository;
 use App\Service\IngressHelper;
@@ -128,26 +129,45 @@ class MaxFieldsController extends BaseController
             $this->entityManager->flush();
         }
 
-        if ($keys) {
-            $waypointIdMap = $this->maxFieldHelper->getWaypointsIdMap($maxfield->getPath() ?? '');
-            try {
-                $existingKeys = $this->ingressHelper->getExistingKeysForMaxfield($waypointIdMap, $keys);
-                if ([] !== $existingKeys) {
-                    $maxfield->setUserKeysWithUser($existingKeys, $agentNum);
-                    $response['result'] = $this->trans('Added key info for {count} portals.', ['count' => count($existingKeys)]);
-
-                    $this->entityManager->flush();
-                } else {
-                    $response['error'] = $this->trans('No keys found :(');
-                    $status = 404;
-                }
-            } catch (Exception $exception) {
-                $response['error'] = $this->trans($exception->getMessage());
-                $status = 500;
-            }
+        if (null !== $keys) {
+            [$response, $status] = $this->importKeys($maxfield, $agentNum, $keys);
         }
 
         return $this->json($response, $status);
+    }
+
+    /**
+     * @return array{array<string, string>, int} the response data and the HTTP status
+     */
+    private function importKeys(Maxfield $maxfield, int $agentNum, string $keys): array
+    {
+        try {
+            $parsedKeys = $this->ingressHelper->parseKeysString($keys);
+        } catch (KeyImportException $keyImportException) {
+            return [['error' => $this->trans($keyImportException->getMessage(), $keyImportException->parameters)], 422];
+        }
+
+        if ([] === $parsedKeys) {
+            return [['error' => $this->trans('The key list has a header line but no keys.')], 422];
+        }
+
+        $waypointIdMap = $this->maxFieldHelper->getWaypointsIdMap($maxfield->getPath() ?? '');
+        $existingKeys = $this->ingressHelper->getExistingKeysForMaxfield($waypointIdMap, $parsedKeys);
+
+        if ([] === $existingKeys) {
+            return [['error' => $this->trans(
+                "The export has keys for {count} portals, but none of them is in this plan. Export the portals of this plan's area.",
+                ['count' => count($parsedKeys)]
+            )], 422];
+        }
+
+        $maxfield->setUserKeysWithUser($existingKeys, $agentNum);
+        $this->entityManager->flush();
+
+        return [['result' => $this->trans(
+            'Added key info for {count} of the {total} portals of this plan.',
+            ['count' => count($existingKeys), 'total' => count($waypointIdMap)]
+        )], 200];
     }
 
     #[Route('maxfield/play/{path:maxfield}', name: 'maxfield_play', methods: ['GET'])]
