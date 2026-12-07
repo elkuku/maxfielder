@@ -154,6 +154,25 @@ readonly class MaxFieldHelper
         return $newest;
     }
 
+    /**
+     * Seconds since the run was started (its command.txt was written).
+     */
+    public function getElapsedSeconds(string $item): ?int
+    {
+        $file = $this->rootDir.'/'.$item.'/command.txt';
+
+        return is_file($file) ? max(0, time() - (int) filemtime($file)) : null;
+    }
+
+    /**
+     * Frames already converted for the GIF (maxfield converts them in a
+     * temporary gif_* folder before gifsicle merges them).
+     */
+    public function countGifFrames(string $item): int
+    {
+        return count(glob($this->rootDir.'/'.$item.'/gif_*/frame_*.gif') ?: []);
+    }
+
     public function filesFinished(string $item): bool
     {
         return file_exists($this->rootDir.sprintf('/%s/key_preparation.txt', $item));

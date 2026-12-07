@@ -101,6 +101,39 @@ final class MaxfieldStatusTest extends TestCase
         $this->assertStringNotContainsString(MaxfieldStatus::DIED_MESSAGE, $status->getLog());
     }
 
+    public function testFromMaxfieldRunningReportsProgress(): void
+    {
+        $helper = $this->createStub(MaxFieldHelper::class);
+        $helper->method('getLog')->willReturn("Found 45 portals\nGenerating step-by-step plots: 162 frames.\n");
+        $helper->method('isRunAlive')->willReturn(true);
+        $helper->method('filesFinished')->willReturn(true);
+        $helper->method('framesDirCount')->willReturn('40');
+        $helper->method('getMovieSize')->willReturn('n/a');
+        $helper->method('getElapsedSeconds')->willReturn(95);
+
+        $status = new MaxfieldStatus($helper)->fromMaxfield($this->createMaxfield(7, 'Busy', 'busy-path'));
+
+        $this->assertSame('running', $status->getStatus());
+        $this->assertSame('Drawing step-by-step frames', $status->getStep());
+        $this->assertSame(40, $status->getProgressDone());
+        $this->assertSame(162, $status->getProgressTotal());
+        $this->assertSame(95, $status->getElapsedSeconds());
+    }
+
+    public function testFromMaxfieldFinishedHasNoProgress(): void
+    {
+        $helper = $this->createStub(MaxFieldHelper::class);
+        $helper->method('getLog')->willReturn("Generating step-by-step plots: 162 frames.\nTotal maxfield runtime 42s");
+        $helper->method('framesDirCount')->willReturn('162');
+        $helper->method('getMovieSize')->willReturn('26 MB');
+
+        $status = new MaxfieldStatus($helper)->fromMaxfield($this->createMaxfield(8, 'Done', 'done-path'));
+
+        $this->assertSame('finished', $status->getStatus());
+        $this->assertSame('', $status->getStep());
+        $this->assertNull($status->getProgressTotal());
+    }
+
     public function testFromMaxfieldMissingLog(): void
     {
         $helper = $this->createStub(MaxFieldHelper::class);

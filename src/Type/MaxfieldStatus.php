@@ -30,6 +30,14 @@ class MaxfieldStatus
 
     private string $log;
 
+    private string $step = '';
+
+    private ?int $progressDone = null;
+
+    private ?int $progressTotal = null;
+
+    private ?int $elapsedSeconds = null;
+
     public function __construct(private readonly MaxFieldHelper $maxFieldHelper)
     {
     }
@@ -58,6 +66,19 @@ class MaxfieldStatus
             }
         } catch (FileNotFoundException) {
             $this->status = 'X';
+        }
+
+        if ('running' === $this->status) {
+            $framesDir = $this->maxFieldHelper->framesDirCount($this->path);
+            $progress = MaxfieldProgress::fromLog(
+                $this->log,
+                'n/a' === $framesDir ? 0 : (int) $framesDir,
+                $this->maxFieldHelper->countGifFrames($this->path),
+            );
+            $this->step = $progress->step;
+            $this->progressDone = $progress->done;
+            $this->progressTotal = $progress->total;
+            $this->elapsedSeconds = $this->maxFieldHelper->getElapsedSeconds($this->path);
         }
 
         $this->filesFinished = $this->maxFieldHelper
@@ -105,6 +126,26 @@ class MaxfieldStatus
     public function getFramesDirCount(): string
     {
         return $this->framesDirCount;
+    }
+
+    public function getStep(): string
+    {
+        return $this->step;
+    }
+
+    public function getProgressDone(): ?int
+    {
+        return $this->progressDone;
+    }
+
+    public function getProgressTotal(): ?int
+    {
+        return $this->progressTotal;
+    }
+
+    public function getElapsedSeconds(): ?int
+    {
+        return $this->elapsedSeconds;
     }
 
     public function getMovieSize(): string

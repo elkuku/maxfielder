@@ -2,7 +2,8 @@ import { Controller } from '@hotwired/stimulus';
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
-    static targets = ['status', 'statusicon', 'files', 'frames', 'movie', 'log', 'actions'];
+    static targets = ['status', 'statusicon', 'files', 'frames', 'movie', 'log', 'actions',
+        'stepRow', 'step', 'elapsed', 'progress', 'progressBar'];
 
     runner
 
@@ -85,8 +86,47 @@ export default class extends Controller {
                 break
         }
 
+        this.showProgress(status)
+
         this.logTarget.innerText = status.log;
+        this.logTarget.scrollTop = this.logTarget.scrollHeight;
         this.statusiconTarget.classList.add('d-none')
 
+    }
+
+    showProgress(status) {
+        if (!this.hasStepRowTarget) {
+            return
+        }
+
+        if ('running' !== status.status) {
+            this.stepRowTarget.classList.add('d-none')
+
+            return
+        }
+
+        this.stepRowTarget.classList.remove('d-none')
+
+        const hasTotal = null !== status.progressTotal && status.progressTotal > 0
+        let step = status.step || 'Starting...'
+
+        if (hasTotal) {
+            step += ` ${status.progressDone}/${status.progressTotal}`
+            const percent = Math.min(100, Math.round(100 * status.progressDone / status.progressTotal))
+            this.progressBarTarget.style.width = `${percent}%`
+            this.progressBarTarget.innerText = `${percent}%`
+            this.progressTarget.classList.remove('d-none')
+        } else {
+            this.progressTarget.classList.add('d-none')
+        }
+
+        this.stepTarget.innerText = step
+        this.elapsedTarget.innerText = null === status.elapsedSeconds ? '' : `running for ${this.formatSeconds(status.elapsedSeconds)}`
+    }
+
+    formatSeconds(seconds) {
+        const minutes = Math.floor(seconds / 60)
+
+        return minutes > 0 ? `${minutes} min ${seconds % 60} s` : `${seconds} s`
     }
 }

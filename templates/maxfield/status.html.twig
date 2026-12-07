@@ -30,6 +30,18 @@
             <div class="col" data-maxfieldstatus-target="frames">...</div>
             <div class="col" data-maxfieldstatus-target="movie">...</div>
         </div>
+        <div class="row my-2 d-none" data-maxfieldstatus-target="stepRow">
+            <div class="col-1"></div>
+            <div class="col">
+                <div>
+                    <span data-maxfieldstatus-target="step"></span>
+                    <small class="text-muted ms-2" data-maxfieldstatus-target="elapsed"></small>
+                </div>
+                <div class="progress mt-1 d-none" role="progressbar" data-maxfieldstatus-target="progress">
+                    <div class="progress-bar" style="width: 0%" data-maxfieldstatus-target="progressBar"></div>
+                </div>
+            </div>
+        </div>
         <div class="row">
             <code class="col-12 code-console" data-maxfieldstatus-target="log">...</code>
         </div>

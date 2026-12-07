@@ -401,6 +401,24 @@ final class MaxFieldHelperTest extends TestCase
         $this->assertNull($helper->isRunAlive('nonexistent'));
     }
 
+    public function testCountGifFramesAndElapsedSeconds(): void
+    {
+        $helper = new MaxFieldHelper($this->tempDir, 4);
+        $dir = $this->makeRun('gif');
+
+        $this->assertSame(0, $helper->countGifFrames('gif'));
+        $this->assertNull($helper->getElapsedSeconds('gif'));
+
+        mkdir($dir.'/gif_abc123');
+        touch($dir.'/gif_abc123/frame_00000.gif');
+        touch($dir.'/gif_abc123/frame_00001.gif');
+        file_put_contents($dir.'/command.txt', 'cmd');
+        touch($dir.'/command.txt', time() - 90);
+
+        $this->assertSame(2, $helper->countGifFrames('gif'));
+        $this->assertGreaterThanOrEqual(90, $helper->getElapsedSeconds('gif'));
+    }
+
     private function makeRun(string $item): string
     {
         $dir = $this->tempDir.'/public/maxfields/'.$item;
