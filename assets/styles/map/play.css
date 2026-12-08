@@ -23,6 +23,19 @@ html, body, #map {
     width: calc(100vw - 20px);
 }
 
+/* Messages on the map: a line of their own, clear of the menu button on the right. */
+#messageBox {
+    display: block;
+    float: left;
+    clear: both;
+    margin: 10px 0 0 10px;
+    max-width: calc(100vw - 80px);
+}
+
+#messageBox:empty {
+    display: none;
+}
+
 .mapboxgl-popup-content {
     color: black;
 }

@@ -54,6 +54,10 @@ export default class extends Controller {
     markers = {}
 
     trackHeading = false
+    hasCompass = false
+    headingEvent = null
+    headingCheckHandle = null
+    lastHeadingUpdate = 0
     showDone = true
     centerLocation = false
     isFullscreen = false
@@ -70,6 +74,10 @@ export default class extends Controller {
     MapboxAPI = null
     MapDataLoader = null
     MapObjects = null
+
+    disconnect() {
+        this._stopHeading()
+    }
 
     async connect() {
         this.modal = new Modal('#exampleModal')
@@ -376,6 +384,11 @@ export default class extends Controller {
 
         if (this.centerLocation && false === this.isBusy) {
             this.map.flyTo({center: this.location.geometry.coordinates})
+        }
+
+        // Without a compass, use the direction of travel (only reported while moving).
+        if (this.trackHeading && false === this.hasCompass && Number.isFinite(event.coords.heading)) {
+            this._rotateToHeading(event.coords.heading)
         }
 
         this.updateObjects()
@@ -859,21 +872,107 @@ export default class extends Controller {
         }
     }
 
-    followHeading(event) {
-        this.trackHeading = event.target.checked
+    /**
+     * Turns the map with the direction the user faces (compass), or, on devices without a compass,
+     * with the direction of travel that the GPS reports while moving.
+     */
+    async toggleHeading(event) {
+        const button = event.currentTarget
+
+        if (this.trackHeading) {
+            this._stopHeading()
+            this._setToggleButton(button, false)
+            this.map.easeTo({bearing: 0, duration: 300})
+
+            return
+        }
+
+        // iOS (and some other browsers) ask for permission, and only from a user gesture.
+        let compassAllowed = true
+        if ('undefined' !== typeof DeviceOrientationEvent && 'function' === typeof DeviceOrientationEvent.requestPermission) {
+            try {
+                compassAllowed = 'granted' === await DeviceOrientationEvent.requestPermission()
+            } catch (err) {
+                console.log('error', err)
+                compassAllowed = false
+            }
+        }
+
+        this.trackHeading = true
+        this.hasCompass = false
+        this._setToggleButton(button, true)
+
+        if (compassAllowed) {
+            this.headingEvent = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation'
+            window.addEventListener(this.headingEvent, this.onDeviceOrientation)
+        }
+
+        // Without compass readings, onLocationFound() turns the map with the direction of travel.
+        this.headingCheckHandle = setTimeout(() => {
+            if (this.trackHeading && false === this.hasCompass) {
+                this.displayMessage(t('No compass found: the map turns with your direction of travel while you move.'), 'info')
+                setTimeout(() => this._clearMessageBox(), 6000)
+            }
+        }, compassAllowed ? 3000 : 0)
     }
 
-    toggleHeading(event) {
-        this.trackHeading = !this.trackHeading
-        this._toggleButtonClass(event.target, this.trackHeading)
+    onDeviceOrientation = (event) => {
+        let heading = null
+
+        if ('number' === typeof event.webkitCompassHeading) {
+            // iOS
+            heading = event.webkitCompassHeading
+        } else if ((event.absolute || 'deviceorientationabsolute' === event.type) && null !== event.alpha) {
+            heading = 360 - event.alpha
+        }
+
+        if (null === heading) {
+            return
+        }
+
+        this.hasCompass = true
+
+        // The compass measures from the top of the device; in landscape the top of the screen is a side of it.
+        this._rotateToHeading(heading + (screen.orientation?.angle ?? 0))
     }
 
-    rotate() {
-        this.map.easeTo({
-            bearing: this.map.getBearing() - 30,
-            duration: 300,
-            easing: x => x
-        });
+    _stopHeading() {
+        this.trackHeading = false
+        clearTimeout(this.headingCheckHandle)
+        if (this.headingEvent) {
+            window.removeEventListener(this.headingEvent, this.onDeviceOrientation)
+            this.headingEvent = null
+        }
+    }
+
+    _rotateToHeading(heading) {
+        // Leave the map alone while the user moves it.
+        if (false === this.trackHeading || this.isBusy) {
+            return
+        }
+
+        heading = ((heading % 360) + 360) % 360
+
+        // Compass events come many times a second: skip small and too frequent changes.
+        const change = Math.abs(((heading - this.map.getBearing()) % 360 + 540) % 360 - 180)
+        const now = Date.now()
+        if (change < 2 || now - this.lastHeadingUpdate < 100) {
+            return
+        }
+        this.lastHeadingUpdate = now
+
+        const options = {bearing: heading, duration: 100, easing: x => x}
+        // A new camera move stops the one that centers the map, so center here as well.
+        if (this.centerLocation && this.location) {
+            options.center = this.location.geometry.coordinates
+        }
+
+        this.map.easeTo(options)
+    }
+
+    _setToggleButton(button, state) {
+        button.classList.toggle('button-toggle-selected', state)
+        button.classList.toggle('button-toggle', !state)
     }
 
     showModal() {
@@ -900,16 +999,6 @@ export default class extends Controller {
         this.markers[name].forEach((e) => {
             e.remove()
         })
-    }
-
-    _toggleButtonClass(button, state, css = 'info') {
-        if (true === state) {
-            button.classList.add('btn-' + css)
-            button.classList.remove('btn-outline-' + css)
-        } else {
-            button.classList.remove('btn-' + css)
-            button.classList.add('btn-outline-' + css)
-        }
     }
 
     startDrag() {
