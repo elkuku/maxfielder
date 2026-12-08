@@ -77,7 +77,7 @@
             <button class="btn btn-dark dropdown-toggle d-flex align-items-center gap-1" type="button" id="language-menu"
                     data-bs-toggle="dropdown" aria-expanded="false" title="{{ 'Language'|trans }}">
                 <i class="bi bi-translate"></i>
-                <span class="text-uppercase small">{{ app.request.locale }}</span>
+                <span class="text-uppercase small d-none d-sm-inline">{{ app.request.locale }}</span>
             </button>
             <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="language-menu">
                 {% for code, name in languages() %}

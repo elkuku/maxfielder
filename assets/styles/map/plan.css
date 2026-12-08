@@ -4,11 +4,13 @@ html, body, #map {
     width: 100%;
 }
 
+/* The fixed navbar is 56px high; top and bottom size the map, so it must not also take the full height. */
 #map {
     position: absolute;
-    top: 50px;
+    top: 56px;
     bottom: 0;
     width: 100%;
+    height: auto;
 }
 
 #selection-count {

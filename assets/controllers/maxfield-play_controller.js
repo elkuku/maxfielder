@@ -284,7 +284,7 @@ export default class extends Controller {
                     + '<select id="groupSelect" class="form-control" data-maxfield-play-target="linkselect" data-action="maxfield-play#jumpToLink">'
                     + linkList
                     + '</select>'
-                    + '<button class="btn btn-outline-success" id="btnNext" data-action="maxfield-play#nextLink">' + t('Start...') + '(' + this.maxfieldData.links.length + ')</button><br />'
+                    + '<button class="btn btn-outline-success" id="btnNext" data-action="maxfield-play#nextLink">' + t('Start...') + ' (' + this.maxfieldData.links.length + ')</button><br />'
 
                 return container
             }, getDefaultPosition: () => {
@@ -299,7 +299,7 @@ export default class extends Controller {
             onAdd: () => {
                 const container = document.createElement('div')
                 container.classList.add('mapboxgl-ctrl')
-                container.innerHTML = '<div data-maxfield-play-target="distanceBar" class="vw-100" id="distanceBar"></div>'
+                container.innerHTML = '<div data-maxfield-play-target="distanceBar" id="distanceBar"></div>'
                 return container
             }, getDefaultPosition: () => {
                 return 'top-left'

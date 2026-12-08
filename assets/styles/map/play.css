@@ -4,11 +4,23 @@ html, body, #map {
     width: 100%;
 }
 
+/* The fixed navbar is 56px high; top and bottom size the map, so it must not also take the full height. */
 #map {
     position: absolute;
-    top: 50px;
+    top: 56px;
     bottom: 0;
     width: 100%;
+    height: auto;
+}
+
+/* Leave room for the zoom buttons on the right. */
+#groupSelect {
+    width: auto;
+    max-width: calc(100vw - 90px);
+}
+
+#distanceBar {
+    width: calc(100vw - 20px);
 }
 
 .mapboxgl-popup-content {
@@ -62,6 +74,14 @@ div.done b.circle {
 
 button#btnNext {
     font-size: 2rem;
+    /* Readable over the map. */
+    --bs-btn-bg: var(--bs-body-bg);
+}
+
+/* Mapbox gives every hovered control button a light grey background, which hides the white text of
+   hovered Bootstrap buttons. On touch screens the hover stays after a tap. */
+.mapboxgl-ctrl .btn:not(:disabled):hover {
+    background-color: var(--bs-btn-hover-bg);
 }
 
 div.destinationMarker, [data-bs-theme=dark] div.destinationMarker {
@@ -95,7 +115,7 @@ div.destinationMarker, [data-bs-theme=dark] div.destinationMarker {
 div#optionsBoxContent {
     background-color: white;
     border: 1px solid #6e6e6e;
-    padding: 30px 5px 5px;
+    padding: 5px;
     display: none;
 }
 
