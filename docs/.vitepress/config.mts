@@ -52,8 +52,8 @@ function themeConfig(prefix: string, t: {
     }
 }
 
-// Published on GitHub Pages at https://elkuku.github.io/maxfielder/, next to the test coverage
-// (see .github/workflows/pages.yml)
+// Published on GitHub Pages at https://elkuku.github.io/maxfielder/, with the status page (/status/) and the
+// test coverage (/coverage/) next to it (see .github/workflows/pages.yml)
 export default defineConfig({
     title: 'Maxfielder',
     base: '/maxfielder/',
@@ -61,8 +61,6 @@ export default defineConfig({
     lastUpdated: true,
     head: [['link', {rel: 'icon', type: 'image/svg+xml', href: '/maxfielder/logo.svg'}]],
     srcExclude: ['scripts/**'],
-    // Added by the workflow next to the docs
-    ignoreDeadLinks: [/^\/(coverage|status)\//],
 
     locales: {
         root: {

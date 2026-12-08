@@ -1,6 +1,7 @@
 name: GitHub Pages
 
-# Publish the coverage report only after CI has passed on master.
+# Publish the documentation (docs/, at the site root), the status page (/status/) and the coverage
+# report (/coverage/), only after CI has passed on master.
 on:
   workflow_run:
     workflows: [CI]
@@ -60,15 +61,30 @@ jobs:
         with:
           require-lock-file: true
 
+      - name: Setup Node
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: docs/package-lock.json
+
+      - name: Build the documentation
+        working-directory: docs
+        run: |
+          npm ci
+          npm run build
+
       - name: Run PHPUnit with coverage
         run: php vendor/bin/phpunit --coverage-html coverage --coverage-clover clover.xml
 
       - name: Generate pages site
         run: |
-          mkdir -p _site
+          # The documentation is the site; the status page and the coverage report sit next to it.
+          cp -r docs/.vitepress/dist _site
           cp -r coverage _site/coverage
-          cp .github/pages/index.html _site/index.html
-          cp .github/pages/style.css _site/style.css
+          mkdir -p _site/status
+          cp .github/pages/index.html _site/status/index.html
+          cp .github/pages/style.css _site/status/style.css
 
           # Extract coverage percentage from clover.xml
           COVERAGE=$(php -r '
@@ -80,7 +96,7 @@ jobs:
           ')
 
           # Replace placeholder with actual coverage value
-          sed -i "s/COVERAGE_PLACEHOLDER/${COVERAGE}/" _site/index.html
+          sed -i "s/COVERAGE_PLACEHOLDER/${COVERAGE}/" _site/status/index.html
 
       - name: Upload pages artifact
         uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0

@@ -87,7 +87,9 @@ make tests   # PHPUnit, Rector, PHPStan (level 10) and PHP CS Fixer
 make cs      # fix the code style
 ```
 
-The CI on GitHub runs the same on every pull request.
+The CI on GitHub runs the same on every pull request. The
+[coverage report](https://elkuku.github.io/maxfielder/coverage/) and a
+[status page](https://elkuku.github.io/maxfielder/status/) are published next to this documentation.
 
 ## This documentation
 

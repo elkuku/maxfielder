@@ -88,7 +88,9 @@ make tests   # PHPUnit, Rector, PHPStan (Level 10) und PHP CS Fixer
 make cs      # den Codestil korrigieren
 ```
 
-Die CI auf GitHub führt dasselbe bei jedem Pull Request aus.
+Die CI auf GitHub führt dasselbe bei jedem Pull Request aus. Der
+[Coverage-Bericht](https://elkuku.github.io/maxfielder/coverage/) und eine
+[Statusseite](https://elkuku.github.io/maxfielder/status/) werden neben dieser Dokumentation veröffentlicht.
 
 ## Diese Dokumentation
 
