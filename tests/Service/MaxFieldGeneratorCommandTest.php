@@ -91,6 +91,8 @@ final class MaxFieldGeneratorCommandTest extends TestCase
         $this->assertStringContainsString('docker', $cmd[2]);
         $this->assertStringContainsString('my-container', $cmd[2]);
         $this->assertStringContainsString('--num_agents', $cmd[2]);
+        // As the user of this process, so the plan's files can be deleted later
+        $this->assertStringContainsString("'--user' '".posix_geteuid().':'.posix_getegid()."'", $cmd[2]);
     }
 
     public function testBuildCommandUsesPythonForVersion3(): void

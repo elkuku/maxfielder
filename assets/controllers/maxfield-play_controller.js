@@ -13,12 +13,20 @@ import turfFeature from 'turf-feature'
 import turfFeatureCollection from 'turf-featurecollection'
 import turfPoint from 'turf-point'
 
-import Swal from "sweetalert2"
+import Swal from '../lib/swal.js'
 
 import {MapboxAPI} from '../lib/MapboxAPI.js'
 import {MapDataLoader} from '../lib/MapDataLoader.js'
 import {MapObjects} from '../lib/MapObjects.js'
 import {t} from '../lib/i18n.js'
+
+// Map styles with a dark look (see MapBoxStylesEnum); the others are light.
+const DARK_MAP_STYLES = [
+    'mapbox/dark-v11',
+    'mapbox/navigation-night-v1',
+    'mapbox/satellite-v9',
+    'mapbox/satellite-streets-v12',
+]
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -117,6 +125,7 @@ export default class extends Controller {
         new ResizeObserver(() => this.map.resize()).observe(this.map.getContainer())
 
         this.map.setStyle('mapbox://styles/' + this.defaultStyleValue)
+        this._matchThemeToStyle(this.defaultStyleValue)
 
         this.map.on('dragstart', this.startDrag.bind(this))
         this.map.on('dragend', this.endDrag.bind(this))
@@ -130,7 +139,6 @@ export default class extends Controller {
                 .setLngLat([0, 0])
                 .addTo(this.map)
 
-            this.map.addControl(this.getDistanceBar())
             this.map.addControl(this.getFarmCounter())
             this.map.addControl(this.getMessageBox())
             this.map.addControl(new mapboxgl.FullscreenControl(), 'top-left')
@@ -140,7 +148,10 @@ export default class extends Controller {
             this.map.addControl(this.getZoomControl())
             this.map.addControl(this.getGeolocateControl(), 'bottom-right')
             this.map.addControl(this.getPlayControl(), 'bottom-left')
+            // Bottom controls stack upwards: the distance bar goes above the link list.
+            this.map.addControl(this.getDistanceBar(), 'bottom-left')
             this.map.addControl(this.getOptionsBox())
+            this.map.addControl(this.getModeBox())
 
             this.loadFarmLayer()
             this.zoomAll()
@@ -151,9 +162,7 @@ export default class extends Controller {
                 this.linkselectTarget.value = this.userData.current_point
                 this._setMode('link')
             } else {
-                // Farm mode
                 this._setMode('farm')
-                this.updateFarmCounter()
             }
 
             // Fix for map only showing partial content on initial load
@@ -183,6 +192,10 @@ export default class extends Controller {
         })
         this.map.addLayer(this.MapObjects.getRoutlineActive())
         this.map.addLayer(this.MapObjects.getRouteArrows())
+
+        // A new map style starts without these layers: draw the line and the circles again.
+        this.proximityPoints = []
+        this.updateObjects()
     }
 
     _clearProxiMarkers() {
@@ -196,7 +209,8 @@ export default class extends Controller {
     }
 
     updateObjects() {
-        if (!this.location) {
+        // Before the first position, and while a new map style loads, there is nothing to draw on.
+        if (!this.location || !this.map.getSource('trace')) {
             return
         }
 
@@ -221,7 +235,7 @@ export default class extends Controller {
             this._clearProxiMarkers()
         }
 
-        if (this.destination) {
+        if (this.destination && 'link' === this.mode) {
 
             this.distance = turfDistance(this.location, this.destination).toFixed(3) * 1000;
 
@@ -279,6 +293,7 @@ export default class extends Controller {
             onAdd: () => {
                 const container = document.createElement('div')
                 container.classList.add('mapboxgl-ctrl')
+                this.playControl = container
 
                 let linkList = `<option value="-1">${t('Start...')}</option>`
                 let num = 1
@@ -302,12 +317,24 @@ export default class extends Controller {
         }
     }
 
+    getModeBox() {
+        return {
+            onAdd: () => {
+                return document.getElementById('modeBox')
+            }, getDefaultPosition: () => {
+                return 'top-right'
+            }, onRemove: () => {
+            }
+        }
+    }
+
     getDistanceBar() {
         return {
             onAdd: () => {
                 const container = document.createElement('div')
                 container.classList.add('mapboxgl-ctrl')
                 container.innerHTML = '<div data-maxfield-play-target="distanceBar" id="distanceBar"></div>'
+                this.distanceBarControl = container
                 return container
             }, getDefaultPosition: () => {
                 return 'top-left'
@@ -408,14 +435,28 @@ export default class extends Controller {
                 const bounds = new mapboxgl.LngLatBounds()
                 bounds.extend(this.location.geometry.coordinates)
                 bounds.extend(this.destination.geometry.coordinates)
-                this.map.fitBounds(bounds, {bearing: this.map.getBearing()});
+                this.map.fitBounds(bounds, {bearing: this.map.getBearing(), padding: this._fitPadding()})
                 this.startDrag()
             } else {
                 alert(t('Get location first'))
             }
         } else {
-            this.map.fitBounds(this.getBounds(), {padding: 100});
+            this.map.fitBounds(this.getBounds(), {padding: this._fitPadding()})
         }
+    }
+
+    /**
+     * The margin around what "Show all" fits on the map: clear of the buttons on the right and,
+     * in link mode, of the link list at the bottom. A phone has little room to spare.
+     */
+    _fitPadding() {
+        if (window.innerWidth >= 576) {
+            return 'link' === this.mode ? {top: 100, bottom: 250, left: 100, right: 100} : 100
+        }
+
+        return 'link' === this.mode
+            ? {top: 70, bottom: 220, left: 40, right: 90}
+            : {top: 70, bottom: 30, left: 30, right: 80}
     }
 
     async loadFarmLayer() {
@@ -741,8 +782,19 @@ export default class extends Controller {
     }
 
     setStyle(event) {
-        this.map.setStyle('mapbox://styles/' + event.target.value)
-        this.updateObjects()
+        // No diff: merging the new style into the old one drops this page's own layers (the line, the
+        // circles) without the style.load event that adds them again.
+        this.map.setStyle('mapbox://styles/' + event.target.value, {diff: false})
+        this._matchThemeToStyle(event.target.value)
+    }
+
+    /**
+     * Gives the page the light or dark look of the map style, on this page only:
+     * the theme saved for the other pages stays as it is.
+     */
+    _matchThemeToStyle(style) {
+        const dark = DARK_MAP_STYLES.includes(style)
+        document.documentElement.setAttribute('data-bs-theme', dark ? 'dark' : 'light')
     }
 
     setStyleConfig(event) {
@@ -835,25 +887,46 @@ export default class extends Controller {
         this._setMode(mode)
     }
 
+    /**
+     * Shows the items of one mode and hides those of the other.
+     * Farm: the portals with their keys, the counter, the portals in reach and the farm buttons in the menu.
+     * Link: the link list with the Next button, the destination, the line to it and the distance bar.
+     */
     _setMode(mode) {
-        if ('farm' === mode) {
-            this._toggleLayer('farm', 'block')
-            this._checkShowDone()
-            this.btnModeFarmTarget.checked = true
-            this.farmOptionsTarget.style.display = ''
-            this.farmCounterTarget.style.display = ''
-        } else if ('link' === mode) {
-            this._toggleLayer('farm', 'none')
-            this.btnModeLinkTarget.checked = true
-            this.farmOptionsTarget.style.display = 'none'
-            this.farmCounterTarget.style.display = 'none'
-        } else {
-            alert(t('Invalid mode'));
+        if ('farm' !== mode && 'link' !== mode) {
+            alert(t('Invalid mode'))
 
             return
         }
 
         this.mode = mode
+        const farm = 'farm' === mode
+
+        this.btnModeFarmTarget.checked = farm
+        this.btnModeLinkTarget.checked = !farm
+
+        this._toggleLayer('farm', farm ? 'block' : 'none')
+        if (farm) {
+            this._checkShowDone()
+            this.updateFarmCounter()
+        }
+        this.farmOptionsTarget.style.display = farm ? '' : 'none'
+        this.farmCounterTarget.style.display = farm ? '' : 'none'
+
+        this.playControl.style.display = farm ? 'none' : ''
+        this.distanceBarControl.style.display = farm ? 'none' : ''
+        this.destinationMarker.getElement().style.display = farm ? 'none' : ''
+        this.destinationMarker.getPopup()?.remove()
+        this._hideLinkStar()
+
+        document.querySelectorAll('.mapboxgl-popup').forEach(popup => popup.remove())
+
+        this.updateObjects()
+        if (!this.location) {
+            // updateObjects() needs a location; without one there is no line or distance to clear.
+            this.map.getSource('trace')?.setData(turfLineString([[0, 0], [0, 0]]))
+            this.map.getSource('circle')?.setData(turfCircle([0, 0], .04))
+        }
     }
 
     toggleCenter(event) {

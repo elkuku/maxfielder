@@ -40,6 +40,22 @@
             <button class="circle-button" data-action="maxfield-play#zoomOut" title="{{ 'Zoom out'|trans }}"><i class="bi-dash"></i></button>
         </div>
 
+        <div id="modeBox" class="mapboxgl-ctrl btn-group">
+            <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked
+                   data-action="maxfield-play#setMode"
+                   data-maxfield-play-mode-param="farm"
+                   data-maxfield-play-target="btnModeFarm"
+            >
+            <label class="btn btn-outline-success" for="btnradio1">{{ 'Farm'|trans }}</label>
+
+            <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off"
+                   data-action="maxfield-play#setMode"
+                   data-maxfield-play-mode-param="link"
+                   data-maxfield-play-target="btnModeLink"
+            >
+            <label class="btn btn-outline-success" for="btnradio2">{{ 'Link'|trans }}</label>
+        </div>
+
         <div id="optionsBox" class="mapboxgl-ctrl">
             <button
                     class="optionsBoxTrigger"
@@ -50,35 +66,21 @@
                  data-action="mouseleave->maxfield-play#optionsBoxHide"
                  data-maxfield-play-target="optionsBox"
             >
-                <div class="btn-group d-flex">
-                    <input type="radio" class="btn-check" name="btnradio" id="btnradio1" autocomplete="off" checked
-                           data-action="maxfield-play#setMode"
-                           data-maxfield-play-mode-param="farm"
-                           data-maxfield-play-target="btnModeFarm"
-                    >
-                    <label class="btn btn-outline-success" for="btnradio1">{{ 'Farm'|trans }}</label>
+                <div data-maxfield-play-target="farmOptions">
+                    <div class="btn-group">
+                        <button class="btn btn-info"
+                                data-maxfield-play-target="btnUploadKeys"
+                                data-action="maxfield-play#showModal"
+                        ><i class="bi bi-cloud-upload"></i> {{ 'Keys'|trans }}
+                        </button>
+                        <input type="checkbox" class="btn-check" id="chk-show-done" autocomplete="off"
+                               data-action="maxfield-play#toggleShowDone" checked>
+                        <label class="btn btn-outline-info" for="chk-show-done"><i class="bi bi-eye"></i> {{ 'Done'|trans }}</label>
 
-                    <input type="radio" class="btn-check" name="btnradio" id="btnradio2" autocomplete="off"
-                           data-action="maxfield-play#setMode"
-                           data-maxfield-play-mode-param="link"
-                           data-maxfield-play-target="btnModeLink"
-                    >
-                    <label class="btn btn-outline-success" for="btnradio2">{{ 'Link'|trans }}</label>
+                        <button class="btn btn-danger" data-action="maxfield-play#clearUserData" title="{{ 'Clear my progress'|trans }}"><i class="bi bi-trash"></i></button>
+                    </div>
+                    <hr>
                 </div>
-
-                <div class="btn-group" data-maxfield-play-target="farmOptions">
-                    <button class="btn btn-info"
-                            data-maxfield-play-target="btnUploadKeys"
-                            data-action="maxfield-play#showModal"
-                    ><i class="bi bi-cloud-upload"></i> {{ 'Keys'|trans }}
-                    </button>
-                    <input type="checkbox" class="btn-check" id="chk-show-done" autocomplete="off"
-                           data-action="maxfield-play#toggleShowDone" checked>
-                    <label class="btn btn-outline-info" for="chk-show-done"><i class="bi bi-eye"></i> {{ 'Done'|trans }}</label>
-
-                    <button class="btn btn-danger" data-action="maxfield-play#clearUserData" title="{{ 'Clear my progress'|trans }}"><i class="bi bi-trash"></i></button>
-                </div>
-                <hr>
                 <label for="selStyle">{{ 'Style'|trans }}</label>
                 <select id="selStyle" class="form-select" data-action="maxfield-play#setStyle">
                     {% for key, value in mapboxStylesOptions %}

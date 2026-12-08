@@ -199,6 +199,7 @@ class MaxFieldGenerator
             $command = [
                 'docker', 'run',
                 '-v', $projectRoot.':/app/share',
+                ...$this->dockerUser(),
                 '-t', $options->dockerContainer,
                 '/app/share/portals.txt',
                 '--outdir', '/app/share',
@@ -324,6 +325,21 @@ class MaxFieldGenerator
     public function getImagePath(string $item, string $image): string
     {
         return $this->rootDir.sprintf('/%s/%s', $item, $image);
+    }
+
+    /**
+     * Runs the container as the user of this process: without it, the container writes its files as root,
+     * and the plan's folder can no longer be deleted.
+     *
+     * @return list<string>
+     */
+    private function dockerUser(): array
+    {
+        if (!function_exists('posix_geteuid')) {
+            return [];
+        }
+
+        return ['--user', posix_geteuid().':'.posix_getegid()];
     }
 
     public function remove(string $item): void

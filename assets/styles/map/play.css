@@ -20,7 +20,14 @@ html, body, #map {
 }
 
 #distanceBar {
-    width: calc(100vw - 20px);
+    width: calc(100vw - 90px);
+}
+
+/* The mode switch sits left of the menu button, on the same row. */
+#modeBox {
+    clear: none;
+    background-color: var(--bs-body-bg);
+    border-radius: var(--bs-border-radius);
 }
 
 /* Messages on the map: a line of their own, clear of the menu button on the right. */
@@ -125,11 +132,22 @@ div.destinationMarker, [data-bs-theme=dark] div.destinationMarker {
     font-size: .8em;
 }
 
+/* The open menu lies over the map and the mode switch instead of pushing them aside. */
+div#optionsBox {
+    position: relative;
+}
+
 div#optionsBoxContent {
     background-color: white;
     border: 1px solid #6e6e6e;
     padding: 5px;
     display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: max-content;
+    max-width: calc(100vw - 20px);
+    z-index: 3;
 }
 
 button.optionsBoxTrigger {
@@ -174,7 +192,9 @@ button.optionsBoxTrigger {
 span#farm-counter {
     color: #b49125;
     font-size: 3em;
+    line-height: 1;
     display: block;
+    margin-top: 8px;
     padding-left: 10px;
 }
 /* app.css hides buttons and links in modal bodies; the key upload needs its Paste button and plugin links. */

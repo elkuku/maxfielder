@@ -1,5 +1,5 @@
 import {Controller} from '@hotwired/stimulus'
-import Swal from 'sweetalert2'
+import Swal from '../lib/swal.js'
 import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
