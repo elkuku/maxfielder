@@ -1,0 +1,15 @@
+{
+  "name": "maxfielder-docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vitepress dev",
+    "build": "vitepress build",
+    "preview": "vitepress preview",
+    "screenshots": "node scripts/screenshots.mjs"
+  },
+  "devDependencies": {
+    "playwright-core": "^1.65.2",
+    "vitepress": "^1.6.4"
+  }
+}

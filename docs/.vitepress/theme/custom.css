@@ -1,0 +1,65 @@
+/* Maxfielder colors: the app's green, the hero title from green to the gold of the farm counter */
+:root {
+    --vp-c-brand-1: #157347;
+    --vp-c-brand-2: #198754;
+    --vp-c-brand-3: #20a464;
+    --vp-c-brand-soft: rgba(25, 135, 84, 0.14);
+    --vp-home-hero-name-color: transparent;
+    --vp-home-hero-name-background: linear-gradient(120deg, #20a464 30%, #d4a72c);
+    --vp-home-hero-image-background-image: linear-gradient(-45deg, #20a46455 50%, #d4a72c55 50%);
+    --vp-home-hero-image-filter: blur(56px);
+}
+
+.dark {
+    --vp-c-brand-1: #6ee7a8;
+    --vp-c-brand-2: #4fd18f;
+    --vp-c-brand-3: #20a464;
+}
+
+/* Screenshots: phones beside the text or in a row, web pages full width.
+   Each comes in a light and a dark version; the one matching the page's look is shown. */
+.vp-doc img.shot-phone,
+.vp-doc .shots img {
+    width: 260px;
+    border-radius: 14px;
+    border: 1px solid var(--vp-c-divider);
+}
+
+.vp-doc img.shot-phone.right {
+    float: right;
+    margin: 0 0 16px 24px;
+}
+
+.vp-doc .shots {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin: 16px 0;
+}
+
+.vp-doc img.shot-web {
+    border-radius: 8px;
+    border: 1px solid var(--vp-c-divider);
+    margin: 16px 0;
+}
+
+html:not(.dark) .vp-doc img.dark-only,
+html.dark .vp-doc img.light-only {
+    display: none;
+}
+
+.vp-doc h2 {
+    clear: both;
+}
+
+@media (max-width: 640px) {
+    .vp-doc img.shot-phone.right {
+        float: none;
+        display: block;
+        margin: 16px auto;
+    }
+
+    .vp-doc .shots img {
+        width: calc(50% - 8px);
+    }
+}
