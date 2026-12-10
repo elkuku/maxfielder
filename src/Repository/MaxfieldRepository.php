@@ -8,6 +8,7 @@ use App\Entity\Maxfield;
 use Doctrine\Bundle\DoctrineBundle\Repository\ServiceEntityRepository;
 use Doctrine\ORM\QueryBuilder;
 use Doctrine\Persistence\ManagerRegistry;
+use SortDirection;
 
 /**
  * @extends ServiceEntityRepository<Maxfield>
@@ -33,7 +34,7 @@ class MaxfieldRepository extends ServiceEntityRepository
         ?string $search = null
     ): QueryBuilder {
         $queryBuilder = $this->createQueryBuilder('m')
-            ->orderBy('m.name', 'ASC');
+            ->orderBy('m.name', SortDirection::Ascending);
 
         if ($search) {
             $queryBuilder->andWhere('LOWER(m.name) LIKE LOWER(:search)')
