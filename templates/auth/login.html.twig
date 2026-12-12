@@ -87,7 +87,7 @@
                     </script>
                 </div>
 
-                {% if 'dev' == app.environment %}
+                {% if app.environment in ['dev', 'test'] %}
                     <div class="login-divider my-4"><span>{{ 'Development only'|trans }}</span></div>
 
                     <form method="post" action="{{ path('login') }}">

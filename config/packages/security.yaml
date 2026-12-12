@@ -19,10 +19,11 @@ security:
             lazy: true
             user_checker_on_refresh: true
 
-            entry_point: App\Security\LoginFormAuthenticator
+            # Sends anonymous users to the login page, whichever logins the environment offers.
+            entry_point_path: login
 
+            # The password-less LoginFormAuthenticator is added for dev and test below.
             custom_authenticators:
-                - App\Security\LoginFormAuthenticator
                 - App\Security\GoogleIdentityAuthenticator
                 - App\Security\GoogleAuthenticator
             # Activate different ways to authenticate:
@@ -30,9 +31,6 @@ security:
 
             # https://symfony.com/doc/current/security/impersonating_user.html
             # switch_user: true
-            form_login:
-                login_path: login
-                check_path: login
 
             logout:
                 path: /logout
@@ -51,3 +49,15 @@ security:
 
     role_hierarchy:
         ROLE_ADMIN: ROLE_AGENT
+
+when@dev:
+    security:
+        firewalls: &form_login_firewalls
+            main:
+                # Signs in as any existing user without a password: never enable it in prod.
+                custom_authenticators:
+                    - App\Security\LoginFormAuthenticator
+
+when@test:
+    security:
+        firewalls: *form_login_firewalls

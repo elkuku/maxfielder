@@ -28,9 +28,8 @@ final class LoginFormAuthenticatorTest extends WebTestCase
         $client = self::createClient();
         UserFactory::createOne(['identifier' => 'testagent']);
 
-        $client->request(Request::METHOD_POST, '/login', [
-            'identifier' => 'testagent',
-        ]);
+        $client->request(Request::METHOD_GET, '/login');
+        $client->submitForm('Sign in', ['identifier' => 'testagent']);
 
         self::assertResponseRedirects('/');
         $client->followRedirect();
@@ -41,12 +40,26 @@ final class LoginFormAuthenticatorTest extends WebTestCase
     {
         $client = self::createClient();
 
-        $client->request(Request::METHOD_POST, '/login', [
-            'identifier' => 'nobody',
-        ]);
+        $client->request(Request::METHOD_GET, '/login');
+        $client->submitForm('Sign in', ['identifier' => 'nobody']);
 
         // Redirects back to login on failure
         self::assertResponseRedirects('/login');
+    }
+
+    public function testLoginWithoutCsrfTokenFails(): void
+    {
+        $client = self::createClient();
+        UserFactory::createOne(['identifier' => 'testagent']);
+
+        $client->request(Request::METHOD_POST, '/login', [
+            'identifier' => 'testagent',
+        ]);
+
+        self::assertResponseRedirects('/login');
+
+        $client->request(Request::METHOD_GET, '/maxfield/plan');
+        self::assertResponseRedirects();
     }
 
     public function testLogoutRedirectsToLogin(): void
@@ -70,9 +83,8 @@ final class LoginFormAuthenticatorTest extends WebTestCase
         $client->request(Request::METHOD_GET, '/maxfield/plan');
         self::assertResponseRedirects();
 
-        $client->request(Request::METHOD_POST, '/login', [
-            'identifier' => 'agent42',
-        ]);
+        $client->request(Request::METHOD_GET, '/login');
+        $client->submitForm('Sign in', ['identifier' => 'agent42']);
 
         // Should redirect to the originally requested page
         self::assertResponseRedirects('/maxfield/plan');

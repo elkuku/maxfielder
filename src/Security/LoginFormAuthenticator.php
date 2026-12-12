@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Security;
 
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\HttpFoundation\RedirectResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Routing\RouterInterface;
@@ -16,16 +15,18 @@ use Symfony\Component\Security\Http\Authenticator\Passport\Badge\UserBadge;
 use Symfony\Component\Security\Http\Authenticator\Passport\Passport;
 use Symfony\Component\Security\Http\Authenticator\Passport\SelfValidatingPassport;
 use Symfony\Component\Security\Http\Util\TargetPathTrait;
-use UnexpectedValueException;
 
+/**
+ * Password-less login for development: signs in as any existing user.
+ *
+ * Only registered on the firewall in the dev and test environments, see config/packages/security.yaml.
+ */
 class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 {
     use TargetPathTrait;
 
     public function __construct(
         private readonly RouterInterface $router,
-        #[Autowire(env: 'APP_ENV')]
-        private readonly string $appEnv
     ) {
     }
 
@@ -36,21 +37,15 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
 
     public function authenticate(Request $request): Passport
     {
-        if (false === in_array($this->appEnv, ['dev', 'test'], true)) {
-            throw new UnexpectedValueException('GTFO!');
-        }
-
-        $badges = [new RememberMeBadge()];
-        if ('test' !== $this->appEnv) {
-            $badges[] = new CsrfTokenBadge(
-                'login',
-                (string) $request->request->get('_csrf_token')
-            );
-        }
-
         return new SelfValidatingPassport(
             new UserBadge((string) $request->request->get('identifier')),
-            $badges
+            [
+                new CsrfTokenBadge(
+                    'login',
+                    (string) $request->request->get('_csrf_token')
+                ),
+                new RememberMeBadge(),
+            ]
         );
     }
 
