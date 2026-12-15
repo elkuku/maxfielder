@@ -7,11 +7,7 @@ namespace App\Controller;
 use App\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\String\UnicodeString;
 use Symfony\Contracts\Translation\TranslatorInterface;
-
-use function Symfony\Component\String\u;
 
 /**
  * @method User|null getUser()
@@ -46,29 +42,14 @@ class BaseController extends AbstractController
         $this->addFlash($type, $this->trans($message, $parameters));
     }
 
-    protected function getRefererString(Request $request): UnicodeString
+    /**
+     * Checks the stateless token, sent as a form field or (by fetch requests) as a header.
+     */
+    protected function isSubmitTokenValid(Request $request): bool
     {
-        $referer = (string) $request->headers->get('referer');
-
-        return u($referer);
-    }
-
-    protected function getInternalReferer(
-        Request $request,
-        RouterInterface $router
-    ): string {
-        $referer = $this->getRefererString($request);
-        if ($referer->isEmpty()) {
-            return '';
-        }
-
-        $refererPathInfo = Request::create($referer->toString())->getPathInfo();
-
-        $routeInfos = $router->match($refererPathInfo);
-
-        /** @var string $route */
-        $route = $routeInfos['_route'] ?? '';
-
-        return $route;
+        return $this->isCsrfTokenValid(
+            'submit',
+            (string) ($request->headers->get('X-CSRF-Token') ?? $request->request->get('_csrf_token'))
+        );
     }
 }

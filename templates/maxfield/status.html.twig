@@ -5,12 +5,15 @@
 {% block body %}
     <h3>{{ 'Maxfield status'|trans }}</h3>
     <h4>{{ maxfield.name }}</h4>
+    <form id="delete-form" method="post" action="{{ path('max_fields_delete', {'id': maxfield.id}) }}">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+    </form>
     <div data-controller="maxfieldstatus"
         data-fetch-url="{{ path('maxfield_status', {id: maxfield.id}) }}">
         <div class="btn-group d-none" data-maxfieldstatus-target="actions">
             <a href="{{ path('maxfield_play', {'path': maxfield.path}) }}" class="btn btn-outline-success">{{ 'Play'|trans }}</a>
             <a href="{{ path('max_fields_result', {'path': maxfield.path}) }}" class="btn btn-outline-info">{{ 'View'|trans }}</a>
-            <a href="{{ path('max_fields_delete', {'id': maxfield.id}) }}" class="btn btn-outline-danger">{{ 'Delete'|trans }}</a>
+            <button type="submit" form="delete-form" class="btn btn-outline-danger">{{ 'Delete'|trans }}</button>
         </div>
         <div class="row">
             <div class="col-1"></div>

@@ -33,7 +33,6 @@ use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Attribute\MapRequestPayload;
 use Symfony\Component\HttpKernel\Profiler\Profiler;
 use Symfony\Component\Routing\Attribute\Route;
-use Symfony\Component\Routing\RouterInterface;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Throwable;
 
@@ -45,7 +44,6 @@ class MaxFieldsController extends BaseController
         private readonly IngressHelper $ingressHelper,
         private readonly WaypointRepository $repository,
         private readonly MaxFieldGenerator $maxFieldGenerator,
-        private readonly RouterInterface $router,
         private readonly EntityManagerInterface $entityManager,
         private readonly PreviewImageBuilder $previewImageBuilder,
         private readonly UserSettingsProvider $userSettingsProvider,
@@ -81,6 +79,10 @@ class MaxFieldsController extends BaseController
         Maxfield $maxfield,
         Request $request,
     ): JsonResponse {
+        if (!$this->isSubmitTokenValid($request)) {
+            return $this->json(['error' => $this->trans('The page has expired. Reload it and try again.')], Response::HTTP_FORBIDDEN);
+        }
+
         $response = [];
         try {
             /** @var array{agentNum: int|string} $data */
@@ -107,7 +109,7 @@ class MaxFieldsController extends BaseController
         Maxfield $maxfield,
         Request $request,
     ): JsonResponse {
-        if (!$this->isCsrfTokenValid('submit', (string) $request->headers->get('X-CSRF-Token'))) {
+        if (!$this->isSubmitTokenValid($request)) {
             return $this->json(['error' => $this->trans('The page has expired. Reload it and try again.')], Response::HTTP_FORBIDDEN);
         }
 
@@ -224,7 +226,7 @@ class MaxFieldsController extends BaseController
         Request $request,
         //   #[MapRequestPayload] MaxfieldCreateType $maxfieldType,
     ): Response {
-        if (!$this->isCsrfTokenValid('submit', (string) $request->request->get('_csrf_token'))) {
+        if (!$this->isSubmitTokenValid($request)) {
             $this->addTranslatedFlash('danger', 'The page has expired. Reload it and try again.');
 
             return $this->redirectToRoute('app_maxfields_plan');
@@ -385,7 +387,7 @@ class MaxFieldsController extends BaseController
         $fieldIterations = $request->request->getInt('fieldIterations', MaxfieldOptions::DEFAULT_FIELD_ITERATIONS);
 
         return match (true) {
-            !$this->isCsrfTokenValid('submit', (string) $request->request->get('_csrf_token')) => 'The page has expired. Reload it and try again.',
+            !$this->isSubmitTokenValid($request) => 'The page has expired. Reload it and try again.',
             $playersNum < 1 || $playersNum > MaxfieldOptions::MAX_AGENTS => 'Invalid number of agents',
             $fieldIterations < 1 || $fieldIterations > MaxfieldOptions::MAX_FIELD_ITERATIONS => 'Invalid number of field plans',
             default => null,
@@ -428,7 +430,7 @@ class MaxFieldsController extends BaseController
         );
     }
 
-    #[Route(path: 'maxfield/delete/{id}', name: 'max_fields_delete', methods: ['GET'])]
+    #[Route(path: 'maxfield/delete/{id}', name: 'max_fields_delete', methods: ['POST'])]
     public function delete(
         Maxfield $maxfield,
         Request $request,
@@ -438,6 +440,12 @@ class MaxFieldsController extends BaseController
             $maxfield,
             'You are not allowed to delete this item :('
         );
+
+        if (!$this->isSubmitTokenValid($request)) {
+            $this->addTranslatedFlash('danger', 'The page has expired. Reload it and try again.');
+
+            return $this->redirectToRoute('default');
+        }
 
         $item = $maxfield->getPath();
         try {
@@ -451,16 +459,20 @@ class MaxFieldsController extends BaseController
             $this->addFlash('warning', $ioException->getMessage());
         }
 
-        $referer = $this->getInternalReferer($request, $this->router);
-
-        return $this->redirectToRoute($referer ?: 'default');
+        return $this->redirectToRoute('default');
     }
 
-    #[Route(path: 'maxfield/delete-files/{item}', name: 'maxfield_delete_files', methods: ['GET'])]
-    public function deleteFiles(string $item): RedirectResponse
+    #[Route(path: 'maxfield/delete-files/{item}', name: 'maxfield_delete_files', methods: ['POST'])]
+    public function deleteFiles(string $item, Request $request): RedirectResponse
     {
         if (!$this->isGranted('ROLE_ADMIN')) {
             throw $this->createAccessDeniedException('You are not allowed to delete this item :(');
+        }
+
+        if (!$this->isSubmitTokenValid($request)) {
+            $this->addTranslatedFlash('danger', 'The page has expired. Reload it and try again.');
+
+            return $this->redirectToRoute('default');
         }
 
         try {

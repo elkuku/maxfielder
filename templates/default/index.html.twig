@@ -24,7 +24,6 @@
                     title: 'Remove this item?'|trans,
                     icon: 'warning',
                     confirmButtonText: 'Yes, remove it'|trans,
-                    submitAsync: true,
                 }) }}
                         data-action="submit-confirm:async:submitted->reload-content#refreshContent submit-confirm:async:submitted->reload-content#refreshContent2"
                         data-reload-content-target="content2"
@@ -60,12 +59,14 @@
                     {% for folder in unregisteredFolders %}
                         <li class="list-group-item d-flex justify-content-between align-items-center">
                             <code>{{ folder }}</code>
-                            <a class="btn btn-sm btn-outline-danger"
-                               href="{{ path('maxfield_delete_files', {'item': folder}) }}"
-                               onclick="return confirm('{{ 'Delete the folder {name}?'|trans({name: folder})|e('js') }}')"
+                            <form method="post" action="{{ path('maxfield_delete_files', {'item': folder}) }}"
+                                  onsubmit="return confirm('{{ 'Delete the folder {name}?'|trans({name: folder})|e('js') }}')"
                             >
-                                <i class="bi bi-trash"></i> {{ 'Delete'|trans }}
-                            </a>
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> {{ 'Delete'|trans }}
+                                </button>
+                            </form>
                         </li>
                     {% endfor %}
                 </ul>

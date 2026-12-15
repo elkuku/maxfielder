@@ -76,7 +76,7 @@ class ImportController extends BaseController
      */
     private function getItems(Request $request): array
     {
-        if (!$this->isCsrfTokenValid('submit', (string) $request->headers->get('X-CSRF-Token'))) {
+        if (!$this->isSubmitTokenValid($request)) {
             throw new UnexpectedValueException('The page has expired. Reload it and try again.');
         }
 

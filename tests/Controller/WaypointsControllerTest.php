@@ -128,7 +128,7 @@ final class WaypointsControllerTest extends WebTestCase
         $wp = WaypointFactory::createOne();
         $client->loginUser($user);
 
-        $client->request(Request::METHOD_GET, '/waypoint-remove/'.$wp->getId());
+        $client->request(Request::METHOD_POST, '/waypoint-remove/'.$wp->getId(), server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -140,7 +140,7 @@ final class WaypointsControllerTest extends WebTestCase
         $wp = WaypointFactory::createOne(['name' => 'Delete Me']);
         $client->loginUser($admin);
 
-        $client->request(Request::METHOD_GET, '/waypoint-remove/'.$wp->getId());
+        $client->request(Request::METHOD_POST, '/waypoint-remove/'.$wp->getId(), server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseRedirects('/');
     }
@@ -153,9 +153,21 @@ final class WaypointsControllerTest extends WebTestCase
         $client->loginUser($admin);
 
         $crawler = $client->request(Request::METHOD_GET, '/waypoint/'.$wp->getId());
-        $form = $crawler->filter('form')->form();
+        $form = $crawler->filter('form[name="waypoint_form"]')->form();
         $client->submit($form, ['waypoint_form[name]' => 'New Portal Name']);
 
         self::assertResponseRedirects('/');
+    }
+
+    public function testRemoveRejectsAMissingCsrfToken(): void
+    {
+        $client = self::createClient();
+        $wp = WaypointFactory::createOne();
+        $client->loginUser(UserFactory::createOne(['role' => UserRole::ADMIN]));
+
+        $client->request(Request::METHOD_POST, '/waypoint-remove/'.$wp->getId(), server: ['HTTP_ORIGIN' => 'http://localhost']);
+
+        self::assertResponseRedirects('/');
+        WaypointFactory::assert()->count(1);
     }
 }

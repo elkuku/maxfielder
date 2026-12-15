@@ -57,7 +57,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $maxfield = MaxfieldFactory::createOne(['owner' => $owner]);
         $client->loginUser($other);
 
-        $client->request(Request::METHOD_GET, '/maxfield/delete/'.$maxfield->getId());
+        $client->request(Request::METHOD_POST, '/maxfield/delete/'.$maxfield->getId(), server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -69,7 +69,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => 'no-such-dir']);
         $client->loginUser($user);
 
-        $client->request(Request::METHOD_GET, '/maxfield/delete/'.$maxfield->getId());
+        $client->request(Request::METHOD_POST, '/maxfield/delete/'.$maxfield->getId(), server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseRedirects();
     }
@@ -128,7 +128,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $user = UserFactory::createOne(['role' => UserRole::AGENT]);
         $client->loginUser($user);
 
-        $client->request(Request::METHOD_GET, '/maxfield/delete-files/some-item');
+        $client->request(Request::METHOD_POST, '/maxfield/delete-files/some-item', server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseStatusCodeSame(403);
     }
@@ -139,7 +139,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $admin = UserFactory::createOne(['role' => UserRole::ADMIN]);
         $client->loginUser($admin);
 
-        $client->request(Request::METHOD_GET, '/maxfield/delete-files/no-such-item');
+        $client->request(Request::METHOD_POST, '/maxfield/delete-files/no-such-item', server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseRedirects();
     }
@@ -154,6 +154,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/clear-user-data/'.$maxfield->getPath(),
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1]) ?: '',
         );
 
@@ -224,7 +225,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
     }
 
-    public function testDeleteWithRefererRedirectsToReferer(): void
+    public function testDeleteFromTheResultPageRedirectsToTheHomePage(): void
     {
         $client = self::createClient();
         $user = UserFactory::createOne(['role' => UserRole::AGENT]);
@@ -232,12 +233,12 @@ final class MaxFieldsControllerTest extends WebTestCase
         $client->loginUser($user);
 
         $client->request(
-            Request::METHOD_GET,
+            Request::METHOD_POST,
             '/maxfield/delete/'.$maxfield->getId(),
-            server: ['HTTP_REFERER' => 'http://localhost/maxfield/plan'],
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost', 'HTTP_REFERER' => 'http://localhost/maxfield/show/no-such-dir'],
         );
 
-        self::assertResponseRedirects('/maxfield/plan');
+        self::assertResponseRedirects('/');
     }
 
     public function testSubmitUserDataWithFarmDone(): void
@@ -336,5 +337,46 @@ final class MaxFieldsControllerTest extends WebTestCase
         );
 
         self::assertResponseRedirects('/maxfield/plan');
+    }
+
+    public function testDeleteRejectsAMissingCsrfToken(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => 'no-such-dir']);
+        $client->loginUser($user);
+
+        $client->request(Request::METHOD_POST, '/maxfield/delete/'.$maxfield->getId(), server: ['HTTP_ORIGIN' => 'http://localhost']);
+
+        self::assertResponseRedirects('/');
+        MaxfieldFactory::assert()->count(1);
+    }
+
+    public function testDeleteFilesRejectsAMissingCsrfToken(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne(['role' => UserRole::ADMIN]));
+
+        $client->request(Request::METHOD_POST, '/maxfield/delete-files/no-such-item', server: ['HTTP_ORIGIN' => 'http://localhost']);
+        $client->followRedirect();
+
+        self::assertSelectorTextContains('body', 'The page has expired');
+    }
+
+    public function testClearUserDataRejectsAForeignOrigin(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user]);
+        $client->loginUser($user);
+
+        $client->request(
+            Request::METHOD_POST,
+            '/maxfield/clear-user-data/'.$maxfield->getPath(),
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'https://example.com'],
+            content: json_encode(['agentNum' => 1]) ?: '',
+        );
+
+        self::assertResponseStatusCodeSame(403);
     }
 }

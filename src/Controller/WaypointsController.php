@@ -58,11 +58,18 @@ class WaypointsController extends BaseController
         );
     }
 
-    #[Route(path: '/waypoint-remove/{id}', name: 'waypoints_remove', methods: ['GET'])]
+    #[Route(path: '/waypoint-remove/{id}', name: 'waypoints_remove', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function remove(
-        Waypoint $waypoint
+        Waypoint $waypoint,
+        Request $request,
     ): RedirectResponse {
+        if (!$this->isSubmitTokenValid($request)) {
+            $this->addTranslatedFlash('danger', 'The page has expired. Reload it and try again.');
+
+            return $this->redirectToRoute('default');
+        }
+
         $this->entityManager->remove($waypoint);
 
         $this->entityManager->flush();
