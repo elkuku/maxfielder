@@ -4,6 +4,7 @@
     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
 </div>
 <form method="POST" action="{{ path('maxfield_generate_variant', {'id': maxfield.id}) }}" target="_blank">
+    <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
     <div class="modal-body">
         <p class="small text-muted">
             {% if savedOptions %}

@@ -105,7 +105,7 @@
                             <button type="submit" class="btn btn-primary px-4">{{ 'Sign in'|trans }}</button>
                         </div>
                         <div class="form-text">{{ 'Signs in as any existing user, without a password.'|trans }}</div>
-                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('login') }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('authenticate') }}" data-controller="csrf-protection">
                     </form>
                 {% endif %}
             </div>

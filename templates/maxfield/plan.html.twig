@@ -52,6 +52,7 @@
                         <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
                     </div>
                     <form action="{{ path('export-maxfields') }}" method="post">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
                         <div class="modal-body">
                             <div class="alert" {{ stimulus_target('maxfield-plan', 'modalStatus') }}></div>
                             <div class="controls" {{ stimulus_target('maxfield-plan', 'modalControls') }}>

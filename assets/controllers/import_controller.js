@@ -1,5 +1,6 @@
 import {Controller} from '@hotwired/stimulus'
 
+import {csrfHeaders} from '../lib/csrf.js'
 import {t, locale} from '../lib/i18n.js'
 
 import '../styles/import.css'
@@ -29,7 +30,6 @@ export default class extends Controller {
     static values = {
         analyzeUrl: String,
         batchUrl: String,
-        csrfToken: String,
     }
 
     static targets = [
@@ -426,7 +426,7 @@ export default class extends Controller {
             headers: {
                 'Content-Type': 'application/json',
                 'Accept': 'application/json',
-                'X-CSRF-Token': this.csrfTokenValue,
+                ...csrfHeaders(),
             },
             body: JSON.stringify(body),
         })

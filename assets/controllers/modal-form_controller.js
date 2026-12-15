@@ -1,5 +1,6 @@
 import {Controller} from '@hotwired/stimulus'
 import { Modal } from 'bootstrap';
+import {generateCsrfToken} from './csrf_protection_controller.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -23,6 +24,8 @@ export default class extends Controller {
         console.log('submitting...', event)
         event.preventDefault();
         const form = this.modalBodyTarget.getElementsByTagName('form')[0]
+        // The Save button of the modal is outside the form, so it fires no submit event.
+        generateCsrfToken(form)
 
         try {
             let response = await fetch(this.currentUrl, {

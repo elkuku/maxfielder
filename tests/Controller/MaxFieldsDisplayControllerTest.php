@@ -95,11 +95,12 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->loginUser($user);
 
         $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            '_csrf_token' => 'csrf-token',
             'playersNum' => '2',
             'engine' => 'python',
             'fieldIterations' => '50',
             'walkLess' => 'on',
-        ]);
+        ], server: ['HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseIsSuccessful();
 
@@ -121,11 +122,12 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->loginUser($user);
 
         $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            '_csrf_token' => 'csrf-token',
             'playersNum' => '1',
             'engine' => 'php',
             'walkLess' => 'on',
             'skipMapBackground' => 'on',
-        ]);
+        ], server: ['HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseIsSuccessful();
 
@@ -156,9 +158,10 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->loginUser($user);
 
         $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            '_csrf_token' => 'csrf-token',
             'playersNum' => '2',
             'fieldIterations' => '5000',
-        ]);
+        ], server: ['HTTP_ORIGIN' => 'http://localhost']);
 
         self::assertResponseRedirects('/maxfield/show/'.self::TEST_PATH);
         $this->assertDirectoryDoesNotExist($this->fixtureDir.'-v1');
@@ -207,6 +210,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
         );
 
@@ -230,6 +234,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
         );
 
@@ -257,6 +262,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
         );
 
@@ -277,6 +283,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1, 'keys' => '[{"guid": "test-guid-001", "title": "A"}]']) ?: '',
         );
 
@@ -285,5 +292,38 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
         $data = json_decode((string) $client->getResponse()->getContent(), true);
         $this->assertIsString($data['error'] ?? null);
         $this->assertStringStartsWith('The export has no key data.', $data['error']);
+    }
+
+    public function testRerunRejectsAMissingCsrfToken(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        $maxfield = MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH]);
+        $client->loginUser($user);
+
+        $client->request(Request::METHOD_POST, '/maxfield/generate-variant/'.$maxfield->getId(), [
+            'playersNum' => '2',
+            'engine' => 'php',
+        ], server: ['HTTP_ORIGIN' => 'http://localhost']);
+
+        self::assertResponseRedirects('/maxfield/show/'.self::TEST_PATH);
+        $this->assertDirectoryDoesNotExist($this->fixtureDir.'-v1');
+    }
+
+    public function testSubmitUserDataRejectsAForeignOrigin(): void
+    {
+        $client = self::createClient();
+        $user = UserFactory::createOne(['role' => UserRole::AGENT]);
+        MaxfieldFactory::createOne(['owner' => $user, 'path' => self::TEST_PATH]);
+        $client->loginUser($user);
+
+        $client->request(
+            Request::METHOD_POST,
+            '/maxfield/submit-user-data/'.self::TEST_PATH,
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'https://example.com'],
+            content: json_encode(['agentNum' => 1, 'current_point' => '5']) ?: '',
+        );
+
+        self::assertResponseStatusCodeSame(403);
     }
 }

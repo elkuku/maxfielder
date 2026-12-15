@@ -7,6 +7,8 @@ namespace App\Controller\Admin;
 use App\Enum\UserRole;
 use App\Repository\UserRepository;
 use EasyCorp\Bundle\EasyAdminBundle\Attribute\AdminDashboard;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Assets;
+use EasyCorp\Bundle\EasyAdminBundle\Config\Crud;
 use EasyCorp\Bundle\EasyAdminBundle\Config\Dashboard;
 use EasyCorp\Bundle\EasyAdminBundle\Config\MenuItem;
 use EasyCorp\Bundle\EasyAdminBundle\Controller\AbstractDashboardController;
@@ -37,6 +39,21 @@ class DashboardController extends AbstractDashboardController
     {
         return Dashboard::new()
             ->setTitle('Playground One Admin');
+    }
+
+    #[Override]
+    public function configureCrud(): Crud
+    {
+        // The token_id of the form config applies only to autoconfigured form types, not to those of EasyAdmin.
+        return parent::configureCrud()
+            ->setFormOptions(['csrf_token_id' => 'submit']);
+    }
+
+    #[Override]
+    public function configureAssets(): Assets
+    {
+        return parent::configureAssets()
+            ->addAssetMapperEntry('admin');
     }
 
     #[Override]

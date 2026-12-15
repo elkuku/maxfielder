@@ -1,3 +1,5 @@
+import {csrfHeaders} from './csrf.js'
+
 export class MapDataLoader {
 
     urls = []
@@ -28,7 +30,8 @@ export class MapDataLoader {
             method: 'POST',
             body: JSON.stringify(data),
             headers: {
-                "Content-type": "application/json; charset=UTF-8"
+                "Content-type": "application/json; charset=UTF-8",
+                ...csrfHeaders()
             }
         })
     }

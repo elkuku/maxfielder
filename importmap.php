@@ -39,6 +39,7 @@ return [
     '@turf/invariant' => ['version' => '7.5.1'],
     '@turf/meta' => ['version' => '7.5.1'],
     '@turf/projection' => ['version' => '7.5.1'],
+    'admin' => ['path' => './assets/admin.js', 'entrypoint' => true],
     'app' => ['path' => './assets/app.js', 'entrypoint' => true],
     'bootstrap' => ['version' => '5.3.9'],
     'bootstrap-icons/font/bootstrap-icons.min.css' => ['version' => '1.13.2', 'type' => 'css'],

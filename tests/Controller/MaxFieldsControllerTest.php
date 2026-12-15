@@ -173,6 +173,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.$maxfield->getPath(),
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1, 'current_point' => '5']) ?: '',
         );
 
@@ -249,6 +250,7 @@ final class MaxFieldsControllerTest extends WebTestCase
         $client->request(
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.$maxfield->getPath(),
+            server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
             content: json_encode(['agentNum' => 1, 'farm_done' => [1, 2]]) ?: '',
         );
 
@@ -319,5 +321,20 @@ final class MaxFieldsControllerTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('form[action="/maxfield/generate-variant/'.$maxfield->getId().'"]');
         self::assertInputValueSame('playersNum', '1');
+    }
+
+    public function testGenerateMaxFieldsRejectsAMissingCsrfToken(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne(['role' => UserRole::AGENT]));
+
+        $client->request(
+            Request::METHOD_POST,
+            '/maxfield/export',
+            ['buildName' => 'Test', 'points' => '1'],
+            server: ['HTTP_ORIGIN' => 'http://localhost'],
+        );
+
+        self::assertResponseRedirects('/maxfield/plan');
     }
 }

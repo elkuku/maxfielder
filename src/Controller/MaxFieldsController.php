@@ -107,6 +107,10 @@ class MaxFieldsController extends BaseController
         Maxfield $maxfield,
         Request $request,
     ): JsonResponse {
+        if (!$this->isCsrfTokenValid('submit', (string) $request->headers->get('X-CSRF-Token'))) {
+            return $this->json(['error' => $this->trans('The page has expired. Reload it and try again.')], Response::HTTP_FORBIDDEN);
+        }
+
         $response = [];
         $status = 200;
 
@@ -220,6 +224,12 @@ class MaxFieldsController extends BaseController
         Request $request,
         //   #[MapRequestPayload] MaxfieldCreateType $maxfieldType,
     ): Response {
+        if (!$this->isCsrfTokenValid('submit', (string) $request->request->get('_csrf_token'))) {
+            $this->addTranslatedFlash('danger', 'The page has expired. Reload it and try again.');
+
+            return $this->redirectToRoute('app_maxfields_plan');
+        }
+
         $maxfieldType = new MaxfieldCreateType();
         $maxfieldType->points = (string) $request->request->get('points');
         $maxfieldType->buildName = (string) $request->request->get('buildName');
@@ -308,20 +318,16 @@ class MaxFieldsController extends BaseController
         Maxfield $maxfield,
         Request $request,
     ): Response {
+        $error = $this->getVariantRequestError($request);
+
+        if (null !== $error) {
+            $this->addTranslatedFlash('danger', $error);
+
+            return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
+        }
+
         $playersNum = $request->request->getInt('playersNum', 1);
         $fieldIterations = $request->request->getInt('fieldIterations', MaxfieldOptions::DEFAULT_FIELD_ITERATIONS);
-
-        if ($playersNum < 1 || $playersNum > MaxfieldOptions::MAX_AGENTS) {
-            $this->addTranslatedFlash('danger', 'Invalid number of agents');
-
-            return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
-        }
-
-        if ($fieldIterations < 1 || $fieldIterations > MaxfieldOptions::MAX_FIELD_ITERATIONS) {
-            $this->addTranslatedFlash('danger', 'Invalid number of field plans');
-
-            return $this->redirectToRoute('max_fields_result', ['path' => $maxfield->getPath()]);
-        }
 
         $originalPath = $maxfield->getPath() ?? '';
         $userSettings = $this->userSettingsProvider->forUser($this->getUser());
@@ -371,6 +377,19 @@ class MaxFieldsController extends BaseController
 
             return $this->redirectToRoute('max_fields_result', ['path' => $originalPath]);
         }
+    }
+
+    private function getVariantRequestError(Request $request): ?string
+    {
+        $playersNum = $request->request->getInt('playersNum', 1);
+        $fieldIterations = $request->request->getInt('fieldIterations', MaxfieldOptions::DEFAULT_FIELD_ITERATIONS);
+
+        return match (true) {
+            !$this->isCsrfTokenValid('submit', (string) $request->request->get('_csrf_token')) => 'The page has expired. Reload it and try again.',
+            $playersNum < 1 || $playersNum > MaxfieldOptions::MAX_AGENTS => 'Invalid number of agents',
+            $fieldIterations < 1 || $fieldIterations > MaxfieldOptions::MAX_FIELD_ITERATIONS => 'Invalid number of field plans',
+            default => null,
+        };
     }
 
     #[Route(path: 'maxfield/edit/{id}', name: 'maxfield_edit', methods: [

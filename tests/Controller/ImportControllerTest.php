@@ -39,7 +39,7 @@ final class ImportControllerTest extends WebTestCase
 
         self::assertResponseIsSuccessful();
         $this->assertCount(1, $crawler->filter('textarea'));
-        self::assertSelectorExists('[data-controller="import"][data-import-csrf-token-value]');
+        self::assertSelectorExists('[data-controller="import"]');
     }
 
     public function testAnalyzeDetectsTheFormat(): void
@@ -201,9 +201,8 @@ final class ImportControllerTest extends WebTestCase
         $headers = ['CONTENT_TYPE' => 'application/json'];
 
         if ($withToken) {
-            // Load the page first: it creates the token in the session.
-            $crawler = $client->request(Request::METHOD_GET, '/import');
-            $headers['HTTP_X_CSRF_TOKEN'] = (string) $crawler->filter('[data-import-csrf-token-value]')->attr('data-import-csrf-token-value');
+            $headers['HTTP_X_CSRF_TOKEN'] = 'csrf-token';
+            $headers['HTTP_ORIGIN'] = 'http://localhost';
         }
 
         $client->request(Request::METHOD_POST, $url, [], [], $headers, (string) json_encode($body));

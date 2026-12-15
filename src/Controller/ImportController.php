@@ -20,8 +20,6 @@ use UnexpectedValueException;
 #[IsGranted('ROLE_ADMIN')]
 class ImportController extends BaseController
 {
-    private const string CSRF_ID = 'import';
-
     public function __construct(
         private readonly WayPointParser $wayPointParser,
         private readonly WaypointImporter $waypointImporter,
@@ -31,9 +29,7 @@ class ImportController extends BaseController
     #[Route(path: '/import', name: 'import', methods: ['GET'])]
     public function index(): Response
     {
-        return $this->render('import/index.html.twig', [
-            'csrfId' => self::CSRF_ID,
-        ]);
+        return $this->render('import/index.html.twig');
     }
 
     /**
@@ -80,7 +76,7 @@ class ImportController extends BaseController
      */
     private function getItems(Request $request): array
     {
-        if (!$this->isCsrfTokenValid(self::CSRF_ID, (string) $request->headers->get('X-CSRF-Token'))) {
+        if (!$this->isCsrfTokenValid('submit', (string) $request->headers->get('X-CSRF-Token'))) {
             throw new UnexpectedValueException('The page has expired. Reload it and try again.');
         }
 

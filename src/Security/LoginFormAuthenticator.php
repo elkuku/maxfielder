@@ -41,7 +41,7 @@ class LoginFormAuthenticator extends AbstractLoginFormAuthenticator
             new UserBadge((string) $request->request->get('identifier')),
             [
                 new CsrfTokenBadge(
-                    'login',
+                    'authenticate',
                     (string) $request->request->get('_csrf_token')
                 ),
                 new RememberMeBadge(),
