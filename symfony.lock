@@ -169,9 +169,6 @@
     "monolog/monolog": {
         "version": "2.3.5"
     },
-    "myclabs/deep-copy": {
-        "version": "1.10.2"
-    },
     "nikic/php-parser": {
         "version": "v4.13.2"
     },
