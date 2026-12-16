@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "75fd6e330e2347f10b69ae41832a235a",
+    "content-hash": "5ffa46b8bef11262c2f1ef3a7850a0b8",
     "packages": [
         {
             "name": "composer/semver",
@@ -10216,6 +10216,54 @@
             "published-time": "2026-12-03T17:01:51+00:00"
         },
         {
+            "name": "phpstan/phpdoc-parser",
+            "version": "2.6.1",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/phpstan/phpdoc-parser.git",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/phpstan/phpdoc-parser/zipball/1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "reference": "1bc0488cf416c438c4b2194bebf57840f16c1eb6",
+                "shasum": ""
+            },
+            "require": {
+                "php": "^7.4 || ^8.0"
+            },
+            "require-dev": {
+                "doctrine/annotations": "^2.0",
+                "nikic/php-parser": "^5.3.0",
+                "php-parallel-lint/php-parallel-lint": "^1.2",
+                "phpstan/extension-installer": "^1.0",
+                "phpstan/phpstan": "^2.0",
+                "phpstan/phpstan-phpunit": "^2.0",
+                "phpstan/phpstan-strict-rules": "^2.0",
+                "phpunit/phpunit": "^9.6",
+                "symfony/process": "^5.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "PHPStan\\PhpDocParser\\": [
+                        "src/"
+                    ]
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "description": "PHPDoc parser with support for nullable, intersection and generic types",
+            "support": {
+                "issues": "https://github.com/phpstan/phpdoc-parser/issues",
+                "source": "https://github.com/phpstan/phpdoc-parser/tree/2.6.1"
+            },
+            "time": "2026-12-03T16:54:54+00:00",
+            "published-time": "2026-12-03T17:01:37+00:00"
+        },
+        {
             "name": "phpstan/phpstan",
             "version": "2.4.0",
             "dist": {
@@ -14604,58 +14652,78 @@
             "published-time": "2026-12-16T08:38:49+00:00"
         },
         {
-            "name": "tomasvotruba/cognitive-complexity",
-            "version": "1.3.0",
+            "name": "symplify/phpstan-rules",
+            "version": "14.21.1",
             "source": {
                 "type": "git",
-                "url": "https://github.com/TomasVotruba/cognitive-complexity.git",
-                "reference": "3315ff25b2011ef1065277521744eba28769af09"
+                "url": "https://github.com/symplify/phpstan-rules.git",
+                "reference": "7454e15bbf30fbfb5ae6833bc0252c616da4ecb6"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/TomasVotruba/cognitive-complexity/zipball/3315ff25b2011ef1065277521744eba28769af09",
-                "reference": "3315ff25b2011ef1065277521744eba28769af09",
+                "url": "https://api.github.com/repos/symplify/phpstan-rules/zipball/7454e15bbf30fbfb5ae6833bc0252c616da4ecb6",
+                "reference": "7454e15bbf30fbfb5ae6833bc0252c616da4ecb6",
                 "shasum": ""
             },
             "require": {
-                "nikic/php-parser": "^5.3",
+                "entropy/entropy": "^0.4.25",
                 "php": ">=7.4",
-                "phpstan/phpstan": "^2.0"
+                "phpstan/phpdoc-parser": "^2.3.5",
+                "phpstan/phpstan": "^2.3"
             },
             "require-dev": {
-                "php-parallel-lint/php-parallel-lint": "^1.4",
+                "illuminate/container": "^11.51",
+                "nette/neon": "^3.4",
+                "nikic/php-parser": "^5.9",
                 "phpstan/extension-installer": "^1.4",
-                "phpstan/phpstan-deprecation-rules": "^2.0",
-                "phpunit/phpunit": "^13.3",
-                "rector/jack": "^1.1",
-                "rector/rector": "^2.6",
+                "phpunit/phpunit": "^13.4",
+                "rector/rector": "^2.7",
+                "rector/swiss-knife": "^2.7",
+                "shipmonk/composer-dependency-analyser": "^1.8",
+                "shipmonk/dead-code-detector": "^1.4",
+                "symfony/console": "^6.4",
+                "symfony/framework-bundle": "^6.4",
                 "symplify/easy-coding-standard": "^13.3",
-                "symplify/phpstan-rules": "^14.17",
-                "tomasvotruba/type-coverage": "^2.3",
-                "tomasvotruba/unused-public": "^2.2",
-                "tracy/tracy": "^2.12"
+                "tomasvotruba/class-leak": "^2.3",
+                "tomasvotruba/type-coverage": "^2.5"
             },
             "type": "phpstan-extension",
             "extra": {
                 "phpstan": {
                     "includes": [
-                        "config/extension.neon"
+                        "config/services/services.neon",
+                        "config/naming-rules.neon",
+                        "config/code-complexity-rules.neon",
+                        "config/configurable-rules.neon",
+                        "config/static-rules.neon",
+                        "config/modern-rules.neon",
+                        "config/symfony-rules.neon",
+                        "config/symfony-config-rules.neon",
+                        "config/doctrine-rules.neon",
+                        "config/collection-rules.neon",
+                        "config/phpunit-rules.neon",
+                        "config/ctor-rules.neon",
+                        "config/mock-rules.neon",
+                        "config/phpstan-extensions.neon"
                     ]
                 }
             },
             "autoload": {
+                "files": [
+                    "src/functions/fast-functions.php"
+                ],
                 "psr-4": {
-                    "TomasVotruba\\CognitiveComplexity\\": "src"
+                    "Symplify\\PHPStanRules\\": "src"
                 }
             },
             "notification-url": "https://packagist.org/downloads/",
             "license": [
                 "MIT"
             ],
-            "description": "PHPStan rules to measure cognitive complexity of your classes and methods",
+            "description": "Set of Symplify rules, type extensions and error formatter for PHPStan",
             "support": {
-                "issues": "https://github.com/TomasVotruba/cognitive-complexity/issues",
-                "source": "https://github.com/TomasVotruba/cognitive-complexity/tree/1.3.0"
+                "issues": "https://github.com/symplify/phpstan-rules/issues",
+                "source": "https://github.com/symplify/phpstan-rules/tree/14.21.1"
             },
             "funding": [
                 {
@@ -14667,9 +14735,8 @@
                     "type": "github"
                 }
             ],
-            "abandoned": "symplify/phpstan-rules",
-            "time": "2026-09-29T20:40:25+00:00",
-            "published-time": "2026-10-05T12:02:49+00:00"
+            "time": "2026-12-09T11:21:37+00:00",
+            "published-time": "2026-12-09T11:21:51+00:00"
         },
         {
             "name": "tomasvotruba/type-coverage",
