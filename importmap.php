@@ -52,7 +52,7 @@ return [
     'point-in-polygon-hao' => ['version' => '1.2.4'],
     'robust-predicates' => ['version' => '3.0.3'],
     'stimulus-use' => ['version' => '0.53.1'],
-    'sweetalert2' => ['version' => '11.26.26'],
+    'sweetalert2' => ['version' => '11.26.27'],
     'turf-circle' => ['version' => '3.0.12'],
     'turf-destination' => ['version' => '3.0.12'],
     'turf-distance' => ['version' => '3.0.12'],
