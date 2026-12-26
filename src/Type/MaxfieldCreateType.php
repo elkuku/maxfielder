@@ -14,6 +14,7 @@ final class MaxfieldCreateType
 
     /**
      * @todo can not type hint this :(
+     *
      * @see https://github.com/symfony/symfony/issues/50759
      */
     public mixed $playersNum = null;
@@ -21,6 +22,10 @@ final class MaxfieldCreateType
     public bool $skipPlots = false;
 
     public bool $skipStepPlots = false;
+
+    public bool $skipMapBackground = false;
+
+    public bool $walkLess = false;
 
     /**
      * @return array<int>

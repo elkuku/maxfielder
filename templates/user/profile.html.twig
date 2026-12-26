@@ -1,19 +1,19 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - User Profile{% endblock %}
+{% block title %}{{ parent() }} - {{ 'User profile'|trans }}{% endblock %}
 
 {% block body %}
-    <h1>User Profile</h1>
+    <h1>{{ 'User profile'|trans }}</h1>
 
     <div class="row" {{ stimulus_controller('profile', {
         lat: app.user.param('lat'),
         lon: app.user.param('lon'),
         zoom: app.user.param('zoom'),
-        mapProvider: form.mapProvider.vars.data.value,
         maxfieldEngine: form.maxfieldEngine.vars.data.value,
+        token: mapboxToken(),
     }) }}>
         <div class="col-sm-6">
-            <p>Identifier: <code>{{ app.user.userIdentifier }}</code></p>
+            <p>{{ 'Identifier'|trans }}: <code>{{ app.user.userIdentifier }}</code></p>
 
             {{ form_start(form) }}
             {{ form_errors(form) }}
@@ -33,19 +33,24 @@
                 </div>
             </div>
 
-            {{ form_row(form.mapProvider, {'attr':{'data-action':'profile#checkMapOptions'}}) }}
-            <div data-profile-target="mapOptions">
-                <div class="row">
-                    <div class="col">{{ form_row(form.defaultStyle) }}</div>
-                    <div class="col">{{ form_row(form.defaultProfile) }}</div>
-                </div>
-                {{ form_row(form.mapboxApiKey) }}
+            <h4 class="mt-4">{{ 'Maps'|trans }}</h4>
+            {{ include('_mapbox_key_notice.html.twig') }}
+            {{ form_row(form.mapboxApiKey) }}
+            <div class="row">
+                <div class="col">{{ form_row(form.defaultStyle) }}</div>
+                <div class="col">{{ form_row(form.defaultProfile) }}</div>
             </div>
         </div>
         <div class="col-sm-6">
-            <h4>Map view center</h4>
-            Default view for Maxfield plan map
-            <div id="map"></div>
+            <h4 class="mt-4 mt-sm-0">{{ 'Map view center'|trans }}</h4>
+            <p class="text-body-secondary small mb-2">
+                {{ 'This is where the <a href="{url}">Plan</a> map opens. Drag and zoom the map until the crosshairs sit on the place you want, then save.'|trans({url: path('app_maxfields_plan')})|raw }}
+            </p>
+            <div class="profile-map-wrapper">
+                <div id="map"></div>
+                <div class="map-crosshairs" aria-hidden="true"></div>
+            </div>
+            <div class="small font-monospace mt-1" {{ stimulus_target('profile', 'position') }}></div>
         </div>
         {{ form_widget(form.lat, { 'attr':{'readonly':true,'style':'display: none;', 'data-profile-target':'lat'} }) }}
         {{ form_widget(form.lon, { 'attr':{'readonly':true,'style':'display: none;', 'data-profile-target':'lon'} }) }}
@@ -53,7 +58,7 @@
     </div>
 
 
-    <button type="submit" class="btn btn-lg btn-outline-success" title="Guardar">
+    <button type="submit" class="btn btn-lg btn-outline-success" title="{{ 'Save'|trans }}">
         <span class="bi-check"></span>
     </button>
 

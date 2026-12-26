@@ -10,7 +10,6 @@ use App\Form\WaypointFormType;
 use App\Repository\WaypointRepository;
 use App\Service\WayPointHelper;
 use Doctrine\ORM\EntityManagerInterface;
-use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\RedirectResponse;
@@ -20,13 +19,14 @@ use Symfony\Component\Routing\Attribute\Route;
 use Symfony\Component\Security\Http\Attribute\IsGranted;
 use UnexpectedValueException;
 
-class WaypointsController extends AbstractController
+class WaypointsController extends BaseController
 {
     public function __construct(
         private readonly WaypointRepository $repository,
         private readonly WayPointHelper $wayPointHelper,
         private readonly EntityManagerInterface $entityManager
-    ) {}
+    ) {
+    }
 
     #[Route(path: '/waypoint/{id}', name: 'waypoints_edit', methods: [
         'GET',
@@ -36,8 +36,7 @@ class WaypointsController extends AbstractController
     public function edit(
         Request $request,
         Waypoint $waypoint
-    ): RedirectResponse|Response
-    {
+    ): RedirectResponse|Response {
         $form = $this->createForm(WaypointFormType::class, $waypoint);
         $form->handleRequest($request);
 
@@ -45,7 +44,7 @@ class WaypointsController extends AbstractController
             $waypoint = $form->getData();
             $this->entityManager->persist($waypoint);
             $this->entityManager->flush();
-            $this->addFlash('success', 'Waypoint updated!');
+            $this->addTranslatedFlash('success', 'Waypoint updated!');
 
             return $this->redirectToRoute('default');
         }
@@ -59,17 +58,23 @@ class WaypointsController extends AbstractController
         );
     }
 
-    #[Route(path: '/waypoint-remove/{id}', name: 'waypoints_remove', methods: ['GET'])]
+    #[Route(path: '/waypoint-remove/{id}', name: 'waypoints_remove', methods: ['POST'])]
     #[IsGranted('ROLE_ADMIN')]
     public function remove(
-        Waypoint $waypoint
-    ): RedirectResponse
-    {
+        Waypoint $waypoint,
+        Request $request,
+    ): RedirectResponse {
+        if (!$this->isSubmitTokenValid($request)) {
+            $this->addTranslatedFlash('danger', 'The page has expired. Reload it and try again.');
+
+            return $this->redirectToRoute('default');
+        }
+
         $this->entityManager->remove($waypoint);
 
         $this->entityManager->flush();
 
-        $this->addFlash('success', 'Waypoint removed!');
+        $this->addTranslatedFlash('success', 'Waypoint removed!');
 
         return $this->redirectToRoute('default');
     }
@@ -86,10 +91,10 @@ class WaypointsController extends AbstractController
             }
 
             $waypoints = $this->repository->findInBounds(
-                (float)$bounds[0],
-                (float)$bounds[1],
-                (float)$bounds[2],
-                (float)$bounds[3]
+                (float) $bounds[0],
+                (float) $bounds[1],
+                (float) $bounds[2],
+                (float) $bounds[3]
             );
         } else {
             $waypoints = $this->repository->findAll();

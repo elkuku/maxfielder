@@ -1,6 +1,7 @@
 import {Controller} from '@hotwired/stimulus'
 
 import '../styles/maxfield/view.css'
+import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -10,6 +11,7 @@ export default class extends Controller {
         frameNum: Number,
         steps: Array,
         portals: Number,
+        frameExt: {type: String, default: 'gif'},
     }
 
     static targets = [
@@ -94,11 +96,11 @@ export default class extends Controller {
         const num = s.substring(s.length - 5)
         let msg = ''
 
-        this.framesImageTarget.src = '/maxfields/' + this.itemValue + '/frames/frame_' + num + '.gif'
+        this.framesImageTarget.src = '/maxfields/' + this.itemValue + '/frames/frame_' + num + '.' + this.frameExtValue
         this.frameNumTarget.innerText = (this.frameNumValue + 1) + ' / ' + (this.maxFramesValue + 1)
 
         if (0 === this.frameNumValue) {
-            msg = 'Initial'
+            msg = t('Initial')
         } else if (this.frameNumValue <= this.maxFramesValue) {
             let index = this.frameNumValue - 1
 
@@ -112,7 +114,7 @@ export default class extends Controller {
                 msg += this.getEventLine(this.stepsValue[index + 1], false)
             }
         } else {
-            msg = 'Final'
+            msg = t('Final')
         }
 
         this.frameLinkInfoTarget.innerHTML = msg
@@ -127,13 +129,13 @@ export default class extends Controller {
                 return agents[agentNum]
             }
         }
-        return 'Agent ' + agentNum
+        return t('Agent {number}', {number: agentNum})
     }
 
     getEventLine(event, isCurrent) {
         let css = isCurrent ? 'linkCurrent' : 'link'
         let cssMsg = event.action === 1 ? 'msgLink' : 'msgMove'
-        let msg = event.action === 1 ? 'Link' : 'Move'
+        let msg = event.action === 1 ? t('Link') : t('Move')
         let num = event.linkNum > 0 ? event.linkNum : ''
         const agentName = this.getAgentName(event.agentNum)
 
@@ -147,7 +149,7 @@ export default class extends Controller {
     toggleShowForeign() {
         this.displayForeign = !this.displayForeign
         for (let btn of this.btnShowForeignTargets) {
-            btn.innerText = this.displayForeign ? 'Hide foreign' : 'Show foreign'
+            btn.innerText = this.displayForeign ? t('Hide foreign') : t('Show foreign')
         }
         for (let link of document.getElementsByClassName('foreign-link')) {
             link.style.display = this.displayForeign ? '' : 'none'
@@ -275,7 +277,7 @@ export default class extends Controller {
     updateAgentName(event) {
         const input = event.target
         const agentNum = input.dataset.agentNum
-        const name = input.value || 'Agent ' + agentNum
+        const name = input.value || t('Agent {number}', {number: agentNum})
         
         // Update nav link text
         const navLink = document.querySelector(`.nav-link[data-id="agent-${agentNum}"]`)

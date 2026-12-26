@@ -4,60 +4,26 @@ declare(strict_types=1);
 
 namespace App\Parser\Type;
 
-use JsonException;
-use UnexpectedValueException;
 use App\Entity\Waypoint;
 use App\Parser\AbstractParser;
 
+/**
+ * IITC KExport: {"guid", "title", "lat", "lng", "image"}.
+ */
 class KExport extends AbstractParser
 {
-    protected function getType(): string
+    public function getLabel(): string
     {
-        return 'kexport';
+        return 'KExport';
     }
 
-    /**
-     * @param array<string> $data
-     *
-     * @return Waypoint[]
-     */
-    public function parse(array $data): array
+    public function supports(array $item): bool
     {
-        $waypoints = [];
-        try {
-            $items = json_decode(
-                $data[$this->getType()],
-                true,
-                512,
-                JSON_THROW_ON_ERROR
-            );
-        } catch (JsonException) {
-            throw new UnexpectedValueException(
-                'Invalid KExport JSON data'
-            );
-        }
+        return array_key_exists('lat', $item) && array_key_exists('lng', $item);
+    }
 
-        /** @var array<array{guid?: string, title?: string, lat: float, lng: float, image?: string}> $items */
-        foreach ($items as $item) {
-            if (!$guid = $item['guid'] ?? '') {
-                continue;
-            }
-
-            if (!$title = $item['title'] ?? '') {
-                continue;
-            }
-
-            $lat = $item['lat'];
-            $lon = $item['lng'];
-            $image = $item['image'] ?? '';
-
-            if (isset($data['importImages']) && $data['importImages']) {
-                $this->wayPointHelper->checkImage($guid, $image);
-            }
-
-            $waypoints[] = $this->createWayPoint($guid, $lat, $lon, $title, $image);
-        }
-
-        return $waypoints;
+    public function createWayPoint(array $item): ?Waypoint
+    {
+        return $this->buildWayPoint($item, $item['lat'] ?? null, $item['lng'] ?? null);
     }
 }

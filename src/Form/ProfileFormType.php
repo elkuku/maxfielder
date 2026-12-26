@@ -6,7 +6,6 @@ namespace App\Form;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Settings\UserSettings;
 use Symfony\Component\Form\AbstractType;
@@ -22,13 +21,12 @@ class ProfileFormType extends AbstractType
     public function buildForm(
         FormBuilderInterface $builder,
         array $options
-    ): void
-    {
+    ): void {
         $builder
             ->add('agentName', null, [
                 'required' => false,
                 'empty_data' => '',
-                'label' => 'Nombre del Agente',
+                'label' => 'Agent name',
             ])
             ->add(
                 'lat',
@@ -57,13 +55,23 @@ class ProfileFormType extends AbstractType
                 ]
             )
             ->add('zoom')
-            ->add('mapboxApiKey')
+            ->add(
+                'mapboxApiKey',
+                null,
+                [
+                    'label' => 'Your Mapbox access token',
+                    'required' => false,
+                    'attr' => ['placeholder' => 'pk.…'],
+                    'help' => 'Free at mapbox.com: sign up, then copy the "Default public token" from your account page. '
+                        .'Without one, the maps use a shared key that everyone shares.',
+                ]
+            )
             ->add(
                 'defaultStyle',
                 EnumType::class,
                 [
                     'class' => MapBoxStylesEnum::class,
-                    'choice_label' => fn(MapBoxStylesEnum $category): string => str_replace('_', ' ', $category->name),
+                    'choice_label' => fn (MapBoxStylesEnum $category): string => str_replace('_', ' ', $category->name),
                 ]
             )
             ->add(
@@ -74,19 +82,11 @@ class ProfileFormType extends AbstractType
                 ]
             )
             ->add(
-                'mapProvider',
-                EnumType::class,
-                [
-                    'class' => MapProvidersEnum::class,
-                    'choice_label' => fn(MapProvidersEnum $element): string => ucfirst($element->name),
-                ]
-            )
-            ->add(
                 'maxfieldEngine',
                 EnumType::class,
                 [
                     'class' => MaxfieldEngineEnum::class,
-                    'choice_label' => fn(MaxfieldEngineEnum $element): string => ucfirst($element->name),
+                    'choice_label' => fn (MaxfieldEngineEnum $element): string => ucfirst($element->name),
                 ]
             )
             ->add(
@@ -96,6 +96,7 @@ class ProfileFormType extends AbstractType
                     'required' => false,
                     'empty_data' => '',
                     'label' => 'Docker Container ID',
+                    'help' => 'Leave empty to use the default maxfield image.',
                 ]
             );
     }

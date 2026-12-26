@@ -1,81 +1,68 @@
-html, body {
+html, body, #map {
     margin: 0;
-    padding: 0;
+    height: 100%;
     width: 100%;
-    min-height: 100vh;
-    overflow-x: hidden;
 }
 
-body {
-    padding-top: 56px;
-}
-
+/* The fixed navbar is 56px high; top and bottom size the map, so it must not also take the full height. */
 #map {
-    position: fixed;
+    position: absolute;
     top: 56px;
-    left: 0;
-    right: 0;
     bottom: 0;
     width: 100%;
     height: auto;
-    z-index: 1;
 }
 
-.navbar {
-    z-index: 1030 !important;
+/* Leave room for the zoom buttons on the right. */
+#groupSelect {
+    width: auto;
+    max-width: calc(100vw - 90px);
 }
 
-.link-layer h4 {
-    color: blue;
-    font-size: 1.4em;
+#distanceBar {
+    width: calc(100vw - 90px);
 }
 
-.farm-layer b {
-    color: red;
-    font-size: 1.6em;
+/* The mode switch sits left of the menu button, on the same row. */
+#modeBox {
+    clear: none;
+    background-color: var(--bs-body-bg);
+    border-radius: var(--bs-border-radius);
 }
 
-button#btnNext {
-    background-color: green;
-    border: 1px solid green;
-    color: white;
-    padding: 8px 16px;
-    text-align: center;
-    text-decoration: none;
-    display: inline-block;
-    font-size: 16px;
-    margin: 4px 2px;
-    transition-duration: 0.4s;
-    cursor: pointer;
+/* Messages on the map: a line of their own, clear of the menu button on the right. */
+#messageBox {
+    display: block;
+    float: left;
+    clear: both;
+    margin: 10px 0 0 10px;
+    max-width: calc(100vw - 80px);
 }
 
-button#btnNext:hover {
-    background-color: white;
-    border: 1px solid green;
-    color: green;
+#messageBox:empty {
+    display: none;
+}
+
+.mapboxgl-popup-content {
+    color: black;
+}
+
+.mapboxgl-popup-close-button {
+    display: none;
 }
 
 .circle {
     border-radius: 50%;
-    width: 34px;
-    height: 34px;
     padding: 10px;
     background: #fff;
     border: 3px solid #6e6e6e;
     color: #000;
     text-align: center;
+    font-family: monospace;
 }
 
-.circleBig {
-    border-radius: 50%;
-    width: 54px;
-    height: 54px;
-    background: #fff;
-    border: 3px solid #ccc;
-    color: #000;
-    text-align: center;
-    font-size: 3em;
-    font-weight: bold;
+div.done b.circle {
+    border: 3px dashed #6e6e6e;
 }
 
 [data-bs-theme=dark] .circle {
@@ -84,10 +71,48 @@ button#btnNext:hover {
     color: #ffffa0;
 }
 
-[data-bs-theme=dark] .circleBig {
-    background: #000;
-    border: 3px solid #666666;
-    color: #07bf05;
+[data-bs-theme=dark] .circle .done {
+    border: 3px dashed #666666;
+}
+
+.circle-button {
+    height: 50px;
+    width: 50px;
+    border: solid 1px;
+    border-radius: 50%;
+    font-size: 2em;
+    display: block;
+    margin-bottom: 10px;
+}
+
+.button-toggle {
+}
+
+.button-toggle-selected {
+    color: orange;
+}
+
+button#btnNext {
+    font-size: 2rem;
+    /* Readable over the map. */
+    --bs-btn-bg: var(--bs-body-bg);
+}
+
+/* Mapbox gives every hovered control button a light grey background, which hides the white text of
+   hovered Bootstrap buttons. On touch screens the hover stays after a tap. */
+.mapboxgl-ctrl .btn:not(:disabled):hover {
+    background-color: var(--bs-btn-hover-bg);
+}
+
+div.destinationMarker, [data-bs-theme=dark] div.destinationMarker {
+    color: black;
+    background-color: #ffd840;
+    font-size: 2em;
+}
+
+.farm-layer b {
+    color: red;
+    font-size: 1.6em;
 }
 
 .circle.farmalot {
@@ -99,71 +124,84 @@ button#btnNext:hover {
     color: #000;
 }
 
-.circle-dest {
-    background: #ffd840;
-    font-size: 1.6em;
-}
-
-[data-bs-theme=dark] .circle-dest {
-    background: #ffd840;
-    color: #000;
-}
-
-a.routing-enabled {
-    color: orange;
-    cursor: pointer;
-}
-
-[data-bs-theme=dark] .leaflet-bar a.routing-enabled {
-    color: orange;
-    cursor: pointer;
-}
-
-div.leaflet-popup-content ol {
-    padding-left: 0;
-}
-
-div#distanceBar {
-    margin-bottom: 10px;
-    font-size: 2em;
-}
-
-[data-bs-theme=dark] .leaflet-bar a {
-    background-color: #000;
-    color: #07bf05;
-}
-
-[data-bs-theme=dark] .leaflet-control-locate a {
-    background-color: #666;
-}
-
-[data-bs-theme=dark] .leaflet-control-layers-toggle {
-    background-color: #000;
-}
-
-[data-bs-theme=dark] .leaflet-popup-content-wrapper {
-    background-color: #000;
-    color: #6db46c;
-    border: 1px solid #666666;
-}
-
-[data-bs-theme=dark] .leaflet-control-layers-expanded {
-    background-color: #000;
-    color: #6db46c;
-}
-
-[data-bs-theme=dark] .leaflet-routing-container {
-    background-color: #3a3333;
-}
-
 .farm-done {
-    opacity: 0.2;
+    opacity: 0.4;
 }
 
 .hasKeys {
     font-size: .8em;
 }
 
-.zoomButton {
-    margin-bottom: 10px;
+/* The open menu lies over the map and the mode switch instead of pushing them aside. */
+div#optionsBox {
+    position: relative;
+}
+
+div#optionsBoxContent {
+    background-color: white;
+    border: 1px solid #6e6e6e;
+    padding: 5px;
+    display: none;
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: max-content;
+    max-width: calc(100vw - 20px);
+    z-index: 3;
+}
+
+button.optionsBoxTrigger {
+    font-size: 2em;
+    border-radius: 5px;
+}
+
+[data-bs-theme=dark] .mapboxgl-ctrl-group {
+    background-color: #4a4a4a;
+}
+
+[data-bs-theme=dark] .mapboxgl-ctrl {
+    color: lime;
+}
+
+[data-bs-theme=dark] .mapboxgl-popup-content,
+[data-bs-theme=dark] #optionsBoxContent,
+[data-bs-theme=dark] #instructions {
+    background-color: #4a4a4a;
+    color: lime;
+}
+
+.mapboxgl-popup {
+    max-width: 500px;
+}
+
+#instructions {
+    width: 25%;
+    padding: 20px;
+    background-color: white;
+    color: black;
+    overflow-y: scroll;
+    font-family: sans-serif;
+}
+
+.progress-big {
+    height: 35px;
+    line-height: 35px;
+    font-size: 2rem;
+}
+
+span#farm-counter {
+    color: #b49125;
+    font-size: 3em;
+    line-height: 1;
+    display: block;
+    margin-top: 8px;
+    padding-left: 10px;
+}
+/* app.css hides buttons and links in modal bodies; the key upload needs its Paste button and plugin links. */
+#exampleModal .modal-body button {
+    display: inline-block;
+}
+
+#exampleModal .modal-body a {
+    display: inline;
 }

@@ -7,40 +7,49 @@ namespace App\Controller;
 use App\Entity\User;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
-
-use Symfony\Component\Routing\RouterInterface;
-use Symfony\Component\String\UnicodeString;
-use function Symfony\Component\String\u;
+use Symfony\Contracts\Translation\TranslatorInterface;
 
 /**
  * @method User|null getUser()
  */
 class BaseController extends AbstractController
 {
-    protected function getRefererString(Request $request): UnicodeString
+    public static function getSubscribedServices(): array
     {
-        $referer = (string)$request->headers->get('referer');
-
-        return u($referer);
+        return parent::getSubscribedServices() + [
+            'translator' => TranslatorInterface::class,
+        ];
     }
 
-    protected function getInternalReferer(
-        Request $request,
-        RouterInterface $router
-    ): string
+    /**
+     * @param array<string, string|int|float> $parameters
+     */
+    protected function trans(string $message, array $parameters = []): string
     {
-        $referer = $this->getRefererString($request);
-        if ($referer->isEmpty()) {
-            return '';
-        }
+        $translator = $this->container->get('translator');
+        \assert($translator instanceof TranslatorInterface);
 
-        $refererPathInfo = Request::create($referer->toString())->getPathInfo();
+        return $translator->trans($message, $parameters);
+    }
 
-        $routeInfos = $router->match($refererPathInfo);
+    /**
+     * Adds a flash message in the user's language.
+     *
+     * @param array<string, string|int|float> $parameters
+     */
+    protected function addTranslatedFlash(string $type, string $message, array $parameters = []): void
+    {
+        $this->addFlash($type, $this->trans($message, $parameters));
+    }
 
-        /** @var string $route */
-        $route = $routeInfos['_route'] ?? '';
-
-        return $route;
+    /**
+     * Checks the stateless token, sent as a form field or (by fetch requests) as a header.
+     */
+    protected function isSubmitTokenValid(Request $request): bool
+    {
+        return $this->isCsrfTokenValid(
+            'submit',
+            (string) ($request->headers->get('X-CSRF-Token') ?? $request->request->get('_csrf_token'))
+        );
     }
 }

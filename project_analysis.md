@@ -22,7 +22,9 @@
     - `MaxFieldGenerator`: The heart of the application's logic. It builds and executes commands to generate plans. It can:
         - Call an external Python script (`maxfield-plan`).
         - Run inside a **Docker container**.
-        - Use a built-in PHP implementation if `USE_PHP_MAXFIELD` is enabled.
+        - Use a built-in PHP implementation (the default).
+
+        Each user picks the engine on the profile page (`UserSettings::$maxfieldEngine`, `MaxfieldEngineEnum`).
 
 3.  **Controllers:**
     - `MaxFieldsController`: Handles the lifecycle of a fielding plan (Import → Generate → View → Play → Delete).

@@ -1,0 +1,11 @@
+{# Links to the IITC plugins that export portals and keys, on the IITC community plugins page. #}
+
+{% macro link(name, anchor) -%}
+    <a href="https://iitc.app/community_plugins.html#{{ anchor }}" target="_blank" rel="noopener" title="{{ 'Open {name} on the IITC community plugins page'|trans({name: name}) }}"><strong>{{ name }}</strong>&nbsp;<i class="bi bi-box-arrow-up-right small"></i></a>
+{%- endmacro %}
+
+{% macro kinventory() %}{{ _self.link('KInventory', 'inventory-by-elkuku') }}{% endmacro %}
+
+{% macro kexport() %}{{ _self.link('KExport', 'export-by-elkuku') }}{% endmacro %}
+
+{% macro multiExport() %}{{ _self.link('Multi Export', 'multi_export-by-modkin') }}{% endmacro %}

@@ -1,3 +1,0 @@
-_kuku_sfsysinfo:
-  resource: '@KuKuSFSystemToolsBundle/config/routes.yaml'
-  prefix: /system/info

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace App\Tests\Controller;
 
-use Override;
 use App\Story\DefaultFixturesStory;
 use Elkuku\SymfonyUtils\Test\ControllerBaseTest;
+use Override;
 use Zenstruck\Foundry\Test\Factories;
 use Zenstruck\Foundry\Test\ResetDatabase;
 
@@ -35,13 +35,17 @@ final class ControllerAccessTest extends ControllerBaseTest
     #[Override]
     protected array $exceptions
         = [
-            'default' => [
+            'login' => [
                 'statusCodes' => ['GET' => 200],
             ],
-            'login'   => [
-                'statusCodes' => ['GET' => 200],
+            'app_locale' => [
+                // Guests may switch the language too; it redirects back.
+                'params' => [
+                    '{locale}' => 'de',
+                ],
+                'statusCodes' => ['GET' => 302],
             ],
-            'app_portalcalc'   => [
+            'app_portalcalc' => [
                 'statusCodes' => ['GET' => 200],
             ],
             'max_fields_result' => [

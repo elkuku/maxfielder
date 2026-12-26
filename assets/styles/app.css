@@ -21,7 +21,7 @@ html {
 -------------------------------------------------- */
 
 body > .container-fluid {
-    padding-top: 0;
+    padding-top: 70px;
 }
 
 /*.footer > .container {*/
@@ -91,4 +91,82 @@ span.msgMove {
     z-index: 100;
     width: 100%;
     top: 44px;
+}
+
+/* Login page */
+.login-page {
+    max-width: 26rem;
+}
+
+.login-logo {
+    width: 64px;
+    height: 64px;
+}
+
+.login-divider {
+    display: flex;
+    align-items: center;
+    gap: .75rem;
+    color: var(--bs-secondary-color);
+    font-size: .875rem;
+}
+
+.login-divider::before,
+.login-divider::after {
+    content: "";
+    flex: 1;
+    border-top: 1px solid var(--bs-border-color);
+}
+
+/*
+ * Google's button is an iframe with a light color scheme. In dark mode the page
+ * uses "color-scheme: dark", and Chrome paints an opaque white background behind
+ * iframes whose color scheme differs. Matching it keeps the background transparent.
+ */
+.g_id_signin iframe {
+    color-scheme: light;
+}
+
+/* Maxfield cards on the home page */
+.maxfield-card .btn-group > .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    padding-inline: 0;
+}
+
+.maxfield-card .maxfield-thumb {
+    width: 96px;
+    height: 96px;
+    object-fit: cover;
+}
+
+.maxfield-card .min-w-0 {
+    min-width: 0;
+}
+
+/* Drawn maxfield previews: show the one for the current theme. */
+.preview-dark,
+[data-bs-theme="dark"] .preview-light {
+    display: none;
+}
+
+[data-bs-theme="dark"] .preview-dark {
+    display: inline-block;
+}
+
+.search-thumb {
+    width: 50px;
+    height: 50px;
+    object-fit: cover;
+}
+
+/* Mapbox key notice over full screen maps */
+.alert.mapbox-key-notice {
+    position: fixed;
+    bottom: 2.5rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 1000;
+    width: min(36rem, calc(100% - 2rem));
+    margin: 0;
 }

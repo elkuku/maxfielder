@@ -1,9 +1,10 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}{{ parent() }} - Welcome{% endblock %}
+{% block title %}{{ parent() }} - {{ 'Welcome'|trans }}{% endblock %}
 
 {% block body %}
     {% if is_granted('ROLE_AGENT') %}
+        {{ include('_mapbox_key_notice.html.twig') }}
         <div {{ stimulus_controller('reload-content', {
             url: path('default', { partial: 'favourites' }),
             url2: path('default', { partial: 'contentList' }),
@@ -13,16 +14,16 @@
             <div data-reload-content-target="content">
                 {{ include('default/_favourites.html.twig') }}
             </div>
-            {{ include('_/_searchbox.html.twig') }}
+            <div class="mb-2">{{ include('_/_searchbox.html.twig') }}</div>
             <div {{ stimulus_controller('like')|
-            stimulus_controller('modal-form') }}
+            stimulus_controller('modal-form')|
+            stimulus_controller('rerun') }}
                     data-action="modal-form:closed->reload-content#refreshContent modal-form:closed->reload-content#refreshContent2"
             >
                 <div {{ stimulus_controller('submit-confirm', {
-                    title: 'Remove this item?',
+                    title: 'Remove this item?'|trans,
                     icon: 'warning',
-                    confirmButtonText: 'Yes, remove it',
-                    submitAsync: true,
+                    confirmButtonText: 'Yes, remove it'|trans,
                 }) }}
                         data-action="submit-confirm:async:submitted->reload-content#refreshContent submit-confirm:async:submitted->reload-content#refreshContent2"
                         data-reload-content-target="content2"
@@ -31,30 +32,50 @@
                     {{ include('default/_contentList.html.twig') }}
                 </div>
                 {{ include('_modal.html.twig', {
-                    modalTitle: 'Edit Maxfield',
+                    modalTitle: 'Edit Maxfield'|trans,
                 }) }}
+
+                {# Re-run modal; its content is loaded for the chosen maxfield. #}
+                <div class="modal fade" tabindex="-1" aria-labelledby="variantModalLabel" aria-hidden="true"
+                     data-rerun-target="modal">
+                    <div class="modal-dialog">
+                        <div class="modal-content"
+                             data-rerun-target="content"
+                             data-action="submit->rerun#submitted"
+                        ></div>
+                    </div>
+                </div>
 
             </div>
         </div>
         <hr>
-    {% elseif app.user %}
-        <h4 class="alert alert-warning">
-            Welcome {{ app.user.identifier }}.<br>
-            Please contact an administrator to fully unlock your account!
-        </h4>
+        {% if unregisteredFolders %}
+            <div class="card border-warning mb-3">
+                <div class="card-header text-warning">
+                    <i class="bi bi-exclamation-triangle"></i>
+                    {{ 'Folders without a maxfield in the database'|trans }}
+                </div>
+                <ul class="list-group list-group-flush">
+                    {% for folder in unregisteredFolders %}
+                        <li class="list-group-item d-flex justify-content-between align-items-center">
+                            <code>{{ folder }}</code>
+                            <form method="post" action="{{ path('maxfield_delete_files', {'item': folder}) }}"
+                                  onsubmit="return confirm('{{ 'Delete the folder {name}?'|trans({name: folder})|e('js') }}')"
+                            >
+                                <input type="hidden" name="_csrf_token" value="{{ csrf_token('submit') }}" data-controller="csrf-protection">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">
+                                    <i class="bi bi-trash"></i> {{ 'Delete'|trans }}
+                                </button>
+                            </form>
+                        </li>
+                    {% endfor %}
+                </ul>
+            </div>
+        {% endif %}
     {% else %}
-        <h4>
-            Please <a href="{{ path('login') }}">log in</a>!
+        <h4 class="alert alert-warning">
+            {{ 'Welcome {name}.'|trans({name: app.user.identifier}) }}<br>
+            {{ 'Please contact an administrator to fully unlock your account!'|trans }}
         </h4>
     {% endif %}
-    <div class="row">
-        <div class="col-3"></div>
-        <div class="col-6 text-center">
-            <img src="https://user-images.githubusercontent.com/33978/206504470-ec700fe1-66d6-4da4-9b74-4d601239da2e.gif"
-                 class="img-fluid"
-                 alt="Plan movie"
-            >
-        </div>
-        <div class="col-3"></div>
-    </div>
 {% endblock %}

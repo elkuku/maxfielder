@@ -7,11 +7,11 @@ namespace App\Tests\Twig;
 use App\Entity\Maxfield;
 use App\Entity\Waypoint;
 use App\Service\MaxFieldHelper;
+use App\Service\PreviewImageBuilder;
 use App\Service\WayPointHelper;
 use App\Twig\AppExtension;
 use PHPUnit\Framework\MockObject\Stub;
 use PHPUnit\Framework\TestCase;
-use Twig\TwigFunction;
 
 final class AppExtensionTest extends TestCase
 {
@@ -19,34 +19,27 @@ final class AppExtensionTest extends TestCase
 
     private MaxFieldHelper&Stub $maxFieldHelper;
 
+    private PreviewImageBuilder&Stub $previewImageBuilder;
+
     private AppExtension $extension;
 
     protected function setUp(): void
     {
         $this->wayPointHelper = $this->createStub(WayPointHelper::class);
         $this->maxFieldHelper = $this->createStub(MaxFieldHelper::class);
-        $this->extension = new AppExtension($this->wayPointHelper, $this->maxFieldHelper);
+        $this->previewImageBuilder = $this->createStub(PreviewImageBuilder::class);
+        $this->extension = new AppExtension($this->wayPointHelper, $this->maxFieldHelper, $this->previewImageBuilder);
     }
 
-    public function testGetFiltersReturnsEmptyArray(): void
+    public function testPreviewImagesReturnsTheDrawnPreviews(): void
     {
-        $this->assertSame([], $this->extension->getFilters());
-    }
+        $maxfield = new Maxfield();
+        $maxfield->setPath('test-field');
 
-    public function testGetFunctionsReturnsThreeFunctions(): void
-    {
-        $functions = $this->extension->getFunctions();
+        $paths = ['light' => 'maxfields/test-field/preview-light.svg', 'dark' => 'maxfields/test-field/preview-dark.svg'];
+        $this->previewImageBuilder->method('getWebPaths')->willReturn($paths);
 
-        $this->assertCount(3, $functions);
-
-        $names = array_map(
-            static fn(TwigFunction $f): string => $f->getName(),
-            $functions
-        );
-
-        $this->assertContains('hasImage', $names);
-        $this->assertContains('previewImage', $names);
-        $this->assertContains('waypointCount', $names);
+        $this->assertSame($paths, $this->extension->previewImages($maxfield));
     }
 
     public function testPreviewImageReturnsImagePath(): void

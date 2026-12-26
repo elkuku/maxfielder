@@ -1,10 +1,12 @@
+@AGENTS.md
+
 # CLAUDE.md
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
 ## Project Overview
 
-Maxfielder is a PHP frontend for the maxfield Python script, built with Symfony 8 and PHP 8.3+. It provides an interactive map interface for planning Ingress field operations.
+Maxfielder is a PHP frontend for the maxfield Python script, built with Symfony 8.2 and PHP 8.5+. It provides an interactive map interface for planning Ingress field operations.
 
 ## Common Commands
 
@@ -17,7 +19,8 @@ bin/stop             # Stop all services
 
 ### Testing & Quality
 ```bash
-make tests                     # Full test suite (DB reset, PHPUnit, Rector dry-run, PHPStan)
+make tests                     # Full test suite (PHPUnit, Rector dry-run, PHPStan, PHP CS Fixer)
+make cs                        # Fix code style with PHP CS Fixer
 composer test-phpunit          # PHPUnit only
 composer test-phpstan          # PHPStan only
 composer ci                    # Run all tests (PHPUnit + PHPStan)
@@ -42,6 +45,12 @@ symfony console asset-map:compile  # Production
 bin/deploy           # Production deployment
 ```
 
+## Known Pitfalls
+
+- PHPStan: fix the reported error. Never add entries to the baseline or `@phpstan-ignore` comments to make it pass.
+- Migrations: after `doctrine:migrations:diff`, remove the "Auto-generated Migration" docblock, fill in `getDescription()`, and check that the migration contains only the schema changes of the current task.
+- Run PHP and console commands through `symfony php` and `symfony console`. Plain `php` and `bin/console` don't see the env vars of the Docker containers, so database commands fail.
+
 ## Architecture
 
 ### Backend (Symfony 8)
@@ -53,25 +62,28 @@ bin/deploy           # Production deployment
 ### Frontend
 - **Templates**: Twig in `templates/`, base layouts: `base.html.twig`, `base-map.html.twig`
 - **JavaScript**: Stimulus controllers in `assets/controllers/`
-- **Maps**: Leaflet 1.9 + Mapbox GL for interactive mapping
+- **Maps**: Mapbox GL for all maps; the token is the user's own (profile) or the shared `MAPBOX_DEFAULT_TOKEN` (`App\Service\MapboxToken`, Twig `mapboxToken()`)
 - **CSS**: Bootstrap 5.3 + custom styles in `assets/styles/`
 - **Assets**: Managed via Symfony Importmap (see `importmap.php`)
 
 ### Key Integration
-- Maxfield Python script runs in Docker container (configured via `APP_DOCKER_CONTAINER` env var)
+- Maxfield runs with the engine each user picks on the profile page (`UserSettings::$maxfieldEngine`): a Docker container (default, see `MAXFIELD_DEFAULT_ENGINE` and `App\Service\UserSettingsProvider`; the image is a profile setting, `UserSettings::$dockerContainer`, falling back to `MAXFIELD_DOCKER_IMAGE`), the built-in PHP implementation or the Python script (`MAXFIELDS_EXEC`)
 - Results stored in `public/maxfields/`
+- Each run saves its options (`App\Type\MaxfieldOptions`) as `options.json` next to the output; older plans fall back to parsing `command.txt`. "Re-run" on the result page (`maxfield_generate_variant`) starts a new `-vN` plan with the same or edited options. Maxfield (all engines) picks fields at random, so a re-run with the same options still gives a new plan
 
 ## Code Quality Configuration
 
-- **PHPStan**: Level 6, 100% type coverage required (`phpstan.neon.dist`)
-- **Rector**: PHP 8.2 + Symfony 6.4 rules (`rector.php`)
+- **PHPStan**: Level 10, 100% type coverage required, Doctrine-aware via `tests/object-manager.php` (`phpstan.neon.dist`)
+- **Rector**: PHP 8.5 sets plus Symfony, Doctrine and PHPUnit rules (`rector.php`)
+- **PHP CS Fixer**: `@Symfony` ruleset (`.php-cs-fixer.dist.php`)
+- **CI**: `.github/workflows/ci.yml` runs tests, lints, PHPStan, Rector and PHP CS Fixer on every PR; all must pass
 - Baseline files exist for managing existing issues
 
 ## Environment Variables
 
 Key variables in `.env`:
 - `DATABASE_URL` - PostgreSQL connection
-- `APP_DOCKER_CONTAINER` - Maxfield Docker container ID
 - `OAUTH_GOOGLE_*`, `OAUTH_GITHUB_*` - OAuth credentials
 - `GOOGLE_API_KEY` - For map services
 - `APP_DEFAULT_LAT/LON/ZOOM` - Default map position
+- `MAPBOX_DEFAULT_TOKEN` - Shared Mapbox token for users without their own

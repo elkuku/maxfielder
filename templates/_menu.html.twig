@@ -5,24 +5,42 @@
         </a>
 
         <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarContent"
-                aria-controls="navbarContent" aria-expanded="false" aria-label="Toggle navigation">
+                aria-controls="navbarContent" aria-expanded="false" aria-label="{{ 'Toggle navigation'|trans }}">
             <span class="navbar-toggler-icon"></span>
         </button>
 
         <div class="collapse navbar-collapse" id="navbarContent">
             <div class="navbar-nav mr-auto">
                 {% if is_granted('ROLE_AGENT') %}
-                    <a class="nav-link" href="{{ path('app_maxfields_plan') }}">Plan</a>
-                    <a class="nav-link" href="{{ path('app_maxfields_plan2') }}">Plan2</a>
-                    <a class="nav-link" href="{{ path('maxfields') }}">Play</a>
+                    <a class="nav-link" href="{{ path('app_maxfields_plan') }}">{{ 'Plan'|trans }}</a>
                 {% endif %}
+                <a class="nav-link" href="{{ path('app_portalcalc') }}">{{ 'Calc'|trans }}</a>
                 {% if is_granted('ROLE_ADMIN') %}
-                    <a class="nav-link" href="{{ path('map-edit') }}">Edit</a>
-                    <a class="nav-link" href="{{ path('import') }}">Import</a>
-                    <a class="nav-link" href="{{ path('maxfields_check') }}">Check</a>
-                    <a class="nav-link" href="{{ path('admin') }}">DB</a>
+                    {% set route = app.request.attributes.get('_route') %}
+                    {% set adminLinks = [
+                        {route: 'map-edit', icon: 'map', label: 'Edit map'|trans},
+                        {route: 'import', icon: 'cloud-arrow-up', label: 'Import'|trans},
+                        {route: 'admin', icon: 'database', label: 'Database'|trans},
+                        {route: 'kuku_sf_system_about', icon: 'info-circle', label: 'About'|trans},
+                        {route: 'kuku_sf_system_logview', icon: 'journal-text', label: 'Log viewer'|trans},
+                    ] %}
+                    <div class="nav-item dropdown">
+                        <a class="nav-link dropdown-toggle{% if route in adminLinks|map(l => l.route) %} active{% endif %}"
+                           href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                            <i class="bi bi-shield-lock"></i> {{ 'Admin'|trans }}
+                        </a>
+                        <ul class="dropdown-menu shadow">
+                            {% for link in adminLinks %}
+                                <li>
+                                    <a class="dropdown-item{% if route == link.route %} active{% endif %}" href="{{ path(link.route) }}"
+                                       {% if route == link.route %}aria-current="page"{% endif %}>
+                                        <i class="bi bi-{{ link.icon }} me-2"></i>{{ link.label }}
+                                    </a>
+                                </li>
+                            {% endfor %}
+                        </ul>
+                    </div>
                 {% endif %}
-                <a class="nav-link" href="{{ path('app_portalcalc') }}">Calc</a>
             </div>
         </div>
 
@@ -36,7 +54,7 @@
                     <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="dropdownMenuButton1" data-bs-popper="static">
                         <li>
                             <a class="dropdown-item" href="{{ path('app_profile') }}">
-                                <i class="bi-person"></i> Profile
+                                <i class="bi-person"></i> {{ 'Profile'|trans }}
                             </a>
                         </li>
                         <li>
@@ -44,32 +62,35 @@
                         </li>
                         <li>
                             <a class="dropdown-item" href="{{ path('logout') }}" title="{{ 'Logout'|trans }}">
-                                <i class="bi-box-arrow-up-right"></i> Logout
+                                <i class="bi-box-arrow-up-right"></i> {{ 'Logout'|trans }}
                             </a>
                         </li>
                     </ul>
                 </div>
             {% else %}
-                {% if 'dev' == app.environment %}
-                    <a class="nav-link" accesskey="l" href="{{ path('login') }}" title="Login">
-                        <i class="bi bi-box-arrow-in-down-right"></i>
-                    </a>
-                {% else %}
-                    <div id="g_id_onload"
-                         data-client_id="{{ oauthGoogleId }}"
-                         data-login_uri="{{ url('connect_google_verify') }}"
-                         data-auto_prompt="false">
-                    </div>
-                    <div class="g_id_signin"
-                         data-type="standard"
-                         data-size="large"
-                         data-theme="dark"
-                         data-text="sign_in_with"
-                         data-shape="rectangular"
-                         data-logo_alignment="left">
-                    </div>
-                {% endif %}
+                <a class="nav-link" accesskey="l" href="{{ path('login') }}" title="{{ 'Login'|trans }}">
+                    <i class="bi bi-box-arrow-in-down-right"></i>
+                </a>
             {% endif %}
+        </div>
+        <div class="dropdown">
+            <button class="btn btn-dark dropdown-toggle d-flex align-items-center gap-1" type="button" id="language-menu"
+                    data-bs-toggle="dropdown" aria-expanded="false" title="{{ 'Language'|trans }}">
+                <i class="bi bi-translate"></i>
+                <span class="text-uppercase small d-none d-sm-inline">{{ app.request.locale }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end shadow" aria-labelledby="language-menu">
+                {% for code, name in languages() %}
+                    <li>
+                        <a class="dropdown-item d-flex align-items-center{% if code == app.request.locale %} active{% endif %}"
+                           href="{{ path('app_locale', {locale: code}) }}" lang="{{ code }}" hreflang="{{ code }}"
+                           {% if code == app.request.locale %}aria-current="true"{% endif %}>
+                            <span class="text-uppercase small text-body-secondary me-2" style="width: 1.5rem">{{ code }}</span>
+                            {{ name }}
+                        </a>
+                    </li>
+                {% endfor %}
+            </ul>
         </div>
         {% include '_/_theme_selector.html.twig' %}
 

@@ -1,6 +1,6 @@
 {% extends 'base.html.twig' %}
 
-{% block title %}PortalCalc{% endblock %}
+{% block title %}{{ 'Portal level calculator'|trans }}{% endblock %}
 
 {% block body %}
     <style>
@@ -66,7 +66,8 @@
             document.getElementById('result').className = 'reso_level_'+cssLevel
         }
     </script>
-    <h1>PortalCalc</h1>
+    <h1>{{ 'Portal level calculator'|trans }}</h1>
+    <p class="text-body-secondary">{{ 'Pick the level of each of the eight resonators to see the portal level.'|trans }}</p>
     <div class="row text-center">
         <div class="col-4">{% include 'portalcalc/_selector.html.twig' with {'id': 1} %}</div>
         <div class="col-4">{% include 'portalcalc/_selector.html.twig' with {'id': 2} %}</div>

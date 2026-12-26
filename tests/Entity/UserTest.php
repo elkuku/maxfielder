@@ -4,15 +4,14 @@ declare(strict_types=1);
 
 namespace App\Tests\Entity;
 
-use ReflectionClass;
 use App\Entity\Maxfield;
 use App\Entity\User;
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
-use App\Enum\MapProvidersEnum;
 use App\Enum\UserRole;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
+use ReflectionClass;
 
 final class UserTest extends TestCase
 {
@@ -21,7 +20,7 @@ final class UserTest extends TestCase
         $user = new User();
         $user->setIdentifier('agent007');
 
-        $this->assertSame('agent007', (string)$user);
+        $this->assertSame('agent007', (string) $user);
     }
 
     public function testGetRolesDefaultIncludesRoleUser(): void
@@ -90,7 +89,6 @@ final class UserTest extends TestCase
         $this->assertSame('', $settings->mapboxApiKey);
         $this->assertSame(MapBoxStylesEnum::Standard, $settings->defaultStyle);
         $this->assertSame(MapBoxProfilesEnum::Driving, $settings->defaultProfile);
-        $this->assertSame(MapProvidersEnum::leaflet, $settings->mapProvider);
     }
 
     #[RunInSeparateProcess]
@@ -105,7 +103,6 @@ final class UserTest extends TestCase
             'mapboxApiKey' => 'pk.test123',
             'defaultStyle' => 'mapbox/dark-v11',
             'defaultProfile' => 'mapbox/walking',
-            'mapProvider' => 'mapbox',
         ]);
 
         $settings = $user->getUserParams();
@@ -117,7 +114,6 @@ final class UserTest extends TestCase
         $this->assertSame('pk.test123', $settings->mapboxApiKey);
         $this->assertSame(MapBoxStylesEnum::Dark, $settings->defaultStyle);
         $this->assertSame(MapBoxProfilesEnum::Walking, $settings->defaultProfile);
-        $this->assertSame(MapProvidersEnum::mapbox, $settings->mapProvider);
     }
 
     public function testAddMaxfield(): void
@@ -258,15 +254,6 @@ final class UserTest extends TestCase
         $user->setParams(['foo' => 'bar', 'baz' => 'qux']);
 
         $this->assertSame(['foo' => 'bar', 'baz' => 'qux'], $user->getParams());
-    }
-
-    public function testEraseCredentialsDoesNotThrow(): void
-    {
-        $user = new User();
-
-        $user->eraseCredentials();
-
-        $this->addToAssertionCount(1);
     }
 
     public function testRemoveFavourite(): void

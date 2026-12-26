@@ -1,5 +1,7 @@
 import {Controller} from '@hotwired/stimulus'
-import Swal from 'sweetalert2'
+import Swal from '../lib/swal.js'
+import {csrfHeaders} from '../lib/csrf.js'
+import {t} from '../lib/i18n.js'
 
 /* stimulusFetch: 'lazy' */
 export default class extends Controller {
@@ -8,7 +10,6 @@ export default class extends Controller {
         text: String,
         icon: String,
         confirmButtonText: String,
-        submitAsync: Boolean,
     }
 
     onSubmit(event) {
@@ -21,7 +22,8 @@ export default class extends Controller {
             showCancelButton: true,
             confirmButtonColor: '#3085d6',
             cancelButtonColor: '#d33',
-            confirmButtonText: this.confirmButtonTextValue || 'Yes',
+            confirmButtonText: this.confirmButtonTextValue || t('Yes'),
+            cancelButtonText: t('Cancel'),
             showLoaderOnConfirm: true,
             preConfirm: () => {
                 return this.submitForm(event)
@@ -30,11 +32,7 @@ export default class extends Controller {
     }
 
     async submitForm(event) {
-        if (!this.submitAsyncValue) {
-            window.location.replace(event.params.url)
-            return
-        }
-        const response = await fetch(event.params.url)
+        const response = await fetch(event.params.url, {method: 'POST', headers: csrfHeaders()})
         this.dispatch('async:submitted', {detail: {response}})
     }
 }

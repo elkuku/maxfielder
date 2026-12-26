@@ -1,10 +1,10 @@
 <h6>{{ waypoint.name }}</h6>
 {% if hasImage(waypoint) %}
 <a href="{{ asset('wp_images/'~ waypoint.guid ~ '.jpg') }}">
-    <img src="{{ asset('wp_images/'~ waypoint.guid ~ '.jpg') | imagine_filter('squared_thumbnail') }}" alt="Image">
+    <img src="{{ asset('wp_images/'~ waypoint.guid ~ '.jpg') | imagine_filter('squared_thumbnail') }}" alt="{{ 'Image'|trans }}">
 </a>
 {% else %}
-    No image found :(
+    {{ 'No image found :('|trans }}
 {% endif %}
 <ul class="list-unstyled">
     <li>Lat: {{ waypoint.lat }}</li>

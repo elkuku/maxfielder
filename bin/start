@@ -1,31 +1,17 @@
 #!/bin/bash
 #
-# Startup script
+# Starts the Docker Compose services and the Symfony server.
 #
-# License: WTFPL
-# Author: Nikolai Plath
+# Installed by the elkuku/symfony-utils Flex recipe. Don't edit it here: it runs the script from
+# the package, which "composer update" keeps up to date.
 #
 
-check() {
-if ! command -v "$1" &> /dev/null
-then
-    echo "❌ ERROR: Command '$1' could not be found on your system :("
-    exit 1
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && cd .. && pwd)"
+SCRIPT="$DIR/vendor/elkuku/symfony-utils/resources/scripts/start"
+
+if [ ! -f "$SCRIPT" ]; then
+  echo "❌ ERROR: $SCRIPT is missing. Run bin/install or composer install first."
+  exit 1
 fi
-}
 
-check "docker-compose"
-check "symfony"
-
-DIR="$( cd "$( dirname "${BASH_SOURCE[0]}" )" >/dev/null 2>&1 && cd .. && pwd )"
-cd "$DIR" || exit 1
-
-echo "🚀 Starting dev env in $DIR ..."
-
-docker-compose up -d
-
-symfony server:start -d
-
-symfony open:local
-
-echo "✨ hF =;) 🤪"
+SYMFONY_UTILS_PROJECT_DIR="$DIR" exec bash "$SCRIPT" "$@"

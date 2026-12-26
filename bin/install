@@ -1,44 +1,25 @@
 #!/bin/bash
 #
-# Install script
+# Sets up the project: dependencies, Docker services, database, fixtures, Symfony server.
 #
-# License: WTFPL
-# Author: Nikolai Plath
+# Installed by the elkuku/symfony-utils Flex recipe. Don't edit it here: it runs the script from
+# the package, which "composer update" keeps up to date.
 #
 
-check() {
-  if ! command -v "$1" &>/dev/null; then
-    echo "❌ ERROR: Command '$1' could not be found on your system :("
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && cd .. && pwd)"
+SCRIPT="$DIR/vendor/elkuku/symfony-utils/resources/scripts/install"
+
+# A fresh clone has no vendor folder yet.
+if [ ! -f "$SCRIPT" ]; then
+  if ! command -v composer &> /dev/null; then
+    echo "❌ ERROR: Command 'composer' could not be found on your system :("
     exit 1
   fi
-}
+  (cd "$DIR" && composer install) || exit 1
+  if [ ! -f "$SCRIPT" ]; then
+    echo "❌ ERROR: $SCRIPT is missing. Is elkuku/symfony-utils in composer.json?"
+    exit 1
+  fi
+fi
 
-check "composer"
-check "docker-compose"
-check "symfony"
-
-# Ensure we're in the right spot. @todo this only works in bash :(
-DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" >/dev/null 2>&1 && cd .. && pwd)"
-cd "$DIR" || exit 1
-
-echo "🚀 Setting up dev env in $DIR ..."
-
-composer install
-
-docker-compose up -d
-
-#Docker needs some time to start @todo check if docker container is running? `docker ps` maybe?
-echo -n 'Waiting for db... '
-for value in {5..1}; do
-  echo -n "$value..."
-  sleep 1
-done
-echo 'hopefully... =;)'
-
-symfony console doctrine:migrations:migrate -n
-
-symfony server:start -d
-
-symfony open:local
-
-echo "✨ hF =;) 🤪"
+SYMFONY_UTILS_PROJECT_DIR="$DIR" exec bash "$SCRIPT" "$@"

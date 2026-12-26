@@ -21,7 +21,7 @@ final class UserAccessTest extends WebTestCase
 
         $client->request(Request::METHOD_GET, '/');
 
-        self::assertResponseIsSuccessful();
+        self::assertResponseRedirects('/login');
 
         $user = UserFactory::createOne(['identifier' => 'user']);
 

@@ -1,12 +1,12 @@
 {% extends 'base.html.twig' %}
 
 {% block body %}
-    <h1>Page not found :(</h1>
+    <h1>{{ 'Page not found :('|trans }}</h1>
 
     <p>
-        The requested page couldn't be located.
+        {{ "The requested page couldn't be located."|trans }}
     </p>
     <p>
-        Checkout for any URL misspelling or <a href="{{ path('default') }}">return to the homepage</a>.
+        {{ 'Check the URL for typos or <a href="{url}">return to the homepage</a>.'|trans({url: path('default')})|raw }}
     </p>
 {% endblock %}

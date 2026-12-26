@@ -10,6 +10,10 @@ use Symfony\Component\Filesystem\Exception\FileNotFoundException;
 
 class MaxfieldStatus
 {
+    public const string DIED_MESSAGE = 'maxfield stopped before it finished: the process is gone, '
+        .'or nothing happened for over an hour. It was probably killed, for example because the '
+        .'server ran out of memory. Try again with "Skip step plots" or fewer portals.';
+
     private int $id;
 
     private string $name;
@@ -26,16 +30,26 @@ class MaxfieldStatus
 
     private string $log;
 
-    public function __construct(private readonly MaxFieldHelper $maxFieldHelper) {}
+    private string $step = '';
+
+    private ?int $progressDone = null;
+
+    private ?int $progressTotal = null;
+
+    private ?int $elapsedSeconds = null;
+
+    public function __construct(private readonly MaxFieldHelper $maxFieldHelper)
+    {
+    }
 
     public function fromMaxfield(Maxfield $maxfield): self
     {
-        $this->id = (int)$maxfield->getId();
-        $this->name = (string)$maxfield->getName();
-        $this->path = (string)$maxfield->getPath();
+        $this->id = (int) $maxfield->getId();
+        $this->name = (string) $maxfield->getName();
+        $this->path = (string) $maxfield->getPath();
 
         try {
-            $this->log = (string)$this->maxFieldHelper->getLog($this->path);
+            $this->log = $this->maxFieldHelper->getLog($this->path);
             if (str_contains($this->log, 'Total maxfield runtime')) {
                 $this->status = 'finished';
             } elseif (str_contains(
@@ -44,11 +58,27 @@ class MaxfieldStatus
             )
             ) {
                 $this->status = 'error';
+            } elseif (false === $this->maxFieldHelper->isRunAlive($this->path)) {
+                $this->status = 'error';
+                $this->log .= "\n\n".self::DIED_MESSAGE;
             } else {
                 $this->status = 'running';
             }
         } catch (FileNotFoundException) {
             $this->status = 'X';
+        }
+
+        if ('running' === $this->status) {
+            $framesDir = $this->maxFieldHelper->framesDirCount($this->path);
+            $progress = MaxfieldProgress::fromLog(
+                $this->log,
+                'n/a' === $framesDir ? 0 : (int) $framesDir,
+                $this->maxFieldHelper->countGifFrames($this->path),
+            );
+            $this->step = $progress->step;
+            $this->progressDone = $progress->done;
+            $this->progressTotal = $progress->total;
+            $this->elapsedSeconds = $this->maxFieldHelper->getElapsedSeconds($this->path);
         }
 
         $this->filesFinished = $this->maxFieldHelper
@@ -96,6 +126,26 @@ class MaxfieldStatus
     public function getFramesDirCount(): string
     {
         return $this->framesDirCount;
+    }
+
+    public function getStep(): string
+    {
+        return $this->step;
+    }
+
+    public function getProgressDone(): ?int
+    {
+        return $this->progressDone;
+    }
+
+    public function getProgressTotal(): ?int
+    {
+        return $this->progressTotal;
+    }
+
+    public function getElapsedSeconds(): ?int
+    {
+        return $this->elapsedSeconds;
     }
 
     public function getMovieSize(): string
