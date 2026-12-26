@@ -6,6 +6,7 @@ namespace App\Form;
 
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
+use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Settings\UserSettings;
 use Symfony\Component\Form\AbstractType;
@@ -79,6 +80,16 @@ class ProfileFormType extends AbstractType
                 EnumType::class,
                 [
                     'class' => MapBoxProfilesEnum::class,
+                ]
+            )
+            ->add(
+                'mapProvider',
+                EnumType::class,
+                [
+                    'class' => MapProvidersEnum::class,
+                    'label' => 'Map provider',
+                    'empty_data' => MapProvidersEnum::mapbox->value,
+                    'choice_label' => fn (MapProvidersEnum $element): string => ucfirst($element->name),
                 ]
             )
             ->add(

@@ -34,6 +34,8 @@
             </div>
 
             <h4 class="mt-4">{{ 'Maps'|trans }}</h4>
+            {# SamDev only: Leaflet or Mapbox #}
+            {{ form_row(form.mapProvider) }}
             {{ include('_mapbox_key_notice.html.twig') }}
             {{ form_row(form.mapboxApiKey) }}
             <div class="row">
