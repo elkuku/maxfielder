@@ -123,3 +123,21 @@ The application can tell what exists:
 - the source and the docblocks in `vendor/`;
 - https://symfony.com/doc/current/, switched to the version of `composer.json`
   when it differs.
+
+## Branch SamDev: keep the Leaflet maps
+
+Branch `SamDev` deliberately keeps the Leaflet maps that master removed in
+commit 2ee32d8 ("Remove Leaflet and use Mapbox for every map"): the maxfield
+plan, the maxfield play and the admin waypoint map, selectable per user with
+the map provider setting in the profile. When you merge or rebase `master`
+into `SamDev`:
+
+- never delete or replace the Leaflet controllers, templates, styles, marker
+  images, `importmap.php` entries or the map provider setting;
+- resolve conflicts by keeping both: master's Mapbox changes and the Leaflet
+  files;
+- if master changes a backend contract the Leaflet pages use (routes, template
+  variables, JSON shapes, frame files), adapt the Leaflet pages too;
+- run the tests and open a Leaflet plan and play page before you finish.
+
+Feature history: `odd/tasks/leaflet-restore.md`.

@@ -51,6 +51,10 @@ bin/deploy           # Production deployment
 - Migrations: after `doctrine:migrations:diff`, remove the "Auto-generated Migration" docblock, fill in `getDescription()`, and check that the migration contains only the schema changes of the current task.
 - Run PHP and console commands through `symfony php` and `symfony console`. Plain `php` and `bin/console` don't see the env vars of the Docker containers, so database commands fail.
 
+## Branch SamDev: Leaflet maps
+
+On branch `SamDev` the Leaflet maps (maxfield plan, play, admin waypoint map) stay next to the Mapbox maps, chosen by the user's map provider setting. Master removed them in commit 2ee32d8; when merging master, never remove them and resolve conflicts keeping both. See "Branch SamDev: keep the Leaflet maps" in `AGENTS.md`.
+
 ## Architecture
 
 ### Backend (Symfony 8)
