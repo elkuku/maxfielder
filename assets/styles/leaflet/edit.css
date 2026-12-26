@@ -1,0 +1,17 @@
+html, body, #map {
+    margin: 0;
+    height: 100%;
+    width: 100%;
+}
+
+body {
+    padding-top: 55px;
+}
+
+#map {
+    margin-bottom: -40px;
+}
+
+.marker-cluster span {
+    color: black;
+}

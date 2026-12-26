@@ -100,4 +100,29 @@ final class LeafletPagesTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('[data-controller="maxfield-play"]');
     }
+
+    public function testAdminMapEditRendersLeafletForLeafletUser(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne([
+            'role' => UserRole::ADMIN,
+            'params' => ['mapProvider' => 'leaflet'],
+        ]));
+
+        $client->request(Request::METHOD_GET, '/map/edit');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-controller="leaflet-map-edit"]');
+    }
+
+    public function testAdminMapEditRendersMapboxForDefaultUser(): void
+    {
+        $client = self::createClient();
+        $client->loginUser(UserFactory::createOne(['role' => UserRole::ADMIN]));
+
+        $client->request(Request::METHOD_GET, '/map/edit');
+
+        self::assertResponseIsSuccessful();
+        self::assertSelectorExists('[data-controller="map-edit"]');
+    }
 }

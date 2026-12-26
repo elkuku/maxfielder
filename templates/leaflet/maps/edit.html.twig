@@ -1,0 +1,9 @@
+{% extends 'base-map.html.twig' %}
+
+{% block title %}
+    {{ parent() }} - {{ 'Edit'|trans }}
+{% endblock %}
+
+{% block body %}
+    <div id="map" {{ stimulus_controller('leaflet-map-edit') }}></div>
+{% endblock %}
