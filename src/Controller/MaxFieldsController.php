@@ -7,6 +7,7 @@ namespace App\Controller;
 use App\Entity\Maxfield;
 use App\Enum\MapBoxProfilesEnum;
 use App\Enum\MapBoxStylesEnum;
+use App\Enum\MapProvidersEnum;
 use App\Enum\MaxfieldEngineEnum;
 use App\Exception\KeyImportException;
 use App\Form\MaxfieldFormType;
@@ -592,11 +593,22 @@ class MaxFieldsController extends BaseController
         float $defaultZoom,
     ): Response {
         $user = $this->getUser();
+        $lat = $user?->getParam('lat') ?: $defaultLat;
+        $lon = $user?->getParam('lon') ?: $defaultLon;
+        $zoom = $user?->getParam('zoom') ?: $defaultZoom;
+
+        if (MapProvidersEnum::leaflet === $this->userSettingsProvider->forUser($user)->mapProvider) {
+            return $this->render('leaflet/maxfield/plan.html.twig', [
+                'lat' => $lat,
+                'lon' => $lon,
+                'zoom' => $zoom,
+            ]);
+        }
 
         return $this->render('maxfield/plan.html.twig', [
-            'lat' => $user?->getParam('lat') ?: $defaultLat,
-            'lon' => $user?->getParam('lon') ?: $defaultLon,
-            'zoom' => $user?->getParam('zoom') ?: $defaultZoom,
+            'lat' => $lat,
+            'lon' => $lon,
+            'zoom' => $zoom,
         ]);
     }
 
