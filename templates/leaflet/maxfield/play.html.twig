@@ -1,0 +1,46 @@
+{% extends 'base-map.html.twig' %}
+
+{% block title %}
+    {{ maxfield.name }}
+{% endblock %}
+
+{% block body %}
+    <div id="map"
+            {{ stimulus_controller('leaflet-play', {
+                path: maxfield.path,
+                jsonData: jsonData,
+                waypointIdMap: waypointIdMap,
+                userId: app.user.id,
+                urls: {
+                    'get_user_data': path('maxfield_get_user_data', {path: maxfield.path}),
+                    'submit_user_data': path('maxfield_submit_user_data', {path: maxfield.path}),
+                    'clear_user_data': path('maxfield_clear_user_data', {path: maxfield.path}),
+                }
+            }) }}>
+
+        <!-- Modal -->
+        <div class="modal fade" id="exampleModal" tabindex="-1">
+            <div class="modal-dialog">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h1 class="modal-title fs-5" id="exampleModalLabel">{{ 'Upload keys'|trans }}</h1>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="{{ 'Close'|trans }}"></button>
+                    </div>
+                    <form method="post">
+                        <div class="modal-body">
+                            <label for="keys" class="form-label">{{ 'Keys'|trans }}</label>
+                            <textarea {{ stimulus_target('leaflet-play', 'keys') }} name="keys" id="keys" cols="30" rows="5" class="form-control" required></textarea>
+                            <div {{ stimulus_target('leaflet-play', 'errorMessage') }}></div>
+                        </div>
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">{{ 'Close'|trans }}</button>
+                            <button type="button" class="btn btn-primary" data-action="leaflet-play#uploadKeys">{{ 'Save changes'|trans }}</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+        <!-- Modal -->
+    </div>
+
+{% endblock %}

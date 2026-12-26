@@ -182,6 +182,19 @@ class MaxFieldsController extends BaseController
     {
         $userSettings = $this->userSettingsProvider->forUser($this->getUser());
 
+        if (MapProvidersEnum::leaflet === $userSettings->mapProvider) {
+            $path = $maxfield->getPath() ?? '';
+
+            return $this->render(
+                'leaflet/maxfield/play.html.twig',
+                [
+                    'maxfield' => $maxfield,
+                    'jsonData' => new JsonHelper()->getJson($this->maxFieldHelper->getParser($path)),
+                    'waypointIdMap' => $this->maxFieldHelper->getWaypointsIdMap($path),
+                ]
+            );
+        }
+
         return $this->render(
             'maxfield/play.html.twig',
             [
