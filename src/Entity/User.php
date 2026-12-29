@@ -121,7 +121,7 @@ class User implements UserInterface, Stringable
         return $this->role;
     }
 
-    public function setRole(UserRole $role): User
+    public function setRole(UserRole $role): self
     {
         $this->role = $role;
 
