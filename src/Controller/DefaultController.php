@@ -28,7 +28,7 @@ class DefaultController extends BaseController
     {
         $user = $this->getUser();
 
-        if (!$user) {
+        if (null === $user) {
             return $this->redirectToRoute('login');
         }
 
@@ -56,7 +56,7 @@ class DefaultController extends BaseController
 
     private function getTemplate(?string $partial): string
     {
-        if (!$partial) {
+        if (null === $partial || '' === $partial) {
             return 'index';
         }
 

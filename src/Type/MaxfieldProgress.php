@@ -41,8 +41,8 @@ final readonly class MaxfieldProgress
 
     private static function lastLine(string $log): string
     {
-        $lines = preg_split('/\R/', trim($log)) ?: [];
+        $lines = preg_split('/\R/', trim($log));
 
-        return trim((string) end($lines));
+        return false === $lines ? '' : trim((string) end($lines));
     }
 }

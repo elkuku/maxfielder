@@ -359,7 +359,7 @@ class MaxFieldGenerator
         }
 
         foreach (new DirectoryIterator($path) as $file) {
-            if (preg_match(
+            if (1 === preg_match(
                 '/frame_(\d+)/',
                 $file->getFilename(),
                 $matches
@@ -407,7 +407,7 @@ class MaxFieldGenerator
     private function generateVariantName(string $originalName): string
     {
         // Check if original already ends with -v{N}
-        if (preg_match('/^(.+)-v(\d+)$/', $originalName, $matches)) {
+        if (1 === preg_match('/^(.+)-v(\d+)$/', $originalName, $matches)) {
             $baseName = $matches[1];
             $nextNum = (int) $matches[2] + 1;
         } else {
@@ -416,10 +416,10 @@ class MaxFieldGenerator
         }
 
         // Find next available number
-        $dirs = glob($this->rootDir.'/'.$baseName.'-v*', GLOB_ONLYDIR) ?: [];
+        $dirs = glob($this->rootDir.'/'.$baseName.'-v*', GLOB_ONLYDIR);
         $existingNums = [];
-        foreach ($dirs as $dir) {
-            if (preg_match('/-v(\d+)$/', $dir, $m)) {
+        foreach (false === $dirs ? [] : $dirs as $dir) {
+            if (1 === preg_match('/-v(\d+)$/', $dir, $m)) {
                 $existingNums[] = (int) $m[1];
             }
         }

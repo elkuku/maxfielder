@@ -116,7 +116,7 @@ class MaxFieldsController extends BaseController
         $response = [];
         $status = 200;
 
-        /** @var array{agentNum: int|string, keys?: string, current_point?: string, farm_done?: array<int>} $data */
+        /** @var array{agentNum: int|string, keys?: string, current_point?: int|string, farm_done?: array<int>} $data */
         $data = json_decode($request->getContent(), true, 512, JSON_THROW_ON_ERROR);
 
         $agentNum = (int) $data['agentNum'];
@@ -214,7 +214,7 @@ class MaxFieldsController extends BaseController
     ): JsonResponse {
         $userData = $maxfield->getUserData();
 
-        if ($userData && array_key_exists($data->userId, $userData)) {
+        if (null !== $userData && [] !== $userData && array_key_exists($data->userId, $userData)) {
             return $this->json($userData[$data->userId]);
         }
 
@@ -420,7 +420,7 @@ class MaxFieldsController extends BaseController
             return $this->redirectToRoute('default');
         }
 
-        $template = $request->query->get('partial') ? '_form' : 'edit';
+        $template = '' !== $request->query->getString('partial') ? '_form' : 'edit';
 
         return $this->render(
             sprintf('maxfield/%s.html.twig', $template),
@@ -544,11 +544,16 @@ class MaxFieldsController extends BaseController
         float $defaultZoom,
     ): Response {
         $user = $this->getUser();
+        $param = static function (string $name, float $default) use ($user): float|string {
+            $value = $user?->getParam($name) ?? '';
+
+            return '' === $value ? $default : $value;
+        };
 
         return $this->render('maxfield/plan.html.twig', [
-            'lat' => $user?->getParam('lat') ?: $defaultLat,
-            'lon' => $user?->getParam('lon') ?: $defaultLon,
-            'zoom' => $user?->getParam('zoom') ?: $defaultZoom,
+            'lat' => $param('lat', $defaultLat),
+            'lon' => $param('lon', $defaultLon),
+            'zoom' => $param('zoom', $defaultZoom),
         ]);
     }
 

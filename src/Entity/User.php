@@ -139,7 +139,7 @@ class User implements UserInterface, Stringable
     public function getParam(string $name): string
     {
         return array_key_exists($name, $this->params)
-            ? (string) ($this->params[$name] ?: '')
+            ? strval($this->params[$name])
             : '';
     }
 
@@ -189,7 +189,7 @@ class User implements UserInterface, Stringable
     /** @return non-empty-string */
     public function getUserIdentifier(): string
     {
-        return $this->identifier ?: '*';
+        return '' === $this->identifier ? '*' : $this->identifier;
     }
 
     public function setIdentifier(string $identifier): self

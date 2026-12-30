@@ -177,7 +177,7 @@ class Maxfield
 
     private function initUserData(int $user): void
     {
-        if (!$this->userData) {
+        if (null === $this->userData || [] === $this->userData) {
             $this->userData = [];
         }
 

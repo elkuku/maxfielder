@@ -18,7 +18,7 @@ class LocaleController extends BaseController
         $request->getSession()->set(LocaleSubscriber::SESSION_KEY, $locale);
 
         $user = $this->getUser();
-        if ($user) {
+        if (null !== $user) {
             $user->setParams(['locale' => $locale] + $user->getParams());
             $entityManager->flush();
         }

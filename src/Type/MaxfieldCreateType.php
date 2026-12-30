@@ -40,7 +40,7 @@ final class MaxfieldCreateType
         /** @var int|string|null $num */
         $num = $this->playersNum;
 
-        return $num ? (int) $num : 1;
+        return \in_array($num, [null, 0, '', '0'], true) ? 1 : (int) $num;
     }
 
     public function getProjectName(): string

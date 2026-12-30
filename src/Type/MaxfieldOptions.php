@@ -125,18 +125,18 @@ final readonly class MaxfieldOptions
         };
 
         $playersNum = 1;
-        if (preg_match("/(?:--num[_-]agents|(?<=[ '])-n)'? '?(\d+)/", $command, $matches)) {
+        if (1 === preg_match("/(?:--num[_-]agents|(?<=[ '])-n)'? '?(\d+)/", $command, $matches)) {
             $playersNum = (int) $matches[1];
         }
 
         $iterations = self::DEFAULT_FIELD_ITERATIONS;
-        if (preg_match("/--num_field_iterations'? '?(\d+)/", $command, $matches)) {
+        if (1 === preg_match("/--num_field_iterations'? '?(\d+)/", $command, $matches)) {
             $iterations = (int) $matches[1];
         }
 
         $dockerContainer = '';
         if (MaxfieldEngineEnum::docker === $engine
-            && preg_match("/(?<=[ '])-t'? '?([^' ]+)/", $command, $matches)) {
+            && 1 === preg_match("/(?<=[ '])-t'? '?([^' ]+)/", $command, $matches)) {
             $dockerContainer = $matches[1];
         }
 

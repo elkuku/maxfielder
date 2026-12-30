@@ -361,7 +361,7 @@ final class MaxFieldHelperTest extends TestCase
 
         $process = new Process(['sh', '-c', 'exit 0 # maxfield-plan']);
         $process->run();
-        file_put_contents($dir.'/pid.txt', (string) $process->getPid() ?: '999999');
+        file_put_contents($dir.'/pid.txt', (string) ($process->getPid() ?? 999999));
 
         $this->assertFalse($helper->isRunAlive('dead'));
     }

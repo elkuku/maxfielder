@@ -182,7 +182,7 @@ class WaypointImporter
             ];
         }
 
-        if (!$existing->getGuid()) {
+        if (null === $existing->getGuid() || '' === $existing->getGuid()) {
             $existing->setGuid((string) $wayPoint->getGuid());
 
             return [self::GUID_ADDED, $this->translator->trans('GUID added to "{name}"', ['name' => (string) $existing->getName()])];

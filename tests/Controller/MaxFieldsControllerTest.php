@@ -155,7 +155,7 @@ final class MaxFieldsControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/clear-user-data/'.$maxfield->getPath(),
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1]) ?: '',
+            content: (string) json_encode(['agentNum' => 1]),
         );
 
         self::assertResponseIsSuccessful();
@@ -175,7 +175,7 @@ final class MaxFieldsControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.$maxfield->getPath(),
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1, 'current_point' => '5']) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'current_point' => '5']),
         );
 
         self::assertResponseIsSuccessful();
@@ -192,7 +192,7 @@ final class MaxFieldsControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/get-user-data/'.$maxfield->getPath(),
             server: ['CONTENT_TYPE' => 'application/json'],
-            content: json_encode(['userId' => 1]) ?: '',
+            content: (string) json_encode(['userId' => 1]),
         );
 
         self::assertResponseIsSuccessful();
@@ -252,7 +252,7 @@ final class MaxFieldsControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.$maxfield->getPath(),
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1, 'farm_done' => [1, 2]]) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'farm_done' => [1, 2]]),
         );
 
         self::assertResponseIsSuccessful();
@@ -269,7 +269,7 @@ final class MaxFieldsControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/get-user-data/'.$maxfield->getPath(),
             server: ['CONTENT_TYPE' => 'application/json'],
-            content: json_encode(['userId' => 1]) ?: '',
+            content: (string) json_encode(['userId' => 1]),
         );
 
         self::assertResponseIsSuccessful();
@@ -374,7 +374,7 @@ final class MaxFieldsControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/clear-user-data/'.$maxfield->getPath(),
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'https://example.com'],
-            content: json_encode(['agentNum' => 1]) ?: '',
+            content: (string) json_encode(['agentNum' => 1]),
         );
 
         self::assertResponseStatusCodeSame(403);

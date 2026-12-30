@@ -21,7 +21,9 @@ class MapboxToken
 
     public function forUser(?User $user): string
     {
-        return $this->getOwnToken($user) ?: $this->defaultToken;
+        $ownToken = $this->getOwnToken($user);
+
+        return '' === $ownToken ? $this->defaultToken : $ownToken;
     }
 
     public function usesSharedToken(?User $user): bool

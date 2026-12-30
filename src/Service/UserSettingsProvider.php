@@ -30,7 +30,7 @@ class UserSettingsProvider
     {
         $settings = $user?->getUserParams() ?? new UserSettings();
 
-        if (!$user instanceof User || !MaxfieldEngineEnum::tryFrom($user->getParam('maxfieldEngine'))) {
+        if (!$user instanceof User || null === MaxfieldEngineEnum::tryFrom($user->getParam('maxfieldEngine'))) {
             $settings->maxfieldEngine = $this->getDefaultEngine();
         }
 

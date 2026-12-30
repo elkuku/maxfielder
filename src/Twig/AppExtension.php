@@ -38,8 +38,9 @@ class AppExtension
     #[AsTwigFunction(name: 'previewImage')]
     public function previewImage(Maxfield $maxfield): string
     {
-        return $this->maxFieldHelper->getPreviewImage($maxfield->getPath() ?? '')
-            ?: 'images/no-preview.jpg';
+        $image = $this->maxFieldHelper->getPreviewImage($maxfield->getPath() ?? '');
+
+        return '' === $image ? 'images/no-preview.jpg' : $image;
     }
 
     #[AsTwigFunction(name: 'waypointCount')]

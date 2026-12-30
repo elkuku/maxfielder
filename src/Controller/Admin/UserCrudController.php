@@ -38,14 +38,14 @@ class UserCrudController extends AbstractCrudController
                         return false;
                     }
 
-                    if ($user->getGoogleId()) {
+                    if (null !== $user->getGoogleId() && '' !== $user->getGoogleId()) {
                         return sprintf(
                             '<i class="fa fa-users" title="Google ID: %s"></i>',
                             $user->getGoogleId()
                         );
                     }
 
-                    if ($user->getGitHubId()) {
+                    if (null !== $user->getGitHubId() && 0 !== $user->getGitHubId()) {
                         return sprintf(
                             '<i class="fa fa-users" title="GitHub ID: %s"></i>',
                             $user->getGitHubId()

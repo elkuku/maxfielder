@@ -191,9 +191,10 @@ readonly class IngressHelper
      */
     private function parseKeysTable(string $string): array
     {
-        $lines = preg_split('/\R/', $string) ?: [];
+        $lines = preg_split('/\R/', $string);
+        $lines = false === $lines ? [] : $lines;
 
-        $this->checkTableHeader($lines[0]);
+        $this->checkTableHeader($lines[0] ?? '');
 
         $keys = [];
 

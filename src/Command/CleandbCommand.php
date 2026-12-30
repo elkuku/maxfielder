@@ -60,7 +60,7 @@ class CleandbCommand extends Command
             $io->warning(sprintf('There have been %d warnings', $warningCount));
         }
 
-        if (!$errorCount && !$warningCount) {
+        if (0 === $errorCount && 0 === $warningCount) {
             $io->success('Database is clean.');
 
             return Command::SUCCESS;
@@ -77,13 +77,13 @@ class CleandbCommand extends Command
         $errorCount = 0;
         $warningCount = 0;
 
-        if (!$waypoint->getLat() || !$waypoint->getLon()) {
+        if (\in_array($waypoint->getLat(), [null, 0.0], true) || \in_array($waypoint->getLon(), [null, 0.0], true)) {
             $io->error(sprintf('"%s" missing location', $waypoint->getName()));
             ++$errorCount;
             $this->entityManager->remove($waypoint);
         }
 
-        if (!$waypoint->getName()) {
+        if (null === $waypoint->getName() || '' === $waypoint->getName()) {
             $io->error(sprintf('"%s" missing name', $waypoint->getName()));
             ++$errorCount;
             $this->entityManager->remove($waypoint);

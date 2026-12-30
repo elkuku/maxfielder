@@ -39,7 +39,7 @@ class WayPointHelper
 
     public function findImage(?string $wpId): bool|string
     {
-        if (!$wpId) {
+        if (null === $wpId || '' === $wpId) {
             return false;
         }
 
@@ -92,7 +92,7 @@ class WayPointHelper
     ): void {
         $imagePath = $this->findImage($wpId);
 
-        if ($imagePath && false === $forceUpdate) {
+        if (false !== $imagePath && false === $forceUpdate) {
             return;
         }
 

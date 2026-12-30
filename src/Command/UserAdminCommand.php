@@ -10,6 +10,7 @@ use App\Repository\UserRepository;
 use BackedEnum;
 use Doctrine\ORM\EntityManagerInterface;
 use Elkuku\SymfonyUtils\Command\UserAdminBaseCommand;
+use InvalidArgumentException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Security\Core\User\UserInterface;
 
@@ -35,11 +36,12 @@ class UserAdminCommand extends UserAdminBaseCommand
         return UserRole::cases();
     }
 
-    /**
-     * @param User $user
-     */
     protected function setRole(UserInterface $user, string $role): User
     {
+        if (!$user instanceof User) {
+            throw new InvalidArgumentException(\sprintf('Expected an instance of "%s", got "%s".', User::class, $user::class));
+        }
+
         return $user->setRole(UserRole::from($role));
     }
 }

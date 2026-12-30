@@ -211,7 +211,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'keys' => $keys]),
         );
 
         self::assertResponseIsSuccessful();
@@ -235,7 +235,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'keys' => $keys]),
         );
 
         self::assertResponseStatusCodeSame(422);
@@ -263,7 +263,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1, 'keys' => $keys]) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'keys' => $keys]),
         );
 
         self::assertResponseIsSuccessful();
@@ -284,7 +284,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'http://localhost'],
-            content: json_encode(['agentNum' => 1, 'keys' => '[{"guid": "test-guid-001", "title": "A"}]']) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'keys' => '[{"guid": "test-guid-001", "title": "A"}]']),
         );
 
         self::assertResponseStatusCodeSame(422);
@@ -321,7 +321,7 @@ final class MaxFieldsDisplayControllerTest extends WebTestCase
             Request::METHOD_POST,
             '/maxfield/submit-user-data/'.self::TEST_PATH,
             server: ['HTTP_X_CSRF_TOKEN' => 'csrf-token', 'HTTP_ORIGIN' => 'https://example.com'],
-            content: json_encode(['agentNum' => 1, 'current_point' => '5']) ?: '',
+            content: (string) json_encode(['agentNum' => 1, 'current_point' => '5']),
         );
 
         self::assertResponseStatusCodeSame(403);

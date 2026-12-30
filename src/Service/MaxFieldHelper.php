@@ -171,7 +171,9 @@ readonly class MaxFieldHelper
      */
     public function countGifFrames(string $item): int
     {
-        return count(glob($this->rootDir.'/'.$item.'/gif_*/frame_*.gif') ?: []);
+        $frames = glob($this->rootDir.'/'.$item.'/gif_*/frame_*.gif');
+
+        return false === $frames ? 0 : count($frames);
     }
 
     /**

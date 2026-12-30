@@ -36,7 +36,7 @@ class MaxfieldRepository extends ServiceEntityRepository
         $queryBuilder = $this->createQueryBuilder('m')
             ->orderBy('m.name', SortDirection::Ascending);
 
-        if ($search) {
+        if (null !== $search && '' !== $search) {
             $queryBuilder->andWhere('LOWER(m.name) LIKE LOWER(:search)')
                 ->setParameter('search', '%'.$search.'%');
         }

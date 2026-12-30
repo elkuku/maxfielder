@@ -84,7 +84,7 @@ class WaypointsController extends BaseController
     public function map(Request $request): JsonResponse
     {
         $bounds = $request->query->get('bounds');
-        if ($bounds) {
+        if (null !== $bounds && '' !== $bounds) {
             $bounds = explode(',', $bounds);
             if (4 !== count($bounds)) {
                 throw new UnexpectedValueException('Invalid bounds');

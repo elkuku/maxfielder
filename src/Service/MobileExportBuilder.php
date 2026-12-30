@@ -45,11 +45,13 @@ class MobileExportBuilder
     {
         $frames = [];
 
-        foreach (glob($framesDir.'/frame_*.{gif,png}', GLOB_BRACE) ?: [] as $fullPath) {
+        $paths = glob($framesDir.'/frame_*.{gif,png}', GLOB_BRACE);
+
+        foreach (false === $paths ? [] : $paths as $fullPath) {
             $file = basename($fullPath);
             $contents = file_get_contents($fullPath);
 
-            if (false !== $contents && preg_match('/^frame_\d+\.(gif|png)$/', $file, $match)) {
+            if (false !== $contents && 1 === preg_match('/^frame_\d+\.(gif|png)$/', $file, $match)) {
                 $frames[$file] = 'data:image/'.$match[1].';base64,'.base64_encode($contents);
             }
         }

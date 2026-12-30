@@ -48,7 +48,7 @@ class GoogleIdentityAuthenticator extends AbstractAuthenticator
         $payload = new Client(['client_id' => $this->oauthGoogleId])
             ->verifyIdToken($idToken);
 
-        if (!$payload) {
+        if (false === $payload) {
             throw new AuthenticationException('Invalid ID token :(');
         }
 
