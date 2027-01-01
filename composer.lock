@@ -1222,16 +1222,16 @@
         },
         {
             "name": "easycorp/easyadmin-bundle",
-            "version": "v5.13.0",
+            "version": "v5.14.0",
             "source": {
                 "type": "git",
                 "url": "https://github.com/EasyCorp/EasyAdminBundle.git",
-                "reference": "41d48e7a4038d9b99f7b29587c0ad3c8b4dac795"
+                "reference": "5d3ccc65c1f7c1f467f457e67a29138ed58336cf"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/41d48e7a4038d9b99f7b29587c0ad3c8b4dac795",
-                "reference": "41d48e7a4038d9b99f7b29587c0ad3c8b4dac795",
+                "url": "https://api.github.com/repos/EasyCorp/EasyAdminBundle/zipball/5d3ccc65c1f7c1f467f457e67a29138ed58336cf",
+                "reference": "5d3ccc65c1f7c1f467f457e67a29138ed58336cf",
                 "shasum": ""
             },
             "require": {
@@ -1321,7 +1321,7 @@
             ],
             "support": {
                 "issues": "https://github.com/EasyCorp/EasyAdminBundle/issues",
-                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.13.0"
+                "source": "https://github.com/EasyCorp/EasyAdminBundle/tree/v5.14.0"
             },
             "funding": [
                 {
@@ -1329,8 +1329,8 @@
                     "type": "github"
                 }
             ],
-            "time": "2026-12-27T19:29:57+00:00",
-            "published-time": "2026-12-27T19:39:38+00:00"
+            "time": "2026-12-31T10:27:53+00:00",
+            "published-time": "2026-12-31T11:08:47+00:00"
         },
         {
             "name": "egulias/email-validator",
@@ -2178,16 +2178,16 @@
         },
         {
             "name": "imagine/imagine",
-            "version": "1.6.1",
+            "version": "1.6.2",
             "source": {
                 "type": "git",
                 "url": "https://github.com/php-imagine/Imagine.git",
-                "reference": "0c5bf178de5800a3881f8c32c8bccfe199fd984f"
+                "reference": "01fdd2aff2829ee0f0f26c69a70b7c780e8b2d57"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/php-imagine/Imagine/zipball/0c5bf178de5800a3881f8c32c8bccfe199fd984f",
-                "reference": "0c5bf178de5800a3881f8c32c8bccfe199fd984f",
+                "url": "https://api.github.com/repos/php-imagine/Imagine/zipball/01fdd2aff2829ee0f0f26c69a70b7c780e8b2d57",
+                "reference": "01fdd2aff2829ee0f0f26c69a70b7c780e8b2d57",
                 "shasum": ""
             },
             "require": {
@@ -2234,10 +2234,10 @@
             ],
             "support": {
                 "issues": "https://github.com/php-imagine/Imagine/issues",
-                "source": "https://github.com/php-imagine/Imagine/tree/1.6.1"
+                "source": "https://github.com/php-imagine/Imagine/tree/1.6.2"
             },
-            "time": "2026-12-15T23:24:01+00:00",
-            "published-time": "2026-12-15T23:28:07+00:00"
+            "time": "2026-12-28T13:00:01+00:00",
+            "published-time": "2026-12-31T18:40:20+00:00"
         },
         {
             "name": "intervention/gif",
@@ -11613,12 +11613,12 @@
             "source": {
                 "type": "git",
                 "url": "https://github.com/Roave/SecurityAdvisories.git",
-                "reference": "e21bc161be01385a694a8cf822570d86de69c38b"
+                "reference": "b64f4b14b3fcef5390aa91f16e1f5dafd13d963a"
             },
             "dist": {
                 "type": "zip",
-                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/e21bc161be01385a694a8cf822570d86de69c38b",
-                "reference": "e21bc161be01385a694a8cf822570d86de69c38b",
+                "url": "https://api.github.com/repos/Roave/SecurityAdvisories/zipball/b64f4b14b3fcef5390aa91f16e1f5dafd13d963a",
+                "reference": "b64f4b14b3fcef5390aa91f16e1f5dafd13d963a",
                 "shasum": ""
             },
             "conflict": {
@@ -11853,10 +11853,10 @@
                 "drupal/commerce_alphabank_redirect": "<1.0.3",
                 "drupal/commerce_eurobank_redirect": "<2.1.1",
                 "drupal/config_split": "<1.10|>=2,<2.0.2",
-                "drupal/core": "<11.3.23|>=11.4,<11.4.14|>=11.5.0.0-beta1,<11.5.0.0-RC1|>=12.0.0.0-alpha1,<12.0.0.0-RC1",
+                "drupal/core": "<10.6.23|>=11,<11.3.23|>=11.4,<11.4.14|>=11.5.0.0-beta1,<11.5.0.0-RC1|>=12.0.0.0-alpha1,<12.0.0.0-RC1",
                 "drupal/core-datetime": "<10.5.12|>=10.6,<10.6.11|>=11,<11.2.14|>=11.3,<11.3.12",
                 "drupal/core-recommended": ">=7,<7.102|>=8,<10.2.11|>=10.3,<10.3.9|>=11,<11.0.8",
-                "drupal/core-utility": "<11.3.14|>=11.4,<11.4.4",
+                "drupal/core-utility": ">=11.2,<11.3.14|>=11.4,<11.4.4",
                 "drupal/currency": "<3.5",
                 "drupal/drupal": ">=5,<5.11|>=6,<6.38|>=7,<7.102|>=8,<10.2.11|>=10.3,<10.3.9|>=11,<11.0.8",
                 "drupal/email_tfa": "<2.0.6",
@@ -12156,6 +12156,7 @@
                 "laravel/pulse": "<1.3.1",
                 "laravel/reverb": "<1.7",
                 "laravel/socialite": ">=1,<2.0.10",
+                "laravel/telescope": "<5.27",
                 "latte/latte": "<2.10.8",
                 "lavalite/cms": "<=10.1",
                 "lavitto/typo3-form-to-database": "<2.2.5|>=3,<3.2.2|>=4,<4.2.3|>=5,<5.0.2",
@@ -12453,6 +12454,7 @@
                 "roadiz/openid": "<2.3.43|>=2.5,<2.5.45|>=2.6,<2.6.31|>=2.7,<2.7.18",
                 "robrichards/xmlseclibs": "<3.1.5",
                 "roots/soil": "<4.1",
+                "rosell-dk/webp-convert": "<2.10.3",
                 "roundcube/roundcubemail": "<1.5.10|>=1.6,<1.6.11|>=1.7.0.0-beta,<1.7.0.0-RC5",
                 "rozumbunch/documentationhub": ">=0.1,<0.1.4",
                 "rudloff/alltube": "<3.0.3",
@@ -12496,7 +12498,7 @@
                 "silverstripe/hybridsessions": ">=1,<2.4.1|>=2.5,<2.5.1",
                 "silverstripe/mfa": "<6",
                 "silverstripe/recipe-cms": ">=4.5,<4.5.3",
-                "silverstripe/registry": ">=2.1,<2.1.2|>=2.2,<2.2.1",
+                "silverstripe/registry": ">=2.1,<2.1.1|>=2.2,<2.2.1",
                 "silverstripe/reports": "<5.2.3",
                 "silverstripe/restfulserver": ">=1,<1.0.9|>=2,<2.0.4|>=2.1,<2.1.2",
                 "silverstripe/silverstripe-omnipay": "<2.5.2|>=3,<3.0.2|>=3.1,<3.1.4|>=3.2,<3.2.1",
@@ -12905,8 +12907,8 @@
                     "type": "tidelift"
                 }
             ],
-            "time": "2026-12-30T00:07:26+00:00",
-            "published-time": "2026-12-30T00:07:31+00:00"
+            "time": "2026-12-30T21:49:55+00:00",
+            "published-time": "2026-12-30T21:50:00+00:00"
         },
         {
             "name": "sebastian/cli-parser",
