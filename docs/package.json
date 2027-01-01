@@ -9,7 +9,7 @@
     "screenshots": "node scripts/screenshots.mjs"
   },
   "devDependencies": {
-    "playwright-core": "^1.65.2",
+    "playwright-core": "^1.66.1",
     "vitepress": "^1.6.4"
   },
   "overrides": {
