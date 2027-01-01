@@ -23,3 +23,11 @@ updates:
           production:
               dependency-type: production
               exclude-patterns: ['symfony/*']
+
+    - package-ecosystem: npm
+      directory: /docs
+      schedule:
+          interval: weekly
+      groups:
+          docs:
+              patterns: ['*']
